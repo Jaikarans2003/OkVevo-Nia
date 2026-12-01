@@ -333,6 +333,7 @@ corresponding list **exactly**.
 - `apps/desktop/src/plugins/hermes-bots/screen-pane.tsx` — P6.7 micro edit: `data-slot=bots-screen-pane` / `bots-screen-toolbar`; canvas stays black; shell waived
 - `apps/desktop/src/plugins/hermes-bots/screen-hero.tsx` — P6.7 micro edit: `data-slot=bots-screen-hero`; shell waived
 - `apps/desktop/src/plugins/hermes-bots/screen-portal.tsx` — P6.7 micro edit: `data-slot=bots-screen-portal`; shell waived
+- `apps/desktop/src/plugins/hermes-bots/skills-hub.tsx` — P6.8 micro edit: `data-slot=bots-skills-hub` / `bots-skills-hub-frame`; radius via CSS (dropped inline 8px); OkVevo hub origin already; shell waived
 - `apps/desktop/src/components/assistant-ui/tool/fallback-model.test.ts`
 - `apps/desktop/src/components/boot-failure-overlay.test.tsx`
 - `apps/desktop/src/components/boot-failure-overlay.tsx`

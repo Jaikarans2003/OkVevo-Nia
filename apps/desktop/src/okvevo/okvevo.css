@@ -526,6 +526,26 @@
 }
 
 /*
+ * Skills hub (P6.8, Addendum 3): picker section inside create/edit profile —
+ * OkVevo-hosted iframe (never Nous); list/search chrome via tokens.
+ */
+[data-slot='bots-skills-hub'] {
+  border-color: var(--okvevo-line-subtle);
+  color: var(--okvevo-text-primary);
+  font-family: var(--okvevo-font-sans-stack);
+}
+
+[data-slot='bots-skills-hub-frame'] {
+  border-radius: var(--okvevo-radius-sm);
+  border-color: var(--okvevo-line-subtle);
+  background: var(--okvevo-surface-sunken);
+}
+
+[data-slot='bots-skills-hub'] .font-medium {
+  color: var(--okvevo-text-primary);
+}
+
+/*
  * Session rail (P5.5): bridge shadcn sidebar-* + upstream --ui-sidebar-* into
  * DESIGN-OKVEVO surfaces so unreshadowed shell chrome still reads OkVevo.
  */
