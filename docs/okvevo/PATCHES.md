@@ -385,6 +385,7 @@ corresponding list **exactly**.
 - `apps/desktop/src/components/assistant-ui/ansi-text.tsx` — P8.5: `data-slot=ansi-text`
 - `apps/desktop/src/lib/ansi.ts` — P8.5: ANSI fg classes → `ansi-fg-*` (colors in okvevo.css)
 - `apps/desktop/src/components/assistant-ui/tool/fallback.tsx` — P8.5: `data-slot=terminal-transcript`
+- `apps/desktop/src/okvevo/display-text.ts` — P8.6: display-only sanitizer (data-folder paths → "OkVevo data", tool labels, Hermes/Nous); wired in P8.7
 
 
 
