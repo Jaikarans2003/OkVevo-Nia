@@ -24,6 +24,7 @@ import { triggerHaptic } from '@/lib/haptics'
 import { ChevronDown, Loader2 } from '@/lib/icons'
 import { releaseApprovalKey } from '@/lib/keybinds/approval-keys'
 import { cn } from '@/lib/utils'
+import { okvevoDur, okvevoEase } from '@/okvevo/motion'
 import { $gateway } from '@/store/gateway'
 import { reconnectAction } from '@/store/gateway-reconnect'
 import { notifyError } from '@/store/notifications'
@@ -68,7 +69,9 @@ export const PendingApprovalStack: FC = () => {
       data-session-id={sessionId ?? undefined}
       data-slot="tool-approval-stack"
       initial={false}
-      transition={reduced || requests.length ? { duration: 0 } : { duration: 0.22, ease: 'easeInOut' }}
+      transition={
+        reduced || requests.length ? { duration: 0 } : { duration: okvevoDur.slow, ease: okvevoEase.out }
+      }
     >
       <ApprovalActivity floating={placement === 'floating'} visible={requests.length > 0} />
       <ApprovalQueue floating={placement === 'floating'} requests={requests} total={total} />
@@ -135,7 +138,7 @@ function ApprovalActivity({ floating, visible }: { floating: boolean; visible: b
           exit={{ height: 0, opacity: 0 }}
           initial={{ height: 0, opacity: 0 }}
           key="activity"
-          transition={{ duration: reduced ? 0 : 0.22, ease: 'easeInOut' }}
+          transition={{ duration: reduced ? 0 : okvevoDur.slow, ease: okvevoEase.out }}
         >
           <div
             className={cn('mb-1 min-w-0', floating && 'rounded bg-(--ui-chat-surface-background)')}

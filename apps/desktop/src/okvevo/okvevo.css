@@ -223,3 +223,43 @@
 .intro-splash-line {
   font-family: var(--okvevo-font-sans-stack);
 }
+
+/* —— Loader (P4.5): accent orbit + soft core pulse —— */
+.okvevo-loader-svg {
+  color: inherit;
+}
+
+.okvevo-loader-arc {
+  transform-origin: 20px 20px;
+  animation: okvevo-loader-spin var(--okvevo-dur-page) var(--okvevo-ease-move) infinite;
+}
+
+.okvevo-loader-core {
+  transform-origin: 20px 20px;
+  animation: okvevo-loader-pulse calc(var(--okvevo-dur-slow) * 2) var(--okvevo-ease-out) infinite;
+}
+
+@keyframes okvevo-loader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes okvevo-loader-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Streaming caret / status pulse uses OkVevo durations when present. */
+[data-slot='aui_assistant-message'][data-streaming='true']::after,
+[data-okvevo-stream='caret'] {
+  animation-duration: var(--okvevo-dur-base);
+  animation-timing-function: var(--okvevo-ease-out);
+}

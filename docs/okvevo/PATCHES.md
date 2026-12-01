@@ -38,6 +38,8 @@ to `apps/desktop/src/`. Empty until Phase 4+ lands real overrides.
 <!-- okvevo-overrides -->
 - `lib/icons.ts` — blob `0dd5627e6b0c6bf7bffa33db6333af71eb027de6`
 - `components/ui/codicon.tsx` — blob `59eadaf733baf8c11eb2c1bca851ff80056a1233`
+- `components/ui/loader.tsx` — blob `985a50cf596c1f6aa6ec36883cd3898d8555f7b7`
+- `components/ui/card-stack.tsx` — blob `db968aee976457f166e8778cefd047ffa797a7ad`
 <!-- /okvevo-overrides -->
 
 ## UI/packaging deltas
@@ -251,6 +253,7 @@ corresponding list **exactly**.
 - `apps/desktop/src/components/assistant-ui/thread/assistant-message.tsx`
 - `apps/desktop/src/components/assistant-ui/thread/message-reactions.tsx`
 - `apps/desktop/src/components/assistant-ui/thread/status.tsx`
+- `apps/desktop/src/components/assistant-ui/tool/approval.tsx` — enter/exit motion uses OkVevo `okvevoDur.slow` / `okvevoEase.out` (P4.5; full override deferred until P5/P8 primitives exist for the import gate)
 - `apps/desktop/src/components/assistant-ui/tool/fallback-model.test.ts`
 - `apps/desktop/src/components/boot-failure-overlay.test.tsx`
 - `apps/desktop/src/components/boot-failure-overlay.tsx`
