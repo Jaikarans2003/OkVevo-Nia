@@ -397,22 +397,25 @@
 }
 
 /*
- * Bot profile (P6.2, Addendum 3): edit-profile dialog body — create-like
- * anatomy on Dialog overlay (avatar 48–64 already in TSX; shape ring 2px;
- * swatches ≈28; advanced block sunken). Structure stays in hermes-bots.
+ * Bot profile + create dialog (P6.2–P6.3, Addendum 3): shared picker chrome
+ * on Dialog overlay — shape ring 2px, swatches ≈28, advanced block sunken.
+ * Preview avatar sizes stay in TSX (profile 64; create 80 per DESIGN §11.2).
  */
-[data-slot='bots-bot-profile'] {
+[data-slot='bots-bot-profile'],
+[data-slot='bots-create-dialog'] {
   --tw-ring-width: 2px;
   --tw-ring-color: var(--okvevo-accent);
   color: var(--okvevo-text-primary);
 }
 
-[data-slot='bots-bot-profile'] .grid.grid-cols-6 > button.rounded-full {
+[data-slot='bots-bot-profile'] .grid.grid-cols-6 > button.rounded-full,
+[data-slot='bots-create-dialog'] .grid.grid-cols-6 > button.rounded-full {
   width: 28px;
   height: 28px;
 }
 
-[data-slot='bots-bot-profile'] .rounded-md.border {
+[data-slot='bots-bot-profile'] .rounded-md.border,
+[data-slot='bots-create-dialog'] .rounded-md.border {
   border-color: var(--okvevo-line-subtle);
   border-radius: var(--okvevo-radius-sm);
   background: var(--okvevo-surface-sunken);

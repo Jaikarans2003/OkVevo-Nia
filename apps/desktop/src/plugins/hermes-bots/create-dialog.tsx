@@ -23,6 +23,7 @@ import {
   GlyphSpinner,
   host,
   Input,
+  provisionOkvevoProfile,
   queryClient,
   RowButton,
   SearchField,
@@ -38,8 +39,6 @@ import {
   useValue
 } from '@hermes/plugin-sdk'
 import { useEffect, useRef, useState } from 'react'
-
-import { provisionOkvevoProfile } from '@/lib/okvevo-provision'
 
 import { avatarColor, blobatarSvg, botAppearance, BotFace } from './avatar'
 import { isBackfilledFacePng } from './avatar-image'
@@ -770,14 +769,14 @@ export function CreateAgentDialog({ open, onClose, onConfigureModel, roster }: C
           <DialogTitle>{b.bot.newTitle}</DialogTitle>
           <DialogDescription>{b.editor.newDescription}</DialogDescription>
         </DialogHeader>
-        <div className="grid gap-3.5">
+        <div className="grid gap-3.5" data-slot="bots-create-dialog">
           <div className="flex justify-center py-1">
             <BotFace
               color={avatarColor(color, slug || 'agent')}
               image={image}
               name={slug || 'agent'}
               shape={shape}
-              size={56}
+              size={80}
             />
           </div>
           <AvatarPicker
