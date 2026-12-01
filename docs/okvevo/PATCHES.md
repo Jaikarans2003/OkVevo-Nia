@@ -352,6 +352,8 @@ corresponding list **exactly**.
 - `apps/desktop/src/components/gateway-connecting-overlay.tsx` — P7.4 micro edit: `data-slot=boot-connecting`; shell waived
 - `apps/desktop/src/components/desktop-install-overlay.tsx` — P7.4 micro edit: `data-slot=install-overlay` on all roots; shell waived
 - `apps/desktop/src/components/onboarding/index.tsx` — P7.4 micro edit: `data-slot=onboarding-overlay`; shell waived
+- `apps/desktop/src/lib/boot-failure.ts` — P7.5: early notice loads Ubuntu Bold from `okvevo/fonts/` (not Collapse); `data-slot=boot-failure-notice`; button radius-md
+- `apps/desktop/src/components/boot-failure-overlay.tsx` — P7.5 micro edit: `data-slot=boot-failure`; shell waived
 
 
 

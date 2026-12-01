@@ -749,6 +749,32 @@
 }
 
 /*
+ * Boot-failure recovery (P7.5, Addendum 3). Early-load notice in
+ * lib/boot-failure.ts loads Ubuntu Bold (not Collapse). Overlay cards use
+ * raw radius-lg / dialog elevation; titles use type-title.
+ */
+[data-slot='boot-failure'] {
+  background: var(--okvevo-surface-canvas);
+  color: var(--okvevo-text-primary);
+  font-family: var(--okvevo-font-sans-stack);
+}
+
+[data-slot='boot-failure'] > .relative.rounded-xl,
+[data-slot='boot-failure'] > .relative.overflow-hidden {
+  border-radius: var(--okvevo-radius-lg);
+  border-color: var(--okvevo-line-subtle);
+  background: var(--okvevo-surface-raised);
+  box-shadow: var(--okvevo-shadow-dialog);
+}
+
+[data-slot='boot-failure'] h2 {
+  font-size: 1.0625rem; /* type-title 17 */
+  line-height: 1.4118; /* 24 */
+  font-weight: 500;
+  color: var(--okvevo-text-primary);
+}
+
+/*
  * Settings (P7.2, Addendum 3): category rail width lives on OverlaySplitLayout
  * override (220px, DESIGN §11.3). Page slot themes nav rows 36, list rows,
  * billing/account chrome; show/hide policy untouched.

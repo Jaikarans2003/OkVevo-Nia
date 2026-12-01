@@ -28,5 +28,6 @@ Addendum 3 waives these Hermes shells for the theme-layer path. Later: rebuild a
 | Boot connecting | `components/gateway-connecting-overlay.tsx` | Cinematic CONNECTING decode; rewrite if boot must leave DecodeText choreography |
 | Install overlay | `components/desktop-install-overlay.tsx` | First-run bootstrap host; rewrite if setup choice / progress must leave Hermes install IA |
 | Onboarding | `components/onboarding/index.tsx` (+ providers/flow) | Provider picker + free-tier intro; rewrite if first-run must leave Hermes overlay card |
+| Boot-failure | `components/boot-failure-overlay.tsx` (+ `lib/boot-failure.ts` Ubuntu notice) | Recovery card / gateway settings embed; rewrite if recovery IA must leave Hermes modal |
 
 P6–P8 should prefer the same theme-layer order; add new waiver rows here when a large Hermes shell is intentionally not overridden.

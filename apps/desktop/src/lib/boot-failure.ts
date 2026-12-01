@@ -1,4 +1,4 @@
-import collapseBold from '@nous-research/ui/fonts/Collapse-Bold.woff2?url'
+import ubuntuBold from '../okvevo/fonts/Ubuntu-Bold.woff2?url'
 
 import { isTransparentWindow } from './transparent-windows'
 
@@ -29,7 +29,7 @@ async function loadWordmarkFont(): Promise<void> {
   }
 
   try {
-    const face = new FontFace('Collapse', `url("${collapseBold}")`, { weight: '700', display: 'swap' })
+    const face = new FontFace('Ubuntu', `url("${ubuntuBold}")`, { weight: '700', display: 'swap' })
     document.fonts.add(face)
     await face.load()
   } catch {
@@ -55,6 +55,7 @@ export function showBootFailure(error: unknown, reload: () => void = () => locat
   const palette = readBootPalette()
   const notice = document.createElement('main')
   notice.lang = 'en'
+  notice.dataset.slot = 'boot-failure-notice'
   Object.assign(notice.style, {
     ...(palette && {
       background: palette.background,
@@ -68,7 +69,7 @@ export function showBootFailure(error: unknown, reload: () => void = () => locat
     colorScheme: 'inherit',
     display: 'flex',
     flexDirection: 'column',
-    font: '16px/1.5 system-ui, sans-serif',
+    font: '16px/1.5 Ubuntu, system-ui, sans-serif',
     justifyContent: 'center',
     minHeight: '100vh',
     padding: '24px',
@@ -80,7 +81,7 @@ export function showBootFailure(error: unknown, reload: () => void = () => locat
   wordmark.setAttribute('aria-hidden', 'true')
   Object.assign(wordmark.style, {
     color: palette?.accent ?? 'currentColor',
-    fontFamily: 'Collapse, system-ui, sans-serif',
+    fontFamily: 'Ubuntu, system-ui, sans-serif',
     fontSize: 'clamp(2.5rem, 9vw, 6rem)',
     fontWeight: '700',
     letterSpacing: '0.08em',
@@ -102,11 +103,11 @@ export function showBootFailure(error: unknown, reload: () => void = () => locat
   button.type = 'button'
   button.textContent = 'Reload'
   Object.assign(button.style, {
-    font: '500 0.875rem/1.25rem system-ui, sans-serif',
+    font: '500 0.875rem/1.25rem Ubuntu, system-ui, sans-serif',
     color: palette?.accentForeground ?? 'inherit',
     background: palette?.accent ?? 'transparent',
     border: palette ? 'none' : '1px solid currentColor',
-    borderRadius: '2.5px',
+    borderRadius: '12px',
     padding: '8px 20px',
     cursor: 'pointer'
   })
