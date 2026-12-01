@@ -250,6 +250,7 @@ Paths relative to `apps/desktop/src/`. Styling = OkVevo tokens + `okvevo.css`; f
 - `components/assistant-ui/mcp-setup-tool.tsx` — manage_connections MCP card attrs (P8.2)
 - `components/assistant-ui/connector-tool.tsx` — manage_connections connector offer attrs (P8.2)
 - `components/assistant-ui/thread/message-parts.tsx` — image_generate TOOL_CARD wrap (P8.2)
+- `components/assistant-ui/tool/approval.tsx` — Approval stack/card; headline+mono+risk theme (P8.3)
 <!-- /shell-waiver -->
 
 ## P6 — Bots (Grok-style structure, from `references/bots`)
@@ -313,7 +314,8 @@ Paths relative to `apps/desktop/src/`. Styling = OkVevo tokens + `okvevo.css`; f
   - Loop 23/160: theme-layer `tool-block` + `data-tool-status`/`pending`; Phosphor ToolIcon kept; status glyphs/diff/exit → OkVevo state tokens (danger only on error); scaffold tokens + open radius-xs/raised; Waiting/Denied stay on approval card (P8.3). Waive fallback. Vitest tool-row.
 - [x] P8.2 Grouping of consecutive calls into one collapsible summary (reuse `ToolGroupSlot` behaviour); `TOOL_CARDS` entries.
   - Loop 24/160: `tool-run-header` / `tool-ticker` slots + group live attr; TOOL_CARDS `data-tool-card` (TC1–TC7); remint delegate/catalog emerald+destructive → OkVevo state tokens; define `--okvevo-text-muted` + widget surface bridge. Vitest tool-group-cards.
-- [ ] P8.3 Approval card: plain-language headline, exact command/target in Ubuntu Mono, upstream risk signal, buttons mapped 1:1 (Allow once / Allow for this session / Always allow / Deny with reason); same handlers, IDs, shortcuts, queue order.
+- [x] P8.3 Approval card: plain-language headline, exact command/target in Ubuntu Mono, upstream risk signal, buttons mapped 1:1 (Allow once / Allow for this session / Always allow / Deny with reason); same handlers, IDs, shortcuts, queue order.
+  - Loop 25/160: DESIGN §13.2 structure — description headline + mono command; `data-approval-risk` for Smart DENY; Phosphor Terminal; drop `shadow-nous`/`stroke-nous`; action labels unchanged (DESIGN “labels as today”); handlers/`data-approval-*` intact. Waive approval. Vitest approval-card + approval.test 19/19.
 - [ ] P8.4 Sudo, secret and vault dialogs (`prompt-overlays.tsx`) and the approval-mode menu, restyled only; never display or log secret values.
 - [ ] P8.5 Terminal output (`components/chat/terminal-output.tsx` and siblings).
 - [ ] P8.6 Display sanitizer `src/okvevo/display-text.ts`: real data-folder paths (derive actual Mac and Windows locations from the code) → "OkVevo data"; internal tool names → friendly labels; stray Hermes/Nous → OkVevo. Unit tests with Mac and Windows path samples.
@@ -723,6 +725,7 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 loop 22/160: P7 end PASS (judge `b8e4a1c0`; boot-failure Ubuntu-only stack). Phase push. Next: P8.1.
 - 2026-12-01 loop 23/160: P8.1 Tool-call row PASS — tool-block theme + OkVevo status tokens. Next: P8.2.
 - 2026-12-01 loop 24/160: P8.2 Tool grouping + TOOL_CARDS PASS — header/ticker slots; TC1–TC7 data-tool-card; state-token remint. Next: P8.3.
+- 2026-12-01 loop 25/160: P8.3 Approval card PASS — headline/mono/risk theme; Phosphor; no Nous chrome. Next: P8.4.
 
 
 

@@ -1034,6 +1034,64 @@
 }
 
 /*
+ * Approval card (P8.3, DESIGN §13.2 / PROMPT §5). Headline + Ubuntu Mono
+ * command; Smart DENY risk via data-approval-risk; actions keep today labels.
+ */
+[data-slot='tool-approval-stack'] {
+  font-family: var(--okvevo-font-sans-stack);
+  --ui-chat-surface-background: var(--okvevo-surface-raised);
+  --ui-stroke-secondary: var(--okvevo-line-subtle);
+  max-width: 560px;
+}
+
+[data-slot='tool-approval-card'] {
+  font-family: var(--okvevo-font-sans-stack);
+  color: var(--okvevo-text-primary);
+  --ui-text-primary: var(--okvevo-text-primary);
+  --ui-text-secondary: var(--okvevo-text-secondary);
+  --ui-text-tertiary: var(--okvevo-text-tertiary);
+  --ui-chat-surface-background: var(--okvevo-surface-raised);
+  --ui-stroke-tertiary: var(--okvevo-line-subtle);
+  padding: 4px 0 2px;
+}
+
+[data-slot='tool-approval-headline'] {
+  font: 500 17px/22px var(--okvevo-font-sans-stack); /* type-title */
+  color: var(--okvevo-text-primary);
+}
+
+[data-slot='tool-approval-command'] {
+  font: var(--okvevo-type-mono);
+  color: var(--okvevo-text-primary);
+  background: var(--okvevo-surface-sunken);
+  border-radius: var(--okvevo-radius-xs);
+  margin-inline: 10px;
+  padding: 10px 12px;
+}
+
+[data-slot='tool-approval-card'][data-approval-risk] {
+  box-shadow: inset 3px 0 0 var(--okvevo-state-warning);
+}
+
+[data-slot='tool-approval-actions'] {
+  gap: 8px;
+  min-height: 36px;
+}
+
+[data-slot='tool-approval-actions'] button {
+  min-height: 32px;
+}
+
+[data-slot='tool-approval-always-dialog'] [data-slot='tool-approval-command'] {
+  margin-inline: 0;
+}
+
+[data-approval-activity] {
+  font-family: var(--okvevo-font-sans-stack);
+  --conversation-scaffold-text: var(--okvevo-text-secondary);
+}
+
+/*
  * Other plugin surfaces (P7.9, Addendum 3): Kanban board (K1–K4) + Bots
  * routines (B4) + MCP setup leaf (B7). Pet (B11) stays locked off. Theme via
  * page/pane slots; large Hermes shells waived.

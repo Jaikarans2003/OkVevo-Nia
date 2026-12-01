@@ -378,6 +378,7 @@ corresponding list **exactly**.
 - `apps/desktop/src/components/assistant-ui/mcp-setup-tool.tsx` — P8.2: `data-tool-card=manage_connections`
 - `apps/desktop/src/components/assistant-ui/connector-tool.tsx` — P8.2: `data-tool-card=manage_connections`
 - `apps/desktop/src/components/assistant-ui/thread/message-parts.tsx` — P8.2: image_generate `tool-card` wrap
+- `apps/desktop/src/components/assistant-ui/tool/approval.tsx` — P8.3: headline + mono command + Smart DENY risk attr; Phosphor Terminal; drop Nous shadow/stroke; shell waived
 
 
 
