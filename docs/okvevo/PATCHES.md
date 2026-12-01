@@ -358,6 +358,11 @@ corresponding list **exactly**.
 - `apps/desktop/src/components/notifications.tsx` — P7.7: OkVevo toast stack surface + `notification-stack`/`toast` slots; shell waived
 - `apps/desktop/src/okvevo/overrides/components/ui/context-menu.tsx` — P7.7: content radius-lg + surface-overlay (menu recipe)
 - `apps/desktop/src/okvevo/overrides/components/ui/tooltip.tsx` — P7.8: type-label 12/16 on bubble (timing/accent already P5.2)
+- `apps/desktop/src/plugins/kanban/board.tsx` — P7.9 micro edit: `data-slot=kanban-page`; shell waived
+- `apps/desktop/src/plugins/kanban/board-switcher.tsx` — P7.9 micro edit: `data-slot=kanban-board-switcher`; shell waived
+- `apps/desktop/src/plugins/kanban/plugin.tsx` — P7.9 micro edit: `data-slot=kanban-statusbar-count`; shell waived
+- `apps/desktop/src/plugins/hermes-bots/cron.tsx` — P7.9 micro edit: `data-slot=bots-routines`; shell waived
+- `apps/desktop/src/plugins/hermes-bots/mcp-setup.tsx` — P7.9 micro edit: `data-slot=bots-mcp-setup`; shell waived
 
 
 

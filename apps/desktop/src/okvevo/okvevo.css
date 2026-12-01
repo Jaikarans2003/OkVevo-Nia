@@ -931,6 +931,63 @@
 }
 
 /*
+ * Other plugin surfaces (P7.9, Addendum 3): Kanban board (K1–K4) + Bots
+ * routines (B4) + MCP setup leaf (B7). Pet (B11) stays locked off. Theme via
+ * page/pane slots; large Hermes shells waived.
+ */
+[data-slot='kanban-page'] {
+  --ui-surface-background: var(--okvevo-surface-canvas);
+  --ui-bg-quaternary: var(--okvevo-surface-sunken);
+  --ui-bg-elevated: var(--okvevo-surface-raised);
+  --ui-control-active-background: color-mix(in srgb, var(--okvevo-accent) 14%, transparent);
+  --ui-text-tertiary: var(--okvevo-text-secondary);
+  --ui-text-quaternary: var(--okvevo-text-muted);
+  --ui-stroke-primary: var(--okvevo-line-strong);
+  --ui-stroke-secondary: var(--okvevo-line-subtle);
+  --ui-stroke-quaternary: var(--okvevo-line-subtle);
+  --color-primary: var(--okvevo-accent);
+  background: var(--okvevo-surface-canvas);
+  color: var(--okvevo-text-primary);
+  font-family: var(--okvevo-font-sans-stack);
+}
+
+[data-slot='kanban-page'] h1 {
+  font-size: 0.875rem;
+  line-height: 1.25;
+  font-weight: 600;
+  color: var(--okvevo-text-primary);
+}
+
+[data-slot='kanban-page'] .kanban-arc--stale {
+  --kanban-tone: var(--okvevo-state-warning);
+}
+
+[data-slot='kanban-board-switcher'],
+[data-slot='kanban-statusbar-count'] {
+  font-family: var(--okvevo-font-sans-stack);
+  color: var(--okvevo-text-secondary);
+}
+
+[data-slot='bots-routines'] {
+  --ui-text-quaternary: var(--okvevo-text-muted);
+  --ui-text-tertiary: var(--okvevo-text-secondary);
+  --ui-bg-quaternary: var(--okvevo-surface-sunken);
+  --ui-bg-elevated: var(--okvevo-surface-raised);
+  --ui-stroke-quaternary: var(--okvevo-line-subtle);
+  --color-primary: var(--okvevo-accent);
+  color: var(--okvevo-text-primary);
+  font-family: var(--okvevo-font-sans-stack);
+}
+
+[data-slot='bots-mcp-setup'] {
+  font-family: var(--okvevo-font-sans-stack);
+  --ui-accent: var(--okvevo-accent);
+  --ui-success: var(--okvevo-state-success);
+  --ui-danger: var(--okvevo-state-danger);
+  --ui-text-quaternary: var(--okvevo-text-muted);
+}
+
+/*
  * Settings (P7.2, Addendum 3): category rail width lives on OverlaySplitLayout
  * override (220px, DESIGN §11.3). Page slot themes nav rows 36, list rows,
  * billing/account chrome; show/hide policy untouched.

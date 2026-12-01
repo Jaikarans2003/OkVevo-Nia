@@ -232,6 +232,11 @@ Paths relative to `apps/desktop/src/`. Styling = OkVevo tokens + `okvevo.css`; f
 - `components/boot-failure-overlay.tsx` — Boot-failure recovery UI; `boot-failure` (P7.5)
 - `app/command-palette/index.tsx` — Command palette HUD shell; `command-palette` (P7.6)
 - `components/notifications.tsx` — Toast stack; `notification-stack` / `toast` (P7.7)
+- `plugins/kanban/board.tsx` — Kanban board page; `kanban-page` slot (P7.9)
+- `plugins/kanban/board-switcher.tsx` — Board switcher header; `kanban-board-switcher` (P7.9)
+- `plugins/kanban/plugin.tsx` — Statusbar in-flight count; `kanban-statusbar-count` (P7.9)
+- `plugins/hermes-bots/cron.tsx` — Routines pane; `bots-routines` (P7.9)
+- `plugins/hermes-bots/mcp-setup.tsx` — Bot MCP setup leaf; `bots-mcp-setup` (P7.9)
 <!-- /shell-waiver -->
 
 ## P6 — Bots (Grok-style structure, from `references/bots`)
@@ -280,7 +285,8 @@ Paths relative to `apps/desktop/src/`. Styling = OkVevo tokens + `okvevo.css`; f
   - Loop 17/160: toast note-strip (3px state rule) + overlay stack; context-menu content radius-lg/overlay; menu/dropdown CSS bridge; waive notifications. Vitest menus-toasts.
 - [x] P7.8 Scrollbars and tooltips.
   - Loop 18/160: `--dt-scrollbar-thumb` → text-primary; 10px/6px geometry + 18%/30% hover in okvevo.css; Tip type-label 12/16 (P5.2 timing/accent kept). Vitest scrollbars-tooltips.
-- [ ] P7.9 The other plugin surfaces in the inventory.
+- [x] P7.9 The other plugin surfaces in the inventory.
+  - Loop 19/160: Kanban K1–K4 (`kanban-page` / switcher / statusbar) + Bots B4 routines + B7 MCP setup slots; stale arc → state-warning; Pet B11 locked off skipped. Vitest plugin-surfaces.
 - [ ] P7.10 Empty / loading / error states sweep across all screens.
 - [ ] P7.11 Verify: every P7 screen renders and stays reachable; `check_overrides.mjs` passes.
 - [ ] P7 end: judge PASS → commit → push `okvevo`.
@@ -693,6 +699,7 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 loop 16/160: P7.6 Command palette PASS — HUD slot + Command override theme. Next: P7.7.
 - 2026-12-01 loop 17/160: P7.7 Menus/toasts PASS — note-strip toasts + context-menu radius-lg. Next: P7.8.
 - 2026-12-01 loop 18/160: P7.8 Scrollbars/tooltips PASS — thumb remap + Tip type-label. Next: P7.9.
+- 2026-12-01 loop 19/160: P7.9 Other plugins PASS — Kanban + routines/MCP theme slots. Next: P7.10.
 
 
 

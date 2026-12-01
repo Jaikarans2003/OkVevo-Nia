@@ -32,5 +32,8 @@ Addendum 3 waives these Hermes shells for the theme-layer path. Later: rebuild a
 | Command palette | `app/command-palette/index.tsx` (+ Command override) | Large action registry host; rewrite if palette IA must leave cmdk/HUD layout |
 | Toasts | `components/notifications.tsx` | CardStack toast host; rewrite if note-strip must leave Alert/CardStack |
 | Scrollbars | (theme via `okvevo.css` / `--dt-scrollbar-thumb`) | Hover fade only; rewrite if scroll-idle fade helper is required (DESIGN §8) |
+| Kanban board | `plugins/kanban/board.tsx`, `board-switcher.tsx`, `plugin.tsx` | Multi-agent board host; rewrite if lanes/cards must leave Hermes kanban geometry |
+| Bots routines | `plugins/hermes-bots/cron.tsx` | Cron list + create/detail dialogs; rewrite if routines must leave Hermes pane IA |
+| Bot MCP setup | `plugins/hermes-bots/mcp-setup.tsx` | Inline capability leaf; rewrite if setup must leave profile/create hosts |
 
 P6–P8 should prefer the same theme-layer order; add new waiver rows here when a large Hermes shell is intentionally not overridden.
