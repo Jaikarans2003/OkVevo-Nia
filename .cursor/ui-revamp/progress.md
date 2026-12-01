@@ -158,7 +158,8 @@ Every visible presentation component from P3 to P8 is a new OkVevo component und
   - Loop 36: Loader already from P4.5. Overrides for EmptyState/ErrorState/LogView + Panel/PanelEmpty + OverlayView/OverlaySplitLayout + settings primitives (ListRow) + deps (actions-menu/context-menu/skeleton/row-button/disclosure-caret/tab-dropdown/text-tab). Local `TITLEBAR_HEIGHT=34` + `@/okvevo/layout-constants`. `check_overrides` 40 ok; empty-state.test **4/4** (related 8/8); tsc contracts clean; eslint clean.
 - [x] P5.4 App frame and title bar: Mac traffic lights (12-point inset) and Windows title-bar controls; panel titlebars.
   - Loop 37: overrides for `titlebar.ts` (keep `TITLEBAR_FALLBACK_WINDOW_BUTTON_X=12` / height 34; OkVevo header/button chrome), `titlebar-icon.tsx`, `wslg-window-controls.tsx` (danger close, no `#c42b1c`). Electron `WINDOW_BUTTON_POSITION.x=12` asserted. Panel titlebars via `titlebarHeaderBaseClass` tokens. `check_overrides` 43 ok; titlebar.test **4/4**; tsc contracts clean.
-- [ ] P5.5 Sidebar, session list and new chat.
+- [x] P5.5 Sidebar, session list and new chat.
+  - Loop 38: rail width `SIDEBAR_DEFAULT_WIDTH` 237→280; override `row-geometry` (28px rows); surgical OkVevo tokens on `chrome.tsx` / `index.tsx` / `session-row.tsx` (full sidebar overrides deferred — import-gate cascade); new-session raised surface; `okvevo.css` sidebar bridges. `check_overrides` 44 ok; chrome.test **3/3**; tsc contracts clean.
 - [ ] P5.6 Composer (radius via raw CSS variables).
 - [ ] P5.7 Message list and bubbles.
 - [ ] P5.8 Intro / empty state.
@@ -568,5 +569,6 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 loop 35/160: P5.2 done — Dialog/menus/Command/Tip (+ CardStack from P4.5). Next: P5.3.
 - 2026-12-01 loop 36/160: P5.3 done — Empty/Error/LogView + PanelEmpty + OverlayView/Split + ListRow (+ deps). Next: P5.4.
 - 2026-12-01 loop 37/160: P5.4 done — titlebar chrome + Mac 12pt + Windows/WSLg controls. Next: P5.5.
+- 2026-12-01 loop 38/160: P5.5 done — session rail 280px + chrome/rows/new-chat OkVevo tokens. Next: P5.6.
 
 

@@ -7,6 +7,7 @@
  */
 import type * as UpstreamIcons from '@upstream/lib/icons'
 
+import type * as UpstreamRowGeometry from '@/app/chat/sidebar/row-geometry'
 import type * as UpstreamOverlaySplit from '@/app/overlays/overlay-split-layout'
 import type * as UpstreamOverlayView from '@/app/overlays/overlay-view'
 import type * as UpstreamPanel from '@/app/overlays/panel'
@@ -51,6 +52,7 @@ import type * as UpstreamTooltipPlacement from '@/components/ui/tooltip-placemen
 
 import type { AssertOverrideContract, ExpectTrue } from '../override-contract'
 
+import type * as OverrideRowGeometry from './app/chat/sidebar/row-geometry'
 import type * as OverrideOverlaySplit from './app/overlays/overlay-split-layout'
 import type * as OverrideOverlayView from './app/overlays/overlay-view'
 import type * as OverridePanel from './app/overlays/panel'
@@ -144,6 +146,7 @@ type _primitives = ExpectTrue<AssertOverrideContract<typeof UpstreamPrimitives, 
 type _titlebar = ExpectTrue<AssertOverrideContract<typeof UpstreamTitlebar, typeof OverrideTitlebar>>
 type _titlebarIcon = ExpectTrue<AssertOverrideContract<typeof UpstreamTitlebarIcon, typeof OverrideTitlebarIcon>>
 type _wslg = ExpectTrue<AssertOverrideContract<typeof UpstreamWslg, typeof OverrideWslg>>
+type _rowGeometry = ExpectTrue<AssertOverrideContract<typeof UpstreamRowGeometry, typeof OverrideRowGeometry>>
 
 /** Keeps this module in the `tsc` graph. */
 export type OverrideContractsReady =
@@ -189,3 +192,4 @@ export type OverrideContractsReady =
   | _titlebar
   | _titlebarIcon
   | _wslg
+  | _rowGeometry

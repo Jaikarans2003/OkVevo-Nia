@@ -79,6 +79,7 @@ to `apps/desktop/src/`. Empty until Phase 4+ lands real overrides.
 - `app/shell/titlebar.ts` — blob `cb65abfddf45df2ee4230f670b1731aee698aaf0`
 - `app/shell/titlebar-icon.tsx` — blob `9c2e98495be863a06ceeab5565459e067623f80a`
 - `app/shell/wslg-window-controls.tsx` — blob `afdce85a1e188b3d3f818df3a77913dc40453a17`
+- `app/chat/sidebar/row-geometry.ts` — blob `f6be97af3612beaaf591146dd31bf984511798c0`
 <!-- /okvevo-overrides -->
 
 ## UI/packaging deltas
@@ -293,6 +294,11 @@ corresponding list **exactly**.
 - `apps/desktop/src/components/assistant-ui/thread/message-reactions.tsx`
 - `apps/desktop/src/components/assistant-ui/thread/status.tsx`
 - `apps/desktop/src/components/assistant-ui/tool/approval.tsx` — enter/exit motion uses OkVevo `okvevoDur.slow` / `okvevoEase.out` (P4.5; full override deferred until P5/P8 primitives exist for the import gate)
+- `apps/desktop/src/store/layout.ts` — P5.5 `SIDEBAR_DEFAULT_WIDTH` 237→280 (DESIGN-OKVEVO §11.1 session rail; store constant feeds pane width)
+- `apps/desktop/src/app/layout-constants.ts` — P5.5 comment: rail cost 280px
+- `apps/desktop/src/app/chat/sidebar/chrome.tsx` — P5.5 OkVevo rail chrome tokens (full override deferred: import-gate cascade via new-session-drag)
+- `apps/desktop/src/app/chat/sidebar/index.tsx` — P5.5 OkVevo rail/nav/new-session chrome classes (full override deferred: import-gate cascade)
+- `apps/desktop/src/app/chat/sidebar/session-row.tsx` — P5.5 OkVevo row token classes (full override deferred: import-gate cascade)
 - `apps/desktop/src/components/assistant-ui/tool/fallback-model.test.ts`
 - `apps/desktop/src/components/boot-failure-overlay.test.tsx`
 - `apps/desktop/src/components/boot-failure-overlay.tsx`
@@ -437,6 +443,8 @@ corresponding list **exactly**.
 - `apps/desktop/src/okvevo/overrides/app/shell/titlebar.test.ts` — P5.4 Mac 12pt + Windows control smoke
 - `apps/desktop/src/okvevo/overrides/app/shell/titlebar-icon.tsx` — P5.4 TitlebarIcon → Codicon override
 - `apps/desktop/src/okvevo/overrides/app/shell/wslg-window-controls.tsx` — P5.4 Windows/WSLg caption buttons
+- `apps/desktop/src/okvevo/overrides/app/chat/sidebar/chrome.test.ts` — P5.5 sidebar smoke
+- `apps/desktop/src/okvevo/overrides/app/chat/sidebar/row-geometry.ts` — P5.5 28px row geometry
 - `apps/desktop/e2e/okvevo/brand-detector.ts` — P1.6 runtime brand detector for before-screens
 - `apps/desktop/e2e/okvevo/ui-screens.spec.ts` — P1.6 inventory before-screens Playwright capture
 - `apps/desktop/src/okvevo/fonts/SHA256SUMS` — P3.6 Ubuntu font integrity sums

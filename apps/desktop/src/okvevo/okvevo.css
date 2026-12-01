@@ -205,6 +205,23 @@
 }
 
 /*
+ * Session rail (P5.5): bridge shadcn sidebar-* + upstream --ui-sidebar-* into
+ * DESIGN-OKVEVO surfaces so unreshadowed shell chrome still reads OkVevo.
+ */
+:root {
+  --sidebar: var(--okvevo-surface-sunken);
+  --sidebar-foreground: var(--okvevo-text-primary);
+  --sidebar-primary: var(--okvevo-accent);
+  --sidebar-primary-foreground: var(--okvevo-text-on-accent);
+  --sidebar-accent: var(--okvevo-surface-hover);
+  --sidebar-accent-foreground: var(--okvevo-text-primary);
+  --sidebar-border: var(--okvevo-line-subtle);
+  --sidebar-ring: var(--okvevo-focus-ring);
+  --ui-sidebar-surface-background: var(--okvevo-surface-sunken);
+  --sidebar-edge-border: var(--okvevo-line-subtle);
+}
+
+/*
  * CJK composer: Ubuntu first, then locale CJK faces for shared codepoints /
  * missing glyphs (replaces PingFang-first stacks in styles.css).
  */
