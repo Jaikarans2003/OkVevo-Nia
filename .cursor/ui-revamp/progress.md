@@ -166,7 +166,8 @@ Every visible presentation component from P3 to P8 is a new OkVevo component und
   - Loop 40: surgical `USER_BUBBLE_BASE_CLASS` (drop `rounded-*`, OkVevo pad/border); edit/typed-answer borders; `okvevo.css` thread viewport type-chat 15/24, turn gap 16–20, width 720, bubble raw `radius-lg` + fill. Full message overrides deferred (logic modules). `check_overrides` 46 ok; css+bubble tests **7/7**; eslint clean.
 - [x] P5.8 Intro / empty state.
   - Loop 41: Wordmark override (OkVevo type-display tokens); surgical Intro type-display + type-body subline + raw GIF radius; EmptyState type-display/body; splash CSS website accent. `check_overrides` 47 ok; intro+wordmark+empty+css **15/15**; eslint clean.
-- [ ] P5.9 Model menu.
+- [x] P5.9 Model menu.
+  - Loop 42: surgical ModelPill/ReasoningPill OkVevo chrome + `okvevo-model-menu` slot; CSS --ui-* bridge for catalog; local-setup/footer/picker tokens. Full catalog override deferred (1.5k logic). `check_overrides` 47 ok; css+model-menu **10/10**; eslint clean.
 - [ ] P5.10 Statusbar.
 - [ ] P5.11 Verify: every P5 screen renders, its inventory items stay reachable, contract spec diffs are only the intended ones, `check_overrides.mjs` passes.
 - [ ] P5 end: judge PASS → commit → push `okvevo`.
@@ -576,5 +577,6 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 loop 39/160: P5.6 done — composer dock/controls raw-radius chrome (scalar-safe). Next: P5.7.
 - 2026-12-01 loop 40/160: P5.7 done — message list type-chat/gaps + user bubble raw radius-lg. Next: P5.8.
 - 2026-12-01 loop 41/160: P5.8 done — intro splash type-display/subline + Wordmark/EmptyState tokens. Next: P5.9.
+- 2026-12-01 loop 42/160: P5.9 done — model/effort pills + catalog --ui-* bridge + picker chrome. Next: P5.10.
 
 

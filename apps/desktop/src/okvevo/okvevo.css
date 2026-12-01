@@ -311,6 +311,25 @@
 }
 
 /*
+ * Model menu (P5.9): remap upstream --ui-* / chrome tokens inside the
+ * composer model + effort dropdowns so catalog rows pick up OkVevo without
+ * shadowing the 1.5k-line controller.
+ */
+.okvevo-model-menu,
+[data-slot='model-menu'],
+[data-slot='model-menu-effort'] {
+  --ui-accent: var(--okvevo-accent);
+  --ui-green: var(--okvevo-state-success);
+  --ui-text-secondary: var(--okvevo-text-secondary);
+  --ui-text-tertiary: var(--okvevo-text-tertiary);
+  --ui-text-quaternary: var(--okvevo-text-tertiary);
+  --ui-control-active-background: var(--okvevo-surface-selected);
+  --ui-control-hover-background: var(--okvevo-surface-hover);
+  --chrome-action-hover: var(--okvevo-surface-hover);
+  --ui-bg-tertiary: var(--okvevo-surface-sunken);
+}
+
+/*
  * Session rail (P5.5): bridge shadcn sidebar-* + upstream --ui-sidebar-* into
  * DESIGN-OKVEVO surfaces so unreshadowed shell chrome still reads OkVevo.
  */

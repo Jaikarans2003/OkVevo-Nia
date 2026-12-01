@@ -18,8 +18,8 @@ import { $defaultReasoningEffort } from '@/store/session'
 import type { ChatBarState } from './types'
 
 const PILL = cn(
-  'h-(--composer-control-size) shrink-0 gap-1 rounded-md px-2 text-xs font-normal',
-  'text-(--ui-text-tertiary) hover:bg-(--chrome-action-hover) hover:text-foreground'
+  'h-(--composer-control-size) shrink-0 gap-1 rounded-[length:var(--okvevo-radius-sm)] px-2 text-xs font-normal',
+  'text-(--okvevo-text-tertiary) hover:bg-(--okvevo-surface-hover) hover:text-(--okvevo-text-primary)'
 )
 
 /**
@@ -87,7 +87,13 @@ export function ReasoningPill({ disabled, model }: { disabled: boolean; model: C
           </Button>
         </DropdownMenuTrigger>
       </Tip>
-      <DropdownMenuContent align="end" className="w-52 p-0" side="top" sideOffset={8}>
+      <DropdownMenuContent
+        align="end"
+        className="okvevo-model-menu w-52 p-0"
+        data-slot="model-menu-effort"
+        side="top"
+        sideOffset={8}
+      >
         <ModelMenuCloseContext.Provider value={() => setMenuOpen(false)}>
           {model.reasoningMenuContent}
         </ModelMenuCloseContext.Provider>

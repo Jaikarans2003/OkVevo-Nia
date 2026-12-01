@@ -32,8 +32,8 @@ import type { ChatBarState } from './types'
 const UNKNOWN_TIER = atom('')
 
 const PILL = cn(
-  'h-(--composer-control-size) min-w-0 shrink gap-1 rounded-md px-2 text-xs font-normal',
-  'text-(--ui-text-tertiary) hover:bg-(--chrome-action-hover) hover:text-foreground'
+  'h-(--composer-control-size) min-w-0 shrink gap-1 rounded-[length:var(--okvevo-radius-sm)] px-2 text-xs font-normal',
+  'text-(--okvevo-text-tertiary) hover:bg-(--okvevo-surface-hover) hover:text-(--okvevo-text-primary)'
 )
 
 /**
@@ -151,7 +151,7 @@ export function ModelPill({
       {pinnedOverride && (
         <span
           aria-label={copy.modelPinned}
-          className="size-1 shrink-0 rounded-full bg-(--ui-accent)"
+          className="size-1 shrink-0 rounded-full bg-(--okvevo-accent)"
           data-testid="model-pinned-dot"
           role="img"
         />
@@ -164,8 +164,8 @@ export function ModelPill({
   // padding, sized to match the other composer icon buttons.
   const pillClass = compact
     ? cn(
-        'size-(--composer-control-size) shrink-0 justify-center gap-0 rounded-md p-0',
-        'text-(--ui-text-tertiary) hover:bg-(--chrome-action-hover) hover:text-foreground'
+        'size-(--composer-control-size) shrink-0 justify-center gap-0 rounded-[length:var(--okvevo-radius-sm)] p-0',
+        'text-(--okvevo-text-tertiary) hover:bg-(--okvevo-surface-hover) hover:text-(--okvevo-text-primary)'
       )
     : PILL
 
@@ -222,7 +222,8 @@ export function ModelPill({
       </Tip>
       <DropdownMenuContent
         align="end"
-        className="w-72 p-0"
+        className="okvevo-model-menu w-72 p-0"
+        data-slot="model-menu"
         onCloseAutoFocus={event => {
           if (restoreSelection.current) {
             event.preventDefault()

@@ -60,5 +60,11 @@ describe('okvevo.css', () => {
     expect(css).toContain('var(--okvevo-accent)')
     expect(css).not.toMatch(/\.intro-splash-caret\s*\{[^}]*#ff6f20/s)
   })
+
+  it('bridges model-menu catalog --ui-* to OkVevo tokens', () => {
+    expect(css).toContain('.okvevo-model-menu')
+    expect(css).toContain("[data-slot='model-menu']")
+    expect(css).toContain('--ui-accent: var(--okvevo-accent)')
+  })
 })
 
