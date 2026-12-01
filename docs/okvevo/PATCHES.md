@@ -80,6 +80,8 @@ to `apps/desktop/src/`. Empty until Phase 4+ lands real overrides.
 - `app/shell/titlebar-icon.tsx` — blob `9c2e98495be863a06ceeab5565459e067623f80a`
 - `app/shell/wslg-window-controls.tsx` — blob `afdce85a1e188b3d3f818df3a77913dc40453a17`
 - `app/chat/sidebar/row-geometry.ts` — blob `f6be97af3612beaaf591146dd31bf984511798c0`
+- `components/chat/composer-dock.ts` — blob `49306ca41f6a48d95c0de0320faccb3e8bad5bf0`
+- `app/chat/composer/control-classes.ts` — blob `82285928c7b62b528310f1524c86b3b8dac8dd4e`
 <!-- /okvevo-overrides -->
 
 ## UI/packaging deltas
@@ -299,6 +301,7 @@ corresponding list **exactly**.
 - `apps/desktop/src/app/chat/sidebar/chrome.tsx` — P5.5 OkVevo rail chrome tokens (full override deferred: import-gate cascade via new-session-drag)
 - `apps/desktop/src/app/chat/sidebar/index.tsx` — P5.5 OkVevo rail/nav/new-session chrome classes (full override deferred: import-gate cascade)
 - `apps/desktop/src/app/chat/sidebar/session-row.tsx` — P5.5 OkVevo row token classes (full override deferred: import-gate cascade)
+- `apps/desktop/src/app/chat/composer/index.tsx` — P5.6 drop `rounded-2xl` on composer roots (radius from okvevo.css raw vars; full override deferred)
 - `apps/desktop/src/components/assistant-ui/tool/fallback-model.test.ts`
 - `apps/desktop/src/components/boot-failure-overlay.test.tsx`
 - `apps/desktop/src/components/boot-failure-overlay.tsx`
@@ -445,6 +448,9 @@ corresponding list **exactly**.
 - `apps/desktop/src/okvevo/overrides/app/shell/wslg-window-controls.tsx` — P5.4 Windows/WSLg caption buttons
 - `apps/desktop/src/okvevo/overrides/app/chat/sidebar/chrome.test.ts` — P5.5 sidebar smoke
 - `apps/desktop/src/okvevo/overrides/app/chat/sidebar/row-geometry.ts` — P5.5 28px row geometry
+- `apps/desktop/src/okvevo/overrides/components/chat/composer-dock.ts` — P5.6 composer dock/surface chrome (raw radius)
+- `apps/desktop/src/okvevo/overrides/app/chat/composer/control-classes.ts` — P5.6 composer control button classes
+- `apps/desktop/src/okvevo/overrides/components/chat/composer-dock.test.ts` — P5.6 composer radius smoke
 - `apps/desktop/e2e/okvevo/brand-detector.ts` — P1.6 runtime brand detector for before-screens
 - `apps/desktop/e2e/okvevo/ui-screens.spec.ts` — P1.6 inventory before-screens Playwright capture
 - `apps/desktop/src/okvevo/fonts/SHA256SUMS` — P3.6 Ubuntu font integrity sums

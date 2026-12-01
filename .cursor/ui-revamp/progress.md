@@ -160,7 +160,8 @@ Every visible presentation component from P3 to P8 is a new OkVevo component und
   - Loop 37: overrides for `titlebar.ts` (keep `TITLEBAR_FALLBACK_WINDOW_BUTTON_X=12` / height 34; OkVevo header/button chrome), `titlebar-icon.tsx`, `wslg-window-controls.tsx` (danger close, no `#c42b1c`). Electron `WINDOW_BUTTON_POSITION.x=12` asserted. Panel titlebars via `titlebarHeaderBaseClass` tokens. `check_overrides` 43 ok; titlebar.test **4/4**; tsc contracts clean.
 - [x] P5.5 Sidebar, session list and new chat.
   - Loop 38: rail width `SIDEBAR_DEFAULT_WIDTH` 237→280; override `row-geometry` (28px rows); surgical OkVevo tokens on `chrome.tsx` / `index.tsx` / `session-row.tsx` (full sidebar overrides deferred — import-gate cascade); new-session raised surface; `okvevo.css` sidebar bridges. `check_overrides` 44 ok; chrome.test **3/3**; tsc contracts clean.
-- [ ] P5.6 Composer (radius via raw CSS variables).
+- [x] P5.6 Composer (radius via raw CSS variables).
+  - Loop 39: overrides `composer-dock.ts` + `control-classes.ts`; surgical drop `rounded-2xl` on composer index; `okvevo.css` composer-root/fill/focus use raw `--okvevo-radius-*` (scalar-safe). `check_overrides` 46 ok; composer-dock+okvevo-css **9/9**; tsc/eslint clean.
 - [ ] P5.7 Message list and bubbles.
 - [ ] P5.8 Intro / empty state.
 - [ ] P5.9 Model menu.
@@ -570,5 +571,6 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 loop 36/160: P5.3 done — Empty/Error/LogView + PanelEmpty + OverlayView/Split + ListRow (+ deps). Next: P5.4.
 - 2026-12-01 loop 37/160: P5.4 done — titlebar chrome + Mac 12pt + Windows/WSLg controls. Next: P5.5.
 - 2026-12-01 loop 38/160: P5.5 done — session rail 280px + chrome/rows/new-chat OkVevo tokens. Next: P5.6.
+- 2026-12-01 loop 39/160: P5.6 done — composer dock/controls raw-radius chrome (scalar-safe). Next: P5.7.
 
 

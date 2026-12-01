@@ -38,5 +38,11 @@ describe('okvevo.css', () => {
     const between = main.slice(styles + "import './styles.css'".length, okvevo)
     expect(between).not.toMatch(/\bimport\b/)
   })
+
+  it('pins composer-root to raw --okvevo-radius-lg (bypasses --radius-scalar)', () => {
+    expect(css).toContain("[data-slot='composer-root']")
+    expect(css).toContain('--okvevo-shell-radius: var(--okvevo-radius-lg)')
+    expect(css).toContain('--composer-fill: color-mix(in srgb, var(--okvevo-surface-raised)')
+  })
 })
 

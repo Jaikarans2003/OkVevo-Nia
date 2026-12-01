@@ -7,6 +7,7 @@
  */
 import type * as UpstreamIcons from '@upstream/lib/icons'
 
+import type * as UpstreamComposerControls from '@/app/chat/composer/control-classes'
 import type * as UpstreamRowGeometry from '@/app/chat/sidebar/row-geometry'
 import type * as UpstreamOverlaySplit from '@/app/overlays/overlay-split-layout'
 import type * as UpstreamOverlayView from '@/app/overlays/overlay-view'
@@ -16,6 +17,7 @@ import type * as UpstreamPrimitives from '@/app/settings/primitives'
 import type * as UpstreamTitlebar from '@/app/shell/titlebar'
 import type * as UpstreamTitlebarIcon from '@/app/shell/titlebar-icon'
 import type * as UpstreamWslg from '@/app/shell/wslg-window-controls'
+import type * as UpstreamComposerDock from '@/components/chat/composer-dock'
 import type * as UpstreamActionStatus from '@/components/ui/action-status'
 import type * as UpstreamActionsMenu from '@/components/ui/actions-menu'
 import type * as UpstreamBadge from '@/components/ui/badge'
@@ -52,6 +54,7 @@ import type * as UpstreamTooltipPlacement from '@/components/ui/tooltip-placemen
 
 import type { AssertOverrideContract, ExpectTrue } from '../override-contract'
 
+import type * as OverrideComposerControls from './app/chat/composer/control-classes'
 import type * as OverrideRowGeometry from './app/chat/sidebar/row-geometry'
 import type * as OverrideOverlaySplit from './app/overlays/overlay-split-layout'
 import type * as OverrideOverlayView from './app/overlays/overlay-view'
@@ -61,6 +64,7 @@ import type * as OverridePrimitives from './app/settings/primitives'
 import type * as OverrideTitlebar from './app/shell/titlebar'
 import type * as OverrideTitlebarIcon from './app/shell/titlebar-icon'
 import type * as OverrideWslg from './app/shell/wslg-window-controls'
+import type * as OverrideComposerDock from './components/chat/composer-dock'
 import type * as OverrideActionStatus from './components/ui/action-status'
 import type * as OverrideActionsMenu from './components/ui/actions-menu'
 import type * as OverrideBadge from './components/ui/badge'
@@ -147,6 +151,10 @@ type _titlebar = ExpectTrue<AssertOverrideContract<typeof UpstreamTitlebar, type
 type _titlebarIcon = ExpectTrue<AssertOverrideContract<typeof UpstreamTitlebarIcon, typeof OverrideTitlebarIcon>>
 type _wslg = ExpectTrue<AssertOverrideContract<typeof UpstreamWslg, typeof OverrideWslg>>
 type _rowGeometry = ExpectTrue<AssertOverrideContract<typeof UpstreamRowGeometry, typeof OverrideRowGeometry>>
+type _composerDock = ExpectTrue<AssertOverrideContract<typeof UpstreamComposerDock, typeof OverrideComposerDock>>
+type _composerControls = ExpectTrue<
+  AssertOverrideContract<typeof UpstreamComposerControls, typeof OverrideComposerControls>
+>
 
 /** Keeps this module in the `tsc` graph. */
 export type OverrideContractsReady =
@@ -193,3 +201,5 @@ export type OverrideContractsReady =
   | _titlebarIcon
   | _wslg
   | _rowGeometry
+  | _composerDock
+  | _composerControls

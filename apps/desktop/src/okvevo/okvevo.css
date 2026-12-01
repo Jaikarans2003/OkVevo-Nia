@@ -153,11 +153,19 @@
 /*
  * Radius-sensitive shells: set unscaled radii so --radius-scalar cannot
  * shrink composer / bubbles / overlays away from DESIGN §3.
+ * Real composer slots are composer-root / composer-surface / composer-dock
+ * (not a bare `composer` slot).
  */
 [data-slot='composer'],
+[data-slot='composer-root'],
 [data-okvevo-radius='composer'] {
   --okvevo-shell-radius: var(--okvevo-radius-lg);
   border-radius: var(--okvevo-shell-radius);
+}
+
+[data-slot='composer-surface'],
+[data-slot='composer-fade'] {
+  border-radius: inherit;
 }
 
 [data-slot='aui_user-message'],
@@ -169,6 +177,39 @@
 [data-okvevo-radius='overlay'] {
   border-radius: var(--okvevo-radius-lg);
   box-shadow: var(--okvevo-shadow-overlay);
+}
+
+/* Composer fill + focus ring (P5.6) — DESIGN surface-raised / accent. */
+:root {
+  --composer-fill: color-mix(in srgb, var(--okvevo-surface-raised) 92%, transparent);
+}
+
+[data-slot='composer-root'] {
+  --composer-fill: color-mix(in srgb, var(--okvevo-surface-raised) 92%, transparent);
+}
+
+[data-slot='composer-root'][data-thread-scrolled-up] {
+  --composer-fill: color-mix(in srgb, var(--okvevo-surface-raised) 80%, transparent);
+}
+
+[data-slot='composer-dock']:is(:hover, :focus-within) [data-slot='composer-root'][data-thread-scrolled-up] {
+  --composer-fill: color-mix(in srgb, var(--okvevo-surface-raised) 92%, transparent);
+}
+
+[data-slot='composer-surface'] {
+  border-color: var(--okvevo-line-subtle) !important;
+}
+
+[data-slot='composer-surface']:has([data-slot='composer-rich-input']:focus-visible) {
+  border-color: var(--okvevo-accent) !important;
+}
+
+[data-slot='composer-rich-input'] {
+  color: var(--okvevo-text-primary);
+}
+
+[data-slot='composer-rich-input']:is(:empty, [data-empty])::before {
+  color: var(--okvevo-text-tertiary) !important;
 }
 
 /*
