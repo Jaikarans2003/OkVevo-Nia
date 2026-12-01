@@ -312,6 +312,8 @@ corresponding list **exactly**.
 - `apps/desktop/src/app/shell/model-menu-panel.tsx` — P5.9 footer row tertiary → OkVevo text token
 - `apps/desktop/src/app/shell/local-setup-menu-row.tsx` — P5.9 local-setup row accent/text tokens
 - `apps/desktop/src/components/model-picker.tsx` — P5.9 dialog chrome OkVevo surfaces (full override deferred)
+- `apps/desktop/src/app/shell/statusbar-controls.tsx` — P5.10 statusbar footer/actions OkVevo tokens (full override deferred: item/controller logic)
+- `apps/desktop/src/app/shell/system-resources-statusbar.tsx` — P5.10 resource meter OkVevo accent/pill
 - `apps/desktop/src/components/assistant-ui/tool/fallback-model.test.ts`
 - `apps/desktop/src/components/boot-failure-overlay.test.tsx`
 - `apps/desktop/src/components/boot-failure-overlay.tsx`
@@ -468,6 +470,8 @@ corresponding list **exactly**.
 - `apps/desktop/src/okvevo/overrides/components/ui/empty-state.tsx` — P5.8 Empty recipe type-display / type-body
 - `apps/desktop/src/okvevo/okvevo.css` — P5.9 `.okvevo-model-menu` --ui-* → OkVevo token bridge
 - `apps/desktop/src/okvevo/model-menu.test.ts` — P5.9 model menu chrome smoke
+- `apps/desktop/src/okvevo/okvevo.css` — P5.10 `[data-slot=statusbar]` / `.okvevo-statusbar-menu` token bridge
+- `apps/desktop/src/okvevo/statusbar.test.ts` — P5.10 statusbar chrome smoke
 - `apps/desktop/e2e/okvevo/brand-detector.ts` — P1.6 runtime brand detector for before-screens
 - `apps/desktop/e2e/okvevo/ui-screens.spec.ts` — P1.6 inventory before-screens Playwright capture
 - `apps/desktop/src/okvevo/fonts/SHA256SUMS` — P3.6 Ubuntu font integrity sums

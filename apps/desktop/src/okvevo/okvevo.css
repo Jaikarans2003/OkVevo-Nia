@@ -330,6 +330,27 @@
 }
 
 /*
+ * Statusbar (P5.10): bottom shell strip — sunken surface already on the
+ * footer; bridge leftover --ui-* / chrome tokens for plugin item renders.
+ */
+[data-slot='statusbar'] {
+  --chrome-action-hover: var(--okvevo-surface-hover);
+  --ui-accent: var(--okvevo-accent);
+  --ui-text-tertiary: var(--okvevo-text-tertiary);
+  --ui-text-quaternary: var(--okvevo-text-tertiary);
+  --ui-bg-tertiary: var(--okvevo-surface-raised);
+  --ui-sidebar-surface-background: var(--okvevo-surface-sunken);
+}
+
+.okvevo-statusbar-menu {
+  --ui-accent: var(--okvevo-accent);
+  --ui-text-tertiary: var(--okvevo-text-tertiary);
+  --ui-text-quaternary: var(--okvevo-text-tertiary);
+  --chrome-action-hover: var(--okvevo-surface-hover);
+  --ui-bg-tertiary: var(--okvevo-surface-raised);
+}
+
+/*
  * Session rail (P5.5): bridge shadcn sidebar-* + upstream --ui-sidebar-* into
  * DESIGN-OKVEVO surfaces so unreshadowed shell chrome still reads OkVevo.
  */

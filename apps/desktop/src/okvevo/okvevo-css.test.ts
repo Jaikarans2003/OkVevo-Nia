@@ -66,5 +66,10 @@ describe('okvevo.css', () => {
     expect(css).toContain("[data-slot='model-menu']")
     expect(css).toContain('--ui-accent: var(--okvevo-accent)')
   })
+
+  it('bridges statusbar --ui-* / chrome tokens', () => {
+    expect(css).toContain("[data-slot='statusbar']")
+    expect(css).toContain('.okvevo-statusbar-menu')
+  })
 })
 
