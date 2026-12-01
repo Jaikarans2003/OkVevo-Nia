@@ -385,7 +385,14 @@ corresponding list **exactly**.
 - `apps/desktop/src/components/assistant-ui/ansi-text.tsx` — P8.5: `data-slot=ansi-text`
 - `apps/desktop/src/lib/ansi.ts` — P8.5: ANSI fg classes → `ansi-fg-*` (colors in okvevo.css)
 - `apps/desktop/src/components/assistant-ui/tool/fallback.tsx` — P8.5: `data-slot=terminal-transcript`
-- `apps/desktop/src/okvevo/display-text.ts` — P8.6: display-only sanitizer (data-folder paths → "OkVevo data", tool labels, Hermes/Nous); wired in P8.7
+- `apps/desktop/src/okvevo/display-text.ts` — P8.6: display-only sanitizer (data-folder paths → "OkVevo data", tool labels, Hermes/Nous)
+- `apps/desktop/src/components/assistant-ui/tool/fallback.tsx` — P8.7: paintToolText / displayText at titles, paths, stdout/stderr, transcript, search; copyAction stays raw
+- `apps/desktop/src/components/assistant-ui/tool/approval.tsx` — P8.7: displayText on headline/command paint; respond() keeps request fields
+- `apps/desktop/src/components/assistant-ui/markdown-text.tsx` — P8.7: displayText on MessagePart text before markdown paint
+- `apps/desktop/src/components/assistant-ui/ansi-text.tsx` — P8.7: displayText before ANSI parse
+- `apps/desktop/src/components/chat/terminal-output.tsx` — P8.7: displayText before paint
+- `apps/desktop/src/lib/user-facing-error.ts` — P8.7: displayText on friendly/public error paint
+- `apps/desktop/src/app/chat/composer/status-stack/status-row.tsx` — P8.7: displayText titles + displayToolLabel
 
 
 

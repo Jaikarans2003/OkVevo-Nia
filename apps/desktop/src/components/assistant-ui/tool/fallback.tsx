@@ -48,6 +48,7 @@ import { AlertCircle, CheckCircle2 } from '@/lib/icons'
 import { toolResultRecord } from '@/lib/tool-result-metadata'
 import { useEnterAnimation } from '@/lib/use-enter-animation'
 import { cn } from '@/lib/utils'
+import { displayText } from '@/okvevo/display-text'
 import { recordPreviewArtifact } from '@/store/preview-status'
 import { sessionApprovalRequest } from '@/store/prompts'
 import { $showToolActivity } from '@/store/tool-activity'
@@ -83,6 +84,11 @@ import {
 } from './fallback-model'
 import { isToolCallPart, summarizeToolRun } from './run-summary'
 import { ToolRunTicker } from './run-ticker'
+
+/** Paint-only: clamp + brand/path sanitizer. Copy buttons keep uncapped originals. */
+function paintToolText(value: string): string {
+  return displayText(clampForDisplay(value))
+}
 
 // `true` when a ToolEntry is rendered inside an embedding wrapper that owns
 // the per-row chrome (timer / preview). The flat ToolGroupSlot sets this
@@ -146,7 +152,7 @@ function ToolPayloadDisclosure({ args, result }: { args: unknown; result: unknow
       </button>
       {open && (
         <pre className={cn(TOOL_PAYLOAD_PRE_CLASS, 'mt-1 whitespace-pre-wrap wrap-anywhere')}>
-          {technicalTrace(args, result)}
+          {displayText(technicalTrace(args, result))}
         </pre>
       )}
     </div>
@@ -270,7 +276,7 @@ function SearchResultsList({ hits }: { hits: SearchResultRow[] }) {
     <ol className="m-0 grid list-none gap-2.5 p-0">
       {hits.map((hit, index) => {
         const key = `${hit.url || hit.title}-${index}`
-        const trimmedTitle = hit.title.trim()
+        const trimmedTitle = displayText(hit.title.trim())
 
         return (
           <li className="grid min-w-0 gap-0.5" key={key}>
@@ -284,7 +290,9 @@ function SearchResultsList({ hits }: { hits: SearchResultRow[] }) {
             ) : (
               <span className={SEARCH_HIT_TITLE_CLASS}>{trimmedTitle}</span>
             )}
-            {hit.snippet && <p className={cn(TOOL_HEADER_SUBTITLE_CLASS, 'm-0 line-clamp-3')}>{hit.snippet}</p>}
+            {hit.snippet && (
+              <p className={cn(TOOL_HEADER_SUBTITLE_CLASS, 'm-0 line-clamp-3')}>{displayText(hit.snippet)}</p>
+            )}
           </li>
         )
       })}
@@ -298,7 +306,14 @@ function SearchResultsList({ hits }: { hits: SearchResultRow[] }) {
 // way the painted headline stops matching the raw error string. Match the
 // system-message precedent: explicit URLs only, rendered verbatim.
 function LinkifiedText({ className, text }: { className?: string; text: string }) {
-  return <SharedLinkifiedText className={className} explicitOnly pretty={false} text={cleanVisibleText(text)} />
+  return (
+    <SharedLinkifiedText
+      className={className}
+      explicitOnly
+      pretty={false}
+      text={displayText(cleanVisibleText(text))}
+    />
+  )
 }
 
 function ToolTitle({
@@ -326,12 +341,12 @@ function ToolTitle({
     >
       {isPending && titleAction ? (
         <>
-          {titleAction.prefix}
-          <span className="shimmer">{titleAction.text}</span>
-          {titleAction.suffix}
+          {displayText(titleAction.prefix)}
+          <span className="shimmer">{displayText(titleAction.text)}</span>
+          {displayText(titleAction.suffix)}
         </>
       ) : (
-        title
+        displayText(title)
       )}
     </FadeText>
   )
@@ -351,7 +366,7 @@ function useDisclosureOpen(disclosureId: string, fallbackOpen = false): boolean 
 function ToolRunningMeta({ seconds, toolCallId = '' }: { seconds: number; toolCallId?: string }) {
   const sessionId = useStore(useSessionView().$runtimeId) ?? ''
   const progress = useMemo(() => $toolProgressFor(sessionId, toolCallId), [sessionId, toolCallId])
-  const progressText = formatToolProgress(useStore(progress))
+  const progressText = displayText(formatToolProgress(useStore(progress)) || '') || undefined
 
   return (
     <>
@@ -639,11 +654,11 @@ function ToolEntry({ part }: ToolEntryProps) {
         >
           <span
             className="flex min-w-0 items-center gap-1.5"
-            title={isFileEdit && view.subtitle ? view.subtitle : undefined}
+            title={isFileEdit && view.subtitle ? displayText(view.subtitle) : undefined}
           >
             <ToolGlyph
               copy={copy}
-              filePath={isFileEdit ? view.subtitle : undefined}
+              filePath={isFileEdit && view.subtitle ? displayText(view.subtitle) : undefined}
               icon={view.icon}
               legendary={memoryLegendary}
               status={leadingStatus(isPending, view.status)}
@@ -701,7 +716,7 @@ function ToolEntry({ part }: ToolEntryProps) {
               {view.searchQuery && (
                 <p className="mb-1 flex min-w-0 gap-1.5 wrap-anywhere">
                   <span className="shrink-0 font-medium text-(--ui-text-tertiary)">Search</span>
-                  <span>{view.searchQuery}</span>
+                  <span>{displayText(view.searchQuery)}</span>
                 </p>
               )}
               {searchResultsLabel && <p className={TOOL_SECTION_LABEL_CLASS}>{searchResultsLabel}</p>}
@@ -709,7 +724,11 @@ function ToolEntry({ part }: ToolEntryProps) {
             </div>
           )}
           {showInlineDiff && (
-            <FileDiffPanel className="-mt-1.5" diff={view.inlineDiff} path={isFileEdit ? view.subtitle : undefined} />
+            <FileDiffPanel
+              className="-mt-1.5"
+              diff={view.inlineDiff}
+              path={isFileEdit && view.subtitle ? displayText(view.subtitle) : undefined}
+            />
           )}
           {showDetail &&
             !showPayload &&
@@ -726,7 +745,7 @@ function ToolEntry({ part }: ToolEntryProps) {
                         detailSections.summary && 'mt-1.5'
                       )}
                     >
-                      {clampForDisplay(detailSections.body)}
+                      {paintToolText(detailSections.body)}
                     </pre>
                   )}
                 </div>
@@ -742,9 +761,9 @@ function ToolEntry({ part }: ToolEntryProps) {
                     {view.stderr && <p className={TOOL_SECTION_LABEL_CLASS}>stdout</p>}
                     <pre className={cn(TOOL_SECTION_PRE_CLASS, 'whitespace-pre-wrap wrap-anywhere')}>
                       {view.rendersAnsi ? (
-                        <AnsiText text={clampForDisplay(view.stdout)} />
+                        <AnsiText text={paintToolText(view.stdout)} />
                       ) : (
-                        clampForDisplay(view.stdout)
+                        paintToolText(view.stdout)
                       )}
                     </pre>
                   </div>
@@ -759,9 +778,9 @@ function ToolEntry({ part }: ToolEntryProps) {
                       )}
                     >
                       {view.rendersAnsi ? (
-                        <AnsiText text={clampForDisplay(view.stderr)} />
+                        <AnsiText text={paintToolText(view.stderr)} />
                       ) : (
-                        clampForDisplay(view.stderr)
+                        paintToolText(view.stderr)
                       )}
                     </pre>
                   </div>
@@ -772,12 +791,12 @@ function ToolEntry({ part }: ToolEntryProps) {
                 {view.detailLabel && <p className={TOOL_SECTION_LABEL_CLASS}>{view.detailLabel}</p>}
                 {renderDetailAsCode ? (
                   <pre className={cn(TOOL_SECTION_PRE_CLASS, 'whitespace-pre-wrap wrap-anywhere')}>
-                    {view.rendersAnsi ? <AnsiText text={clampForDisplay(view.detail)} /> : clampForDisplay(view.detail)}
+                    {view.rendersAnsi ? <AnsiText text={paintToolText(view.detail)} /> : paintToolText(view.detail)}
                   </pre>
                 ) : (
                   <CompactMarkdown
                     className={cn(TOOL_SECTION_SURFACE_CLASS, 'wrap-anywhere')}
-                    text={clampForDisplay(view.detail)}
+                    text={paintToolText(view.detail)}
                   />
                 )}
               </div>
@@ -809,7 +828,7 @@ function TerminalTranscript({ command, exitCode }: TerminalTranscriptProps) {
           <span aria-hidden className="select-none text-(--ui-accent-secondary)">
             ${' '}
           </span>
-          {command}
+          {displayText(command)}
         </code>
       )}
       {exitCode !== undefined && (

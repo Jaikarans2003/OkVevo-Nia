@@ -54,6 +54,7 @@ import { sessionRefFromMarkdownHref } from '@/lib/session-refs'
 import { TOOL_MEDIA_RENDERER_AREA } from '@/lib/tool-media-renderers'
 import { remarkTranscriptDirectives } from '@/lib/transcript-directives'
 import { cn } from '@/lib/utils'
+import { displayText } from '@/okvevo/display-text'
 import { useForcedTextDirection } from '@/store/text-direction'
 
 import { ArtifactCard } from './artifact-card'
@@ -673,7 +674,9 @@ function MarkdownTextSurface({
   scratchpad,
   textDirection
 }: MarkdownTextSurfaceProps) {
-  const { status, text } = useMessagePartText()
+  const { status, text: rawText } = useMessagePartText()
+  // Paint-only (PROMPT §5); TextMessagePartProvider / stored messages stay raw.
+  const text = useMemo(() => displayText(rawText), [rawText])
   // List/quote boxes resolve from content under Auto (see the ul/ol/blockquote
   // notes below); an explicit choice replaces that vote rather than nesting it.
   const boxDir = textDirection ?? 'auto'

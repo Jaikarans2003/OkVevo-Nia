@@ -23,6 +23,7 @@ import { triggerHaptic } from '@/lib/haptics'
 import { ChevronDown, Loader2, Terminal } from '@/lib/icons'
 import { releaseApprovalKey } from '@/lib/keybinds/approval-keys'
 import { cn } from '@/lib/utils'
+import { displayText } from '@/okvevo/display-text'
 import { okvevoDur, okvevoEase } from '@/okvevo/motion'
 import { $gateway } from '@/store/gateway'
 import { reconnectAction } from '@/store/gateway-reconnect'
@@ -297,9 +298,10 @@ const ApprovalCard: FC<ApprovalCardProps> = ({ request, total, position, stack }
   const showsDescription = !hasCommand || synthetic
   // DESIGN §13.2: plain-language headline + Ubuntu Mono command. Synthetic /
   // empty-command cards keep description as the only body (tests + plugins).
-  const headline = descriptionTrimmed || copy.jumpToApproval
+  // Paint-only: respond()/IPC still use request.command / request.description.
+  const headline = displayText(descriptionTrimmed || copy.jumpToApproval)
   // Real command in mono; synthetic / empty-command cards keep description in the headline only.
-  const monoBody = hasCommand && !synthetic ? commandTrimmed : ''
+  const monoBody = hasCommand && !synthetic ? displayText(commandTrimmed) : ''
 
   const respond = useCallback(
     async (choice: ApprovalChoice) => {
@@ -403,7 +405,9 @@ const ApprovalCard: FC<ApprovalCardProps> = ({ request, total, position, stack }
         <DialogContent className="max-w-md" data-slot="tool-approval-always-dialog">
           <DialogHeader>
             <DialogTitle>{copy.alwaysTitle}</DialogTitle>
-            <DialogDescription>{copy.alwaysDescription(request.description)}</DialogDescription>
+            <DialogDescription>
+              {displayText(copy.alwaysDescription(request.description))}
+            </DialogDescription>
           </DialogHeader>
 
           {request.command.trim() && (
@@ -411,7 +415,7 @@ const ApprovalCard: FC<ApprovalCardProps> = ({ request, total, position, stack }
               className="max-h-32 overflow-auto whitespace-pre-wrap break-words rounded-md border border-(--ui-stroke-tertiary) bg-(--ui-chat-surface-background) px-2.5 py-1.5 font-mono text-xs leading-snug text-foreground"
               data-slot="tool-approval-command"
             >
-              {request.command.trim()}
+              {displayText(request.command.trim())}
             </pre>
           )}
 

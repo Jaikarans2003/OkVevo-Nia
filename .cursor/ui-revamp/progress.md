@@ -327,7 +327,8 @@ Paths relative to `apps/desktop/src/`. Styling = OkVevo tokens + `okvevo.css`; f
   - Loop 27/160: `terminal-output` / `terminal-transcript` / `ansi-text` slots; Ubuntu Mono + sunken; ANSI palette remapped from Tailwind emerald/red → `ansi-fg-*` OkVevo colors; tool-block pre sunken. Vitest terminal-output + ansi 15/15.
 - [x] P8.6 Display sanitizer `src/okvevo/display-text.ts`: real data-folder paths (derive actual Mac and Windows locations from the code) → "OkVevo data"; internal tool names → friendly labels; stray Hermes/Nous → OkVevo. Unit tests with Mac and Windows path samples.
   - Loop 28/160: pure `displayText` + `displayToolLabel`; roots from `_platform_default_hermes_home` (POSIX `~/.hermes`, Win `%LOCALAPPDATA%\hermes` + `.hermes` HERMES_HOME spelling); optional `dataHome`; keeps `@hermes`. Vitest display-text 9/9.
-- [ ] P8.7 Apply the sanitizer at render time in tool rows and output, approvals and statuses, errors (reuse `user-facing-error.ts`), assistant text. Stored messages, IPC payloads, approval responses stay byte-identical; copy-to-clipboard copies the original.
+- [x] P8.7 Apply the sanitizer at render time in tool rows and output, approvals and statuses, errors (reuse `user-facing-error.ts`), assistant text. Stored messages, IPC payloads, approval responses stay byte-identical; copy-to-clipboard copies the original.
+  - Loop 29/160: paint choke points — fallback paintToolText + titles/paths/transcript/search; approval headline/command; markdown MessagePart; AnsiText/TerminalOutput; user-facing-error; status-row labels. Copy/respond keep originals. Vitest display-text + wire + P8 suites 20/20.
 - [ ] P8.8 Polished status lines identical on every Bots surface (default bot, user bots, group chats, bot-to-bot DMs).
 - [ ] P8.9 Verify: sanitizer tests pass; approvals round-trip with identical payloads (existing e2e approval specs).
 - [ ] P8 end: judge PASS → commit → push `okvevo`.
@@ -737,6 +738,7 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 loop 26/160: P8.4 Prompt overlays + approval-mode menu PASS — theme slots; secrets stay masked. Next: P8.5.
 - 2026-12-01 loop 27/160: P8.5 Terminal output + ANSI PASS — mono/sunken + OkVevo ansi-fg palette. Next: P8.6.
 - 2026-12-01 loop 28/160: P8.6 Display sanitizer PASS — display-text.ts + Mac/Win path tests 9/9. Next: P8.7.
+- 2026-12-01 loop 29/160: P8.7 Sanitizer wired at render PASS — paint-only; copy/IPC raw. Next: P8.8.
 
 
 

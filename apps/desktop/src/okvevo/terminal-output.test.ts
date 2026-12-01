@@ -26,7 +26,8 @@ describe('P8.5 Terminal output + ANSI (Addendum 3)', () => {
   it('TerminalOutput and AnsiText expose slots; ansi classes are OkVevo not Tailwind', () => {
     const terminal = readFileSync(join(srcRoot, 'components/chat/terminal-output.tsx'), 'utf8')
     expect(terminal).toContain('data-slot="terminal-output"')
-    expect(terminal).toContain('{text}')
+    expect(terminal).toContain('displayText(text)')
+    expect(terminal).toContain('{painted}')
 
     const ansiText = readFileSync(join(srcRoot, 'components/assistant-ui/ansi-text.tsx'), 'utf8')
     expect(ansiText).toContain('data-slot="ansi-text"')
