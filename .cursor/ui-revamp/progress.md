@@ -154,7 +154,8 @@ Every visible presentation component from P3 to P8 is a new OkVevo component und
   - Loop 34: phase-start W locked. Overrides for Button/Badge/control/Input/Textarea/Select/Switch/SegmentedControl/SearchField + ComboboxInput (Radix Popover, no Command yet) + dialog-portal-context mirror. `okvevo-input-chrome` in okvevo.css. `check_overrides` 15 ok; upstream delta 390 desktop match; button.test **2/2**; tsc contracts clean.
 - [x] P5.2 OkVevo primitives, part 2: Dialog, ConfirmDialog, DropdownMenu / Popover / `menu.ts` / Command, Tip / Tooltip (same timing contract), CardStack.
   - Loop 35: overrides for Dialog/ConfirmDialog/DropdownMenu/Popover/menu/Command/Tip+Tooltip (+ action-status, keyboard-first, tooltip-placement/css). CardStack already from P4.5. Tip delay 500ms / warm 300ms. `check_overrides` 26 ok; delta 402; menu.test **3/3**; tsc contracts clean.
-- [ ] P5.3 OkVevo primitives, part 3: Loader, ErrorState, EmptyState, PanelEmpty, LogView, ListRow, overlay layout (`OverlayView`, `OverlaySplitLayout`).
+- [x] P5.3 OkVevo primitives, part 3: Loader, ErrorState, EmptyState, PanelEmpty, LogView, ListRow, overlay layout (`OverlayView`, `OverlaySplitLayout`).
+  - Loop 36: Loader already from P4.5. Overrides for EmptyState/ErrorState/LogView + Panel/PanelEmpty + OverlayView/OverlaySplitLayout + settings primitives (ListRow) + deps (actions-menu/context-menu/skeleton/row-button/disclosure-caret/tab-dropdown/text-tab). Local `TITLEBAR_HEIGHT=34` + `@/okvevo/layout-constants`. `check_overrides` 40 ok; empty-state.test **4/4** (related 8/8); tsc contracts clean; eslint clean.
 - [ ] P5.4 App frame and title bar: Mac traffic lights (12-point inset) and Windows title-bar controls; panel titlebars.
 - [ ] P5.5 Sidebar, session list and new chat.
 - [ ] P5.6 Composer (radius via raw CSS variables).
@@ -564,5 +565,6 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 loop 33/160: P4 end PASS (judge 49d754c8). Pushed `feat/okvevo-ui-revamp` to `okvevo`. Next: P5.1.
 - 2026-12-01 loop 34/160: P5 phase-start W locked. P5.1 done — OkVevo Button/Badge/form controls (+ Combobox). Next: P5.2.
 - 2026-12-01 loop 35/160: P5.2 done — Dialog/menus/Command/Tip (+ CardStack from P4.5). Next: P5.3.
+- 2026-12-01 loop 36/160: P5.3 done — Empty/Error/LogView + PanelEmpty + OverlayView/Split + ListRow (+ deps). Next: P5.4.
 
 

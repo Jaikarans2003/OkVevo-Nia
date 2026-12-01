@@ -62,6 +62,20 @@ to `apps/desktop/src/`. Empty until Phase 4+ lands real overrides.
 - `components/ui/tooltip-placement.ts` — blob `3d0564e39fbc7ff1a6cf46316e24aaa73012bc6c`
 - `components/ui/action-status.tsx` — blob `039d6b56605861397c8a7b8af52f5103eca26605`
 - `components/ui/keyboard-first.ts` — blob `17253744485c6f23a16237060b1432dd73d6c25b`
+- `components/ui/empty-state.tsx` — blob `a034f56ce56670239d1cff7a0b5e3a3d70c723b9`
+- `components/ui/error-state.tsx` — blob `99863535d5ee65c2617beb1848c8a9a5fb43a9d9`
+- `components/ui/log-view.tsx` — blob `999b0ddf35513ae92546f4c44a46dc79a93821cd`
+- `components/ui/actions-menu.tsx` — blob `c334ac693bb20f979c003c496620b00b84f0e451`
+- `components/ui/context-menu.tsx` — blob `6a98f4be392d7a33b05436ec06d09c245fc16f29`
+- `components/ui/disclosure-caret.tsx` — blob `24ac1e3ab29a02a0ca31e5013866386ac1182c84`
+- `components/ui/row-button.tsx` — blob `41799f7be43b504ba33b176e3e9b734df29df794`
+- `components/ui/skeleton.tsx` — blob `a4b3e1d1452100d4cd18d0a8e12f8bd38e476d65`
+- `components/ui/tab-dropdown.tsx` — blob `9c670f34a4ebb73ac7c822806f562032a56c1c84`
+- `components/ui/text-tab.tsx` — blob `368b63ab03876253e66703d1e30246f67d7e6d26`
+- `app/overlays/panel.tsx` — blob `6030afa9ef72a1980ae14ca0bac21e1b6ed33f5d`
+- `app/overlays/overlay-view.tsx` — blob `e11276562d3550177509d9264668bccb5736e55f`
+- `app/overlays/overlay-split-layout.tsx` — blob `8ab6182cea4882a812bcf129e7c32046a08ab370`
+- `app/settings/primitives.tsx` — blob `72edda00a0223378fcd2def7160921fe28ac31c2`
 <!-- /okvevo-overrides -->
 
 ## UI/packaging deltas
@@ -400,6 +414,22 @@ corresponding list **exactly**.
 - `apps/desktop/src/okvevo/overrides/components/ui/tooltip-placement.ts` — P5.2 tooltip placement map mirror
 - `apps/desktop/src/okvevo/overrides/components/ui/action-status.tsx` — P5.2 ActionStatus for ConfirmDialog
 - `apps/desktop/src/okvevo/overrides/components/ui/keyboard-first.ts` — P5.2 keyboard-first helper for Command
+- `apps/desktop/src/okvevo/layout-constants.ts` — P5.3 OkVevo copy of layout inset tokens (import-gate safe)
+- `apps/desktop/src/okvevo/overrides/components/ui/empty-state.tsx` — P5.3 EmptyState
+- `apps/desktop/src/okvevo/overrides/components/ui/empty-state.test.ts` — P5.3 empty/error/overlay smoke
+- `apps/desktop/src/okvevo/overrides/components/ui/error-state.tsx` — P5.3 ErrorState / ErrorBanner
+- `apps/desktop/src/okvevo/overrides/components/ui/log-view.tsx` — P5.3 LogView
+- `apps/desktop/src/okvevo/overrides/components/ui/actions-menu.tsx` — P5.3 PanelRowMenu dep
+- `apps/desktop/src/okvevo/overrides/components/ui/context-menu.tsx` — P5.3 ActionsMenu dep
+- `apps/desktop/src/okvevo/overrides/components/ui/disclosure-caret.tsx` — P5.3 OverlayNav dep
+- `apps/desktop/src/okvevo/overrides/components/ui/row-button.tsx` — P5.3 PanelListRow dep
+- `apps/desktop/src/okvevo/overrides/components/ui/skeleton.tsx` — P5.3 settings skeleton dep
+- `apps/desktop/src/okvevo/overrides/components/ui/tab-dropdown.tsx` — P5.3 OverlayNav dep
+- `apps/desktop/src/okvevo/overrides/components/ui/text-tab.tsx` — P5.3 TabDropdown dep
+- `apps/desktop/src/okvevo/overrides/app/overlays/panel.tsx` — P5.3 Panel / PanelEmpty
+- `apps/desktop/src/okvevo/overrides/app/overlays/overlay-view.tsx` — P5.3 OverlayView
+- `apps/desktop/src/okvevo/overrides/app/overlays/overlay-split-layout.tsx` — P5.3 OverlaySplitLayout
+- `apps/desktop/src/okvevo/overrides/app/settings/primitives.tsx` — P5.3 ListRow + settings primitives
 - `apps/desktop/e2e/okvevo/brand-detector.ts` — P1.6 runtime brand detector for before-screens
 - `apps/desktop/e2e/okvevo/ui-screens.spec.ts` — P1.6 inventory before-screens Playwright capture
 - `apps/desktop/src/okvevo/fonts/SHA256SUMS` — P3.6 Ubuntu font integrity sums
