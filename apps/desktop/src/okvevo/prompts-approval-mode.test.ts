@@ -35,6 +35,11 @@ describe('P8.4 Prompt overlays + approval-mode menu (Addendum 3)', () => {
     expect(overlays).not.toContain('notifyError(password')
     expect(overlays).not.toContain('notifyError(secret')
     expect(overlays).not.toContain('notifyError(value')
+    // P8 end: paint-only sanitizer on sudo/secret chrome (respond stays raw).
+    expect(overlays).toContain("from '@/okvevo/display-text'")
+    expect(overlays).toContain('displayText(request.description')
+    expect(overlays).toContain('displayText(request.command)')
+    expect(overlays).toContain('displayText(request.prompt')
   })
 
   it('approval-mode menu keeps mode handlers and OkVevo menu class', () => {

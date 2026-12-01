@@ -19,6 +19,7 @@ import { useI18n } from '@/i18n'
 import { isMissingPendingPromptRequest } from '@/lib/gateway-rpc'
 import { triggerHaptic } from '@/lib/haptics'
 import { KeyRound, Loader2, Lock, ShieldLock } from '@/lib/icons'
+import { displayText } from '@/okvevo/display-text'
 import { $gateway } from '@/store/gateway'
 import { reconnectAction } from '@/store/gateway-reconnect'
 import { notifyError } from '@/store/notifications'
@@ -123,7 +124,9 @@ function SudoDialog({ sessionId }: { sessionId: string | null }) {
       <DialogContent blurBackdrop={false} data-prompt-overlay="sudo" showCloseButton={false}>
         <DialogHeader>
           <DialogTitle icon={Lock}>{copy.sudoTitle}</DialogTitle>
-          <DialogDescription>{request.description ?? copy.sudoDesc}</DialogDescription>
+          <DialogDescription>
+            {displayText(request.description ?? copy.sudoDesc)}
+          </DialogDescription>
         </DialogHeader>
 
         {request.command?.trim() ? (
@@ -135,7 +138,7 @@ function SudoDialog({ sessionId }: { sessionId: string | null }) {
               role="region"
               tabIndex={0}
             >
-              {request.command}
+              {displayText(request.command)}
             </LogView>
           </Field>
         ) : (
@@ -239,8 +242,10 @@ function SecretDialog({ sessionId }: { sessionId: string | null }) {
     <Dialog onOpenChange={onOpenChange} open>
       <DialogContent data-prompt-overlay="secret" showCloseButton={false}>
         <DialogHeader>
-          <DialogTitle icon={KeyRound}>{request.envVar || copy.secretTitle}</DialogTitle>
-          <DialogDescription>{request.prompt || copy.secretDesc}</DialogDescription>
+          <DialogTitle icon={KeyRound}>
+            {displayText(request.envVar || copy.secretTitle)}
+          </DialogTitle>
+          <DialogDescription>{displayText(request.prompt || copy.secretDesc)}</DialogDescription>
         </DialogHeader>
 
         <form className="grid gap-3" onSubmit={onSubmit}>
@@ -249,7 +254,7 @@ function SecretDialog({ sessionId }: { sessionId: string | null }) {
             autoFocus
             disabled={submitting}
             onChange={event => setValue(event.target.value)}
-            placeholder={request.envVar || copy.secretPlaceholder}
+            placeholder={displayText(request.envVar || copy.secretPlaceholder)}
             type="password"
             value={value}
           />
@@ -328,8 +333,12 @@ function VaultUnlockDialog({ sessionId }: { sessionId: string | null }) {
     <Dialog onOpenChange={open => !open && !submitting && void send('')} open>
       <DialogContent data-prompt-overlay="vault-unlock" showCloseButton={false}>
         <DialogHeader>
-          <DialogTitle icon={ShieldLock}>{copy.vaultUnlockTitle(request.displayName)}</DialogTitle>
-          <DialogDescription>{copy.vaultUnlockDesc(request.displayName)}</DialogDescription>
+          <DialogTitle icon={ShieldLock}>
+            {displayText(copy.vaultUnlockTitle(request.displayName))}
+          </DialogTitle>
+          <DialogDescription>
+            {displayText(copy.vaultUnlockDesc(request.displayName))}
+          </DialogDescription>
         </DialogHeader>
 
         <form
@@ -426,8 +435,8 @@ function VaultSaveLoginDialog({ sessionId }: { sessionId: string | null }) {
     <Dialog onOpenChange={open => !open && !submitting && void send('')} open>
       <DialogContent data-prompt-overlay="vault-save" showCloseButton={false}>
         <DialogHeader>
-          <DialogTitle icon={ShieldLock}>{copy.vaultSaveTitle(request.site)}</DialogTitle>
-          <DialogDescription>{copy.vaultSaveDesc(request.origin)}</DialogDescription>
+          <DialogTitle icon={ShieldLock}>{displayText(copy.vaultSaveTitle(request.site))}</DialogTitle>
+          <DialogDescription>{displayText(copy.vaultSaveDesc(request.origin))}</DialogDescription>
         </DialogHeader>
 
         <form
@@ -537,8 +546,8 @@ function VaultCodeDialog({ sessionId }: { sessionId: string | null }) {
     <Dialog onOpenChange={open => !open && !submitting && void send('')} open>
       <DialogContent data-prompt-overlay="vault-code" showCloseButton={false}>
         <DialogHeader>
-          <DialogTitle icon={ShieldLock}>{copy.vaultCodeTitle(request.site)}</DialogTitle>
-          <DialogDescription>{copy.vaultCodeDesc(request.site)}</DialogDescription>
+          <DialogTitle icon={ShieldLock}>{displayText(copy.vaultCodeTitle(request.site))}</DialogTitle>
+          <DialogDescription>{displayText(copy.vaultCodeDesc(request.site))}</DialogDescription>
         </DialogHeader>
 
         <form

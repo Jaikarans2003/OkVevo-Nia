@@ -22,7 +22,24 @@ import type { ComponentProps, FormEvent, ReactNode } from 'react'
 import { formatElapsed, type MemberStatus, type RoomCycle } from './group-room-status'
 
 // Plugin fence blocks `@/okvevo` imports — keep in sync with
-// `src/okvevo/display-text.ts` (displayToolLabel / brand words).
+// `src/okvevo/display-text.ts` (displayToolLabel / displayText paths+brand).
+const OKVEVO_DATA_LABEL = 'OkVevo data'
+
+const DATA_ROOT_WITH_SUFFIX =
+  /(~\/\.hermes|(?:\/Users\/[^/\s'"`]+|\/home\/[^/\s'"`]+)\/\.hermes|[A-Za-z]:[\\/]Users[\\/][^\\/\s'"`]+[\\/]\.hermes|%LOCALAPPDATA%[\\/]hermes|[A-Za-z]:[\\/]Users[\\/][^\\/\s'"`]+[\\/]AppData[\\/]Local[\\/]hermes)((?:[\\/][^\s'"`]*)?)/gi
+
+const BARE_DOT_HERMES = /(?<![/\w])\.hermes(?=$|[\\/\s'"`])/gi
+
+const withDataLabel = (suffix: string) => {
+  const clean = suffix.replace(/\\/g, '/')
+
+  if (!clean || clean === '/') {
+    return OKVEVO_DATA_LABEL
+  }
+
+  return `${OKVEVO_DATA_LABEL}${clean.startsWith('/') ? clean : `/${clean}`}`
+}
+
 const titleCaseTool = (name: string) => {
   const normalized = name.replace(/^browser_/, '').replace(/^web_/, '')
 
@@ -37,9 +54,15 @@ const titleCaseTool = (name: string) => {
 
 const paintStatusBit = (raw: string) =>
   raw
+    .replace(DATA_ROOT_WITH_SUFFIX, (_full, _root: string, suffix: string) =>
+      withDataLabel(suffix || '')
+    )
+    .replace(BARE_DOT_HERMES, OKVEVO_DATA_LABEL)
     .replace(/Hermes Agent/gi, 'OkVevo')
     .replace(/hermes-agent/gi, 'OkVevo')
     .replace(/Nous Research/gi, 'OkVevo')
+    .replace(/\bHERMES_HOME\b/g, OKVEVO_DATA_LABEL)
+    .replace(/\bHERMES_([A-Z0-9_]+)\b/g, 'OKVEVO_$1')
     .replace(/(?<!@)\bHermes\b/gi, 'OkVevo')
     .replace(/\bNous\b/gi, 'OkVevo')
 

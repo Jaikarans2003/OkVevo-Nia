@@ -72,5 +72,8 @@ describe('P8.8 polished status lines on every Bots surface', () => {
     expect(memberStatusText({ kind: 'failed', reason: 'Hermes timeout' }, labels)).toBe(
       'failed · OkVevo timeout'
     )
+    expect(
+      memberStatusText({ kind: 'failed', reason: 'wrote ~/.hermes/config.yaml' }, labels)
+    ).toBe('failed · wrote OkVevo data/config.yaml')
   })
 })

@@ -39,6 +39,11 @@ describe('P8.7 display sanitizer wired at render (PROMPT §5)', () => {
     const terminal = readFileSync(join(srcRoot, 'components/chat/terminal-output.tsx'), 'utf8')
     expect(terminal).toContain('displayText(text)')
 
+    const overlays = readFileSync(join(srcRoot, 'components/prompt-overlays.tsx'), 'utf8')
+    expect(overlays).toContain('displayText(request.description')
+    expect(overlays).toContain('displayText(request.command)')
+    expect(overlays).toContain('respondToServerRequest')
+
     const errors = readFileSync(join(srcRoot, 'lib/user-facing-error.ts'), 'utf8')
     expect(errors).toContain('displayText(')
 
