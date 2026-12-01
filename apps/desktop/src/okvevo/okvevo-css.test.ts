@@ -23,6 +23,12 @@ describe('okvevo.css', () => {
     expect(css).toContain('--okvevo-font-sans: \'Ubuntu\'')
   })
 
+  it('overrides rendered stacks away from Collapse / JetBrains / system UI', () => {
+    expect(css).toContain('--dt-font-sans: var(--okvevo-font-sans-stack)')
+    expect(css).toContain('--dt-font-mono: var(--okvevo-font-mono-stack)')
+    expect(css).toMatch(/\.wordmark\s*\{[^}]*okvevo-font-sans-stack/s)
+    expect(css).not.toMatch(/\.wordmark\s*\{[^}]*Collapse/s)
+  })
 
   it('is imported in main.tsx immediately after styles.css', () => {
     const styles = main.indexOf("import './styles.css'")

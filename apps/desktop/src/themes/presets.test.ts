@@ -30,18 +30,15 @@ describe('theme typography emoji fallback (#40364)', () => {
 })
 
 describe('theme typography Latin Extended fallback (#61392)', () => {
-  const monoStacks: Array<[string, string]> = [
-    ['DEFAULT_TYPOGRAPHY.fontMono', DEFAULT_TYPOGRAPHY.fontMono],
-    ...BUILTIN_THEME_LIST.map(
-      theme =>
-        [
-          `${theme.name}.effectiveFontMono`,
-          theme.typography?.fontMono ?? nousTheme.typography?.fontMono ?? DEFAULT_TYPOGRAPHY.fontMono
-        ] as [string, string]
-    )
-  ]
+  const otherMonoStacks: Array<[string, string]> = BUILTIN_THEME_LIST.filter(theme => theme.name !== 'okvevo').map(
+    theme =>
+      [
+        `${theme.name}.effectiveFontMono`,
+        theme.typography?.fontMono ?? nousTheme.typography?.fontMono ?? DEFAULT_TYPOGRAPHY.fontMono
+      ] as [string, string]
+  )
 
-  it.each(monoStacks)('%s falls back to bundled JetBrains Mono before generic fonts', (_label, stack) => {
+  it.each(otherMonoStacks)('%s falls back to bundled JetBrains Mono before generic fonts', (_label, stack) => {
     const jetbrains = stack.indexOf('JetBrains Mono')
 
     expect(jetbrains).toBeGreaterThanOrEqual(0)
@@ -58,10 +55,12 @@ describe('theme typography Latin Extended fallback (#61392)', () => {
     expect(jetbrains).toBeLessThan(Math.min(...genericIndexes))
   })
 
-  it('default stack includes common Linux monospace glyph fallbacks', () => {
-    expect(DEFAULT_TYPOGRAPHY.fontMono).toContain('DejaVu Sans Mono')
-    expect(DEFAULT_TYPOGRAPHY.fontMono).toContain('Liberation Mono')
+  it('OkVevo default mono is Ubuntu Mono with glyph-coverage fallbacks only', () => {
+    expect(DEFAULT_TYPOGRAPHY.fontMono.startsWith('"Ubuntu Mono"')).toBe(true)
     expect(DEFAULT_TYPOGRAPHY.fontMono).toContain('Noto Sans Mono')
+    expect(DEFAULT_TYPOGRAPHY.fontMono).toContain('Noto Sans CJK')
+    expect(DEFAULT_TYPOGRAPHY.fontMono).not.toContain('JetBrains Mono')
+    expect(DEFAULT_TYPOGRAPHY.fontSans).not.toMatch(/(?<! )Segoe UI(?! Emoji| Symbol)|system-ui|-apple-system/)
   })
 })
 
@@ -92,7 +91,9 @@ describe('okvevo locked theme', () => {
     expect(okvevoTheme.colors.composerRing).toBe(brand.palette.orange)
   })
 
-  it('leads every stack with Ubuntu', () => {
+  it('leads every stack with Ubuntu / Ubuntu Mono', () => {
     expect(DEFAULT_TYPOGRAPHY.fontSans.startsWith('"Ubuntu"')).toBe(true)
+    expect(DEFAULT_TYPOGRAPHY.fontMono.startsWith('"Ubuntu Mono"')).toBe(true)
+    expect(okvevoTheme.typography?.fontSans ?? DEFAULT_TYPOGRAPHY.fontSans).toMatch(/^"Ubuntu"/)
   })
 })

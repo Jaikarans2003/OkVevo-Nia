@@ -112,11 +112,18 @@
   --okvevo-dur-slow: 240ms;
   --okvevo-dur-page: 320ms;
 
-  /* —— Type scale (glyph fallbacks tightened in P3.7) —— */
-  --okvevo-type-caption: 500 11px/14px var(--okvevo-font-sans), ui-sans-serif, system-ui, sans-serif;
-  --okvevo-type-ui: 400 13px/18px var(--okvevo-font-sans), ui-sans-serif, system-ui, sans-serif;
-  --okvevo-type-chat: 400 15px/24px var(--okvevo-font-sans), ui-sans-serif, system-ui, sans-serif;
-  --okvevo-type-mono: 400 13px/20px var(--okvevo-font-mono), ui-monospace, monospace;
+  /* —— Type scale —— */
+  --okvevo-cjk-fallback:
+    'Noto Sans CJK SC', 'Noto Sans CJK TC', 'Noto Sans CJK JP', 'PingFang SC', 'Hiragino Sans', 'Microsoft YaHei';
+  --okvevo-emoji-fallback: 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji', emoji;
+  --okvevo-font-sans-stack: var(--okvevo-font-sans), var(--okvevo-cjk-fallback), var(--okvevo-emoji-fallback);
+  --okvevo-font-mono-stack:
+    var(--okvevo-font-mono), 'Noto Sans Mono', var(--okvevo-cjk-fallback), var(--okvevo-emoji-fallback);
+
+  --okvevo-type-caption: 500 11px/14px var(--okvevo-font-sans-stack);
+  --okvevo-type-ui: 400 13px/18px var(--okvevo-font-sans-stack);
+  --okvevo-type-chat: 400 15px/24px var(--okvevo-font-sans-stack);
+  --okvevo-type-mono: 400 13px/20px var(--okvevo-font-mono-stack);
 
   /*
    * Bridge into upstream theme seeds so CSS that reads --theme-primary /
@@ -125,6 +132,11 @@
    */
   --theme-primary: var(--okvevo-accent);
   --theme-ring: var(--okvevo-focus-ring);
+
+  /* Override upstream styles.css :root font stacks (do not edit styles.css). */
+  --dt-font-sans: var(--okvevo-font-sans-stack);
+  --dt-font-mono: var(--okvevo-font-mono-stack);
+  --dt-font-kbd: var(--okvevo-font-sans-stack);
 }
 
 /* Selection: orange fill, charcoal text (DESIGN §8). */
@@ -168,4 +180,29 @@
     --okvevo-dur-slow: 0ms;
     --okvevo-dur-page: 0ms;
   }
+}
+
+/* Empty-chat wordmark: Ubuntu, not Collapse (styles.css .wordmark). */
+.wordmark {
+  font-family: var(--okvevo-font-sans-stack);
+}
+
+/*
+ * CJK composer: Ubuntu first, then locale CJK faces for shared codepoints /
+ * missing glyphs (replaces PingFang-first stacks in styles.css).
+ */
+[data-slot='composer-rich-input']:lang(zh) {
+  font-family: var(--okvevo-font-sans), 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', var(--okvevo-emoji-fallback);
+}
+
+[data-slot='composer-rich-input']:lang(zh-hant) {
+  font-family: var(--okvevo-font-sans), 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans CJK TC', var(--okvevo-emoji-fallback);
+}
+
+[data-slot='composer-rich-input']:lang(ja) {
+  font-family: var(--okvevo-font-sans), 'Hiragino Sans', 'Yu Gothic UI', 'Noto Sans CJK JP', var(--okvevo-emoji-fallback);
+}
+
+.intro-splash-line {
+  font-family: var(--okvevo-font-sans-stack);
 }

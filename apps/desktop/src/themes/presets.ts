@@ -43,9 +43,14 @@ const SYSTEM_MONO =
   '"Noto Mono", "SF Mono", ui-monospace, Menlo, Monaco, Consolas, monospace, ' +
   EMOJI_FALLBACK
 
+// OkVevo locked stacks (Addendum 2 B / P3.7): Ubuntu only, then glyph-coverage
+// fallbacks (CJK + color emoji). No Collapse, JetBrains, or system UI face.
+const CJK_GLYPH_FALLBACK =
+  '"Noto Sans CJK SC", "Noto Sans CJK TC", "Noto Sans CJK JP", "PingFang SC", "Hiragino Sans", "Microsoft YaHei"'
+
 export const DEFAULT_TYPOGRAPHY: DesktopThemeTypography = {
-  fontSans: `"Ubuntu", ${SYSTEM_SANS}`,
-  fontMono: SYSTEM_MONO
+  fontSans: `"Ubuntu", ${CJK_GLYPH_FALLBACK}, ${EMOJI_FALLBACK}`,
+  fontMono: `"Ubuntu Mono", "Noto Sans Mono", ${CJK_GLYPH_FALLBACK}, ${EMOJI_FALLBACK}`
 }
 
 /**
