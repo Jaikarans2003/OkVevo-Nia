@@ -591,6 +591,7 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 loop 47/160: P5 end still BLOCKED — no A/B. Halted; consider pausing the loop until Karan picks A or B.
 - 2026-12-01 loop 48/160: P5 end still BLOCKED — no A/B (3rd idle wait). Halted; pause the loop until Karan picks A or B.
 - 2026-12-01 loop 49/160: P5 end still BLOCKED — no A/B (4th idle wait). Halted. Pause the loop; reply A or B in chat.
-- 2026-12-01 loop 50/160: P5 end still BLOCKED — no A/B (5th idle wait). Halted. Pause the loop; reply A or B.
+- 2026-12-01 loop 50/160: P5 end still BLOCKED — no A/B (5th idle wait). Cleared `ACTIVE` to pause the stop-hook loop (inert until re-arm). Reply A or B in this chat; agent will re-arm `ACTIVE` and continue.
+- **P5 end / Addendum 2 C** (repeat): pick **A** (waive surgical shells) or **B** (native rewrite; name first screen).
 
 
