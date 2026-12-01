@@ -344,7 +344,11 @@ corresponding list **exactly**.
 - `apps/desktop/src/vite-env.d.ts`
 - `apps/desktop/vite.config.ts` — registers `okvevoOverridesPlugin()` (pre) for UI shadow overrides
 - `apps/desktop/vitest.config.ts`
+- `apps/desktop/src/okvevo/override-contract.ts` — type-level AssertOverrideContract / ExpectTrue helpers
+- `apps/desktop/src/okvevo/override-contract.test.ts`
 - `apps/desktop/src/okvevo/overrides/.gitkeep` — override mirror root (empty until later phases)
+- `apps/desktop/src/okvevo/overrides/contracts.ts` — per-override `AssertOverrideContract` registry (+ `@upstream/*` smoke)
+- `apps/desktop/tsconfig.json` — `@upstream/*` → `./src/*` for override contracts
 - `apps/desktop/src/components/model-picker.tsx`
 - `apps/desktop/src/components/model-visibility-dialog.tsx`
 - `apps/desktop/src/lib/model-options.ts`
