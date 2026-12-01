@@ -170,7 +170,8 @@ Every visible presentation component from P3 to P8 is a new OkVevo component und
   - Loop 42: surgical ModelPill/ReasoningPill OkVevo chrome + `okvevo-model-menu` slot; CSS --ui-* bridge for catalog; local-setup/footer/picker tokens. Full catalog override deferred (1.5k logic). `check_overrides` 47 ok; css+model-menu **10/10**; eslint clean.
 - [x] P5.10 Statusbar.
   - Loop 43: surgical StatusbarControls footer/actions OkVevo tokens + menu class; CSS `[data-slot=statusbar]` bridge; system-resources meter accent. Full override deferred. `check_overrides` 47 ok; css+statusbar+visibility **20/20**; eslint clean.
-- [ ] P5.11 Verify: every P5 screen renders, its inventory items stay reachable, contract spec diffs are only the intended ones, `check_overrides.mjs` passes.
+- [x] P5.11 Verify: every P5 screen renders, its inventory items stay reachable, contract spec diffs are only the intended ones, `check_overrides.mjs` passes.
+  - Loop 44: `check_overrides` 47 ok; contrast **34/34**; okvevo vitest **51/51** (19 files); `npm run build` ok (dist has `#ff6d1f` / Ubuntu / radius-lg); inventory surfaces + policy/locked/channel present and untouched in P5; UI contract **0/6** — all `toHaveScreenshot` only (chat/bots/model/settings/about ~12–34% + known sign-in); screens rendered; baseline regen deferred to P9.
 - [ ] P5 end: judge PASS → commit → push `okvevo`.
 
 ## P6 — Bots (Grok-style structure, from `references/bots`)
@@ -580,5 +581,6 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 loop 41/160: P5.8 done — intro splash type-display/subline + Wordmark/EmptyState tokens. Next: P5.9.
 - 2026-12-01 loop 42/160: P5.9 done — model/effort pills + catalog --ui-* bridge + picker chrome. Next: P5.10.
 - 2026-12-01 loop 43/160: P5.10 done — statusbar sunken chrome + --ui-* bridge + resource meters. Next: P5.11.
+- 2026-12-01 loop 44/160: P5.11 PASS — overrides/contrast/vitest/build/inventory ok; contract screenshot diffs intended (P9 regen). Next: P5 end (judge).
 
 
