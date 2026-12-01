@@ -821,6 +821,48 @@
 }
 
 /*
+ * Context menus + toasts (P7.7, Addendum 3). Menus: P5.2/P5.3 overrides
+ * (menu.ts / dropdown / context-menu) — content uses radius-lg + overlay.
+ * Toasts: DESIGN §9 note strip — surface-overlay, elevation 2, radius-md,
+ * 3px left rule in state color.
+ */
+[data-slot='context-menu-content'],
+[data-slot='dropdown-menu-content'] {
+  border-radius: var(--okvevo-radius-lg);
+  border-color: var(--okvevo-line-subtle);
+  background: var(--okvevo-surface-overlay);
+  box-shadow: var(--okvevo-shadow-overlay);
+  color: var(--okvevo-text-primary);
+  font-family: var(--okvevo-font-sans-stack);
+}
+
+[data-slot='notification-stack'] {
+  font-family: var(--okvevo-font-sans-stack);
+  color: var(--okvevo-text-primary);
+}
+
+[data-slot='toast'] {
+  border-left: 3px solid var(--okvevo-line-subtle);
+  padding-left: 0.5rem;
+}
+
+[data-slot='toast'][data-toast-kind='error'] {
+  border-left-color: var(--okvevo-state-danger);
+}
+
+[data-slot='toast'][data-toast-kind='warning'] {
+  border-left-color: var(--okvevo-state-warning);
+}
+
+[data-slot='toast'][data-toast-kind='success'] {
+  border-left-color: var(--okvevo-state-success);
+}
+
+[data-slot='toast'][data-toast-kind='info'] {
+  border-left-color: var(--okvevo-state-info);
+}
+
+/*
  * Settings (P7.2, Addendum 3): category rail width lives on OverlaySplitLayout
  * override (220px, DESIGN §11.3). Page slot themes nav rows 36, list rows,
  * billing/account chrome; show/hide policy untouched.

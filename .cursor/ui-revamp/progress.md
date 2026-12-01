@@ -231,6 +231,7 @@ Paths relative to `apps/desktop/src/`. Styling = OkVevo tokens + `okvevo.css`; f
 - `components/onboarding/index.tsx` — Provider onboarding overlay; `onboarding-overlay` (P7.4)
 - `components/boot-failure-overlay.tsx` — Boot-failure recovery UI; `boot-failure` (P7.5)
 - `app/command-palette/index.tsx` — Command palette HUD shell; `command-palette` (P7.6)
+- `components/notifications.tsx` — Toast stack; `notification-stack` / `toast` (P7.7)
 <!-- /shell-waiver -->
 
 ## P6 — Bots (Grok-style structure, from `references/bots`)
@@ -275,7 +276,8 @@ Paths relative to `apps/desktop/src/`. Styling = OkVevo tokens + `okvevo.css`; f
   - Loop 15/160: early notice loads Ubuntu Bold (not Collapse); overlay `boot-failure` slot + type-title/radius-lg CSS; waive overlay shell. Vitest boot-failure + lib/boot-failure.
 - [x] P7.6 Command palette.
   - Loop 16/160: `command-palette` slot + overlay/radius-lg/type-ui row CSS; reuses P5.2 Command override; waive palette index. Vitest command-palette.
-- [ ] P7.7 Context menus and toasts.
+- [x] P7.7 Context menus and toasts.
+  - Loop 17/160: toast note-strip (3px state rule) + overlay stack; context-menu content radius-lg/overlay; menu/dropdown CSS bridge; waive notifications. Vitest menus-toasts.
 - [ ] P7.8 Scrollbars and tooltips.
 - [ ] P7.9 The other plugin surfaces in the inventory.
 - [ ] P7.10 Empty / loading / error states sweep across all screens.
@@ -688,6 +690,7 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 loop 14/160: P7.4 Boot/onboarding/intro PASS — connecting/install/onboarding slots + intro-copy; splash from P5.8. Next: P7.5.
 - 2026-12-01 loop 15/160: P7.5 Boot-failure PASS — Ubuntu Bold notice + overlay theme slot. Next: P7.6.
 - 2026-12-01 loop 16/160: P7.6 Command palette PASS — HUD slot + Command override theme. Next: P7.7.
+- 2026-12-01 loop 17/160: P7.7 Menus/toasts PASS — note-strip toasts + context-menu radius-lg. Next: P7.8.
 
 
 

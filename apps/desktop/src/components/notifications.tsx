@@ -40,7 +40,8 @@ const tone: Record<NotificationKind, { icon: IconComponent; iconClass: string; v
   success: { icon: CheckCircle2, iconClass: 'text-primary', variant: 'success' }
 }
 
-const STACK_SURFACE = 'pointer-events-auto border border-(--stroke-nous) bg-popover/95 shadow-nous backdrop-blur-md'
+const STACK_SURFACE =
+  'pointer-events-auto border border-(--okvevo-line-subtle) bg-(--okvevo-surface-overlay)/95 shadow-[var(--okvevo-shadow-overlay)] backdrop-blur-md'
 
 function partitionNotifications(notifications: AppNotification[]) {
   const defaultStack: AppNotification[] = []
@@ -133,6 +134,7 @@ function TopCenterStack({
         'left-1/2 top-[calc(var(--titlebar-height,34px)+0.75rem)] w-[min(28rem,calc(100%-2rem))] -translate-x-1/2 flex-col p-1',
         expanded && 'max-h-[70vh] overflow-y-auto overscroll-contain'
       )}
+      data-slot="notification-stack"
       role="region"
     >
       <NotificationDeck expanded={expanded} notifications={notifications} />
@@ -185,6 +187,7 @@ function BottomRightStack({
         'right-4 bottom-4 w-[min(24rem,calc(100%-2rem))] flex-col-reverse p-1',
         expanded && 'max-h-[70vh] overflow-y-auto overscroll-contain'
       )}
+      data-slot="notification-stack"
       role="region"
     >
       {older.length > 0 && (
@@ -222,7 +225,7 @@ export function NotificationDeck({
       onSwipe={(notification, _side, action) => {
         void action.depart(() => userDismiss(notification.id))
       }}
-      surfaceClassName={cn(STACK_SURFACE, 'rounded-lg')}
+      surfaceClassName={cn(STACK_SURFACE, 'rounded-[length:var(--okvevo-radius-md)]')}
       swipeDirections={['left', 'right']}
     >
       {(notification, action) => <NotificationItem notification={notification} stack={action} />}
@@ -278,6 +281,8 @@ function NotificationItem({ notification, stack }: { notification: AppNotificati
     <Alert
       aria-live={!stack.active ? 'off' : notification.kind === 'error' ? 'assertive' : 'polite'}
       className="grid-cols-[auto_minmax(0,1fr)_auto] border-0 bg-transparent pr-2.5 text-xs shadow-none"
+      data-slot="toast"
+      data-toast-kind={notification.kind}
       role={notification.kind === 'error' ? 'alert' : 'status'}
       variant={styles.variant}
     >

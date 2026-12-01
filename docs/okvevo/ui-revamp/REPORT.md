@@ -30,5 +30,6 @@ Addendum 3 waives these Hermes shells for the theme-layer path. Later: rebuild a
 | Onboarding | `components/onboarding/index.tsx` (+ providers/flow) | Provider picker + free-tier intro; rewrite if first-run must leave Hermes overlay card |
 | Boot-failure | `components/boot-failure-overlay.tsx` (+ `lib/boot-failure.ts` Ubuntu notice) | Recovery card / gateway settings embed; rewrite if recovery IA must leave Hermes modal |
 | Command palette | `app/command-palette/index.tsx` (+ Command override) | Large action registry host; rewrite if palette IA must leave cmdk/HUD layout |
+| Toasts | `components/notifications.tsx` | CardStack toast host; rewrite if note-strip must leave Alert/CardStack |
 
 P6–P8 should prefer the same theme-layer order; add new waiver rows here when a large Hermes shell is intentionally not overridden.
