@@ -118,8 +118,8 @@ Rule: subagents run in parallel only for independent read-only work or work with
   - Loop 21: DESIGN tokens as `--okvevo-*`, accent/selection/focus bridges, raw radius hooks; `main.tsx` import after `styles.css`; vitest **2/2**.
 - [x] P3.5 Preset (`src/themes/presets.ts`) and `brand/nia.json` set from the OkVevo-Web tokens together; list every change; `presets.test.ts` passes.
   - Loop 22 changes (website wins): `palette.orange` `#ff6f20`→`#ff6d1f`; preset primary/ring/midground/composerRing same; foreground `#e3dcd6`→`#e4ddd8`; card `#242424`→`#333333`; muted `#323232`→`#3d3d3d` / mutedForeground `#908c89`→`#bcb2a9`; popover `#333333`→`#383838`; primaryForeground/midgroundForeground `#161616`→`#2b2b2b`; secondary `#513728`→`#424242`; accent `#40322a`→`#3d3d3d`; border/sidebarBorder/userBubbleBorder `#41403f`→`#474747`; destructive `#f85149`→`#f08a72` (+ foreground `#ffffff`→`#2b2b2b`); sidebarBackground `#252525`→`#262626`; userBubble `#2f2f2f`→`#333333`. Sand/charcoal unchanged. `presets.test.ts` **34/34**; branding ok.
-- [ ] P3.6 Fonts: bundle Ubuntu (400/500/700, plus italics as used) and Ubuntu Mono (400/700) as local woff2 under `apps/desktop/src/okvevo/fonts/` with the Ubuntu Font Licence text. Source: the official Ubuntu font release or the google/fonts `ufl/` folder. No new package, no network loading.
-  - Prepared early (loop 19, while P2.1 ran): 7 woff2 files (Ubuntu 400, 400i, 500, 700, 700i; Ubuntu Mono 400, 700) plus `UFL.txt` and `SHA256SUMS`, staged in gitignored `.cursor/ui-revamp/p3-fonts/`. Source: google/fonts `ufl/ubuntu` and `ufl/ubuntumono` TTFs, converted with fonttools in a throwaway /tmp venv (deleted; nothing added to the app). Read back: names and weight classes correct. At P3.6: move to `apps/desktop/src/okvevo/fonts/`, add @font-face, verify, commit.
+- [x] P3.6 Fonts: bundle Ubuntu (400/500/700, plus italics as used) and Ubuntu Mono (400/700) as local woff2 under `apps/desktop/src/okvevo/fonts/` with the Ubuntu Font Licence text. Source: the official Ubuntu font release or the google/fonts `ufl/` folder. No new package, no network loading.
+  - Loop 23: copied prepared woff2 + UFL + SHA256SUMS into `apps/desktop/src/okvevo/fonts/`; SHA256 **8/8** ok; `@font-face` + `--okvevo-font-sans/mono` in `okvevo.css`. Vitest fonts-integrity + okvevo-css.
 - [ ] P3.7 Remove Collapse, JetBrains Mono and the system stack from every rendered family via `okvevo.css` and preset font values (mono stack `styles.css:481-488`, CJK stacks `:1876-1884`, Collapse uses `:96-100`, `:2023`). Keep only glyph-coverage fallbacks after Ubuntu (color emoji, CJK).
 - [ ] P3.8 Verify: app builds, every screen renders with only colors and fonts changed; vitest and contract spec pass apart from expected screenshot diffs; override SHA check passes.
 - [ ] P3 end: judge PASS → commit → push `okvevo`.
@@ -535,5 +535,6 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 loop 20/160: P3.3 done — check_overrides.mjs (SHA ledger + import gate) wired into check_upstream_delta.sh; self-test + live ok. Next: P3.4.
 - 2026-12-01 loop 21/160: P3.4 done — okvevo.css after styles.css with DESIGN tokens + bridges; 2/2 tests. Next: P3.5.
 - 2026-12-01 loop 22/160: P3.5 done — brand+preset synced to OkVevo-Web (#ff6d1f etc.); presets.test 34/34. Next: P3.6.
+- 2026-12-01 loop 23/160: P3.6 done — Ubuntu/Ubuntu Mono woff2 + UFL under src/okvevo/fonts; @font-face in okvevo.css. Next: P3.7.
 
 

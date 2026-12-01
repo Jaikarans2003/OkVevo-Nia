@@ -15,6 +15,15 @@ describe('okvevo.css', () => {
     expect(css).toContain('--okvevo-radius-lg: 16px')
   })
 
+  it('bundles Ubuntu @font-face from local woff2', () => {
+    expect(css).toContain("font-family: 'Ubuntu'")
+    expect(css).toContain("font-family: 'Ubuntu Mono'")
+    expect(css).toContain("url('./fonts/Ubuntu-Regular.woff2')")
+    expect(css).toContain("url('./fonts/UbuntuMono-Regular.woff2')")
+    expect(css).toContain('--okvevo-font-sans: \'Ubuntu\'')
+  })
+
+
   it('is imported in main.tsx immediately after styles.css', () => {
     const styles = main.indexOf("import './styles.css'")
     const okvevo = main.indexOf("import './okvevo/okvevo.css'")

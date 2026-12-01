@@ -3,10 +3,65 @@
  * Do not edit upstream styles.css; put forks here.
  *
  * Token source: docs/okvevo/DESIGN-OKVEVO.md (website wins over brand/nia.json).
- * Fonts (Ubuntu) land in P3.6–P3.7; preset hex sync in P3.5.
+ * Ubuntu faces: local woff2 under ./fonts/ (Ubuntu Font Licence — fonts/UFL.txt).
+ * P3.7 strips Collapse / JetBrains / system stacks from what renders.
  */
 
+/* —— Bundled Ubuntu (no network) —— */
+@font-face {
+  font-family: 'Ubuntu';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./fonts/Ubuntu-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Ubuntu';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./fonts/Ubuntu-Italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Ubuntu';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('./fonts/Ubuntu-Medium.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Ubuntu';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./fonts/Ubuntu-Bold.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Ubuntu';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./fonts/Ubuntu-BoldItalic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Ubuntu Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./fonts/UbuntuMono-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Ubuntu Mono';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./fonts/UbuntuMono-Bold.woff2') format('woff2');
+}
+
 :root {
+  --okvevo-font-sans: 'Ubuntu';
+  --okvevo-font-mono: 'Ubuntu Mono';
+
   /* —— Surfaces —— */
   --okvevo-surface-sunken: #262626;
   --okvevo-surface-canvas: #2b2b2b;
@@ -57,11 +112,11 @@
   --okvevo-dur-slow: 240ms;
   --okvevo-dur-page: 320ms;
 
-  /* —— Type scale (family wired in P3.6/P3.7) —— */
-  --okvevo-type-caption: 500 11px/14px var(--okvevo-font-sans, ui-sans-serif, system-ui, sans-serif);
-  --okvevo-type-ui: 400 13px/18px var(--okvevo-font-sans, ui-sans-serif, system-ui, sans-serif);
-  --okvevo-type-chat: 400 15px/24px var(--okvevo-font-sans, ui-sans-serif, system-ui, sans-serif);
-  --okvevo-type-mono: 400 13px/20px var(--okvevo-font-mono, ui-monospace, monospace);
+  /* —— Type scale (glyph fallbacks tightened in P3.7) —— */
+  --okvevo-type-caption: 500 11px/14px var(--okvevo-font-sans), ui-sans-serif, system-ui, sans-serif;
+  --okvevo-type-ui: 400 13px/18px var(--okvevo-font-sans), ui-sans-serif, system-ui, sans-serif;
+  --okvevo-type-chat: 400 15px/24px var(--okvevo-font-sans), ui-sans-serif, system-ui, sans-serif;
+  --okvevo-type-mono: 400 13px/20px var(--okvevo-font-mono), ui-monospace, monospace;
 
   /*
    * Bridge into upstream theme seeds so CSS that reads --theme-primary /

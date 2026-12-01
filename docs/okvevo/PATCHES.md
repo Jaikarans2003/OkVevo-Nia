@@ -354,7 +354,9 @@ corresponding list **exactly**.
 - `apps/desktop/src/vite-env.d.ts`
 - `apps/desktop/vite.config.ts` — registers `okvevoOverridesPlugin()` (pre) for UI shadow overrides
 - `apps/desktop/vitest.config.ts`
-- `apps/desktop/src/okvevo/okvevo.css` — global OkVevo tokens/bridges loaded after styles.css
+- `apps/desktop/src/okvevo/fonts/` — Ubuntu + Ubuntu Mono woff2, UFL.txt, SHA256SUMS (local only)
+- `apps/desktop/src/okvevo/fonts-integrity.test.ts`
+- `apps/desktop/src/okvevo/okvevo.css` — global OkVevo tokens/bridges + Ubuntu @font-face loaded after styles.css
 - `apps/desktop/src/okvevo/okvevo-css.test.ts`
 - `apps/desktop/src/okvevo/override-contract.ts` — type-level AssertOverrideContract / ExpectTrue helpers
 - `apps/desktop/src/okvevo/override-contract.test.ts`
