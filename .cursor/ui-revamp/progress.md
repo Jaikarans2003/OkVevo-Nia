@@ -310,3 +310,32 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 loop 65 (notification): Grok Bot analyst 07802de1 FAILED — Other Models usage limit. No REFERENCE-SPEC-bots.md. Marked BLOCKED under P2.1 and REQUESTS FOR KARAN. Claude still in flight; tokens done. Did not relaunch.
 - 2026-12-01 loop 65 (notification): Claude analyst 1168d533 also FAILED — same Other Models usage limit. No REFERENCE-SPEC-sessions.md. P2.1 fully BLOCKED on both specs until Karan clears the limit and says yes to relaunch. Did not relaunch.
 - 2026-12-01 loop 1 (budget reset): worktree OK, locked, HEAD 33a2acfaef, ahead 1 of okvevo. P2.1 still BLOCKED on Other Models usage limit — both specs missing. P2.2–P2.4 and P2 end depend on it; no independent next item. Did not relaunch. No okvevo-ui-references/other. Waiting for Karan yes after the limit clears.
+- 2026-12-01 loop 2: P2.1 still BLOCKED (Other Models usage limit; both specs missing). No independent next item. Did not relaunch — waiting for Karan yes.
+- 2026-12-01 loop 3: P2.1 still BLOCKED (Other Models usage limit). Did not relaunch. Waiting for Karan yes.
+- 2026-12-01 loop 4: P2.1 still BLOCKED (Other Models usage limit). Did not relaunch. Waiting for Karan yes — consider pausing the loop until then so rounds aren't burned.
+- 2026-12-01 loop 5: P2.1 still BLOCKED (Other Models usage limit). Did not relaunch. Waiting for Karan yes.
+- 2026-12-01 loop 6: P2.1 still BLOCKED (Other Models usage limit). Did not relaunch. Waiting for Karan yes.
+- 2026-12-01 loop 7: P2.1 still BLOCKED (Other Models usage limit). Did not relaunch. Waiting for Karan yes.
+- 2026-12-01 loop 8: P2.1 still BLOCKED (Other Models usage limit). Did not relaunch. Waiting for Karan yes.
+- 2026-12-01 loop 9: P2.1 still BLOCKED (Other Models usage limit). Did not relaunch. Waiting for Karan yes.
+- 2026-12-01 loop 10: P2.1 still BLOCKED (Other Models usage limit). Did not relaunch. Waiting for Karan yes.
+- 2026-12-01 loop 11: P2.1 still BLOCKED (Other Models usage limit). Did not relaunch. Waiting for Karan yes.
+- 2026-12-01 loop 12: P2.1 still BLOCKED (Other Models usage limit). Did not relaunch. Waiting for Karan yes.
+- 2026-12-01 loop 13: P2.1 still BLOCKED (Other Models usage limit). Did not relaunch. Waiting for Karan yes.
+- 2026-12-01 loop 14: P2.1 still BLOCKED (Other Models usage limit). Did not relaunch. Waiting for Karan yes.
+- 2026-12-01 loop 15: P2.1 still BLOCKED (Other Models usage limit). Did not relaunch. Waiting for Karan yes.
+- 2026-12-01 loop 16: P2.1 still BLOCKED (Other Models usage limit). Did not relaunch. Waiting for Karan yes.
+- 2026-12-01 loop 17: P2.1 still BLOCKED (Other Models usage limit). Did not relaunch. Waiting for Karan yes.
+- 2026-12-01 loop 18: P2.1 still BLOCKED (Other Models usage limit). Did not relaunch. Waiting for Karan yes.
+- 2026-12-01 loop 19: P2.1 still BLOCKED (Other Models usage limit). Did not relaunch. Waiting for Karan yes.
+- 2026-12-01 loop 20: P2.1 still BLOCKED (Other Models usage limit). Did not relaunch. Waiting for Karan yes. 20 idle rounds since budget reset — pause the loop.
+- 2026-12-01 loop 21: P2.1 still BLOCKED (Other Models usage limit). Did not relaunch. Waiting for Karan yes.
+- 2026-12-01 loop 22: P2.1 still BLOCKED (Other Models usage limit). Did not relaunch. Waiting for Karan yes.
+- 2026-12-01 loop 23: P2.1 still BLOCKED (Other Models usage limit). Did not relaunch. Waiting for Karan yes.
+- 2026-12-01 loop 24: P2.1 still BLOCKED (Other Models usage limit). Did not relaunch. Waiting for Karan yes.
+- 2026-12-01 loop 25: P2.1 still BLOCKED (Other Models usage limit). Did not relaunch. Waiting for Karan yes.
+- 2026-12-01 loop 26: P2.1 still BLOCKED (Other Models usage limit). Did not relaunch. Waiting for Karan yes.
+- 2026-12-01 loop 27: P2.1 still BLOCKED (Other Models usage limit). Did not relaunch. Waiting for Karan yes.
+- 2026-12-01 loop 28: P2.1 still BLOCKED (Other Models usage limit). Did not relaunch. Waiting for Karan yes.
+- 2026-12-01 loop 29: P2.1 still BLOCKED (Other Models usage limit). Did not relaunch. Waiting for Karan yes.
+- 2026-12-01 loop 30: P2.1 still BLOCKED (Other Models usage limit). Did not relaunch. Waiting for Karan yes. 30 idle rounds since budget reset — pause the loop.
