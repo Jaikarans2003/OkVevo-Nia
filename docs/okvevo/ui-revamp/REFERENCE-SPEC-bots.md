@@ -257,7 +257,7 @@ Prefer `prefers-reduced-motion`: skip scale; keep fade ≤ **100 ms** or cut.
 
 ## 9. Mapping notes for the builder
 
-1. Apply **OkVevo-Web** color, typeface (Ubuntu / Ubuntu Mono), icons, and motion tokens — never reference look-alikes.
+1. Apply **OkVevo-Web** color, typeface, icon, and motion tokens — never reference look-alikes.
 2. Keep OkVevo feature parity: roster, profile, create, group, DMs, mentions, screen pane, skills hub as already inventoried in-product.
 3. Prefer shadow overrides / tokens; presentation only.
 4. Treat luminance widths as ±**16–24** px tolerance; validate on Mac/Windows at 100% and 110% zoom.
