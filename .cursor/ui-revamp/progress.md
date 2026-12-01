@@ -221,6 +221,8 @@ Paths relative to `apps/desktop/src/`. Styling = OkVevo tokens + `okvevo.css`; f
 - `app/capabilities/plugins/plugins-tab.tsx` — Plugins catalog tab; `capabilities-plugins` (P7.1)
 - `app/capabilities/connectors/connectors-tab.tsx` — Connectors + MCP; `capabilities-connectors` (P7.1)
 - `app/capabilities/toolsets/toolsets-tab.tsx` — Toolsets catalog tab; `capabilities-toolsets` (P7.1)
+- `app/settings/index.tsx` — Settings overlay shell; `settings-page` slot (P7.2)
+- `app/settings/billing/index.tsx` — Billing/credits/account; `settings-billing` (P7.2)
 <!-- /shell-waiver -->
 
 ## P6 — Bots (Grok-style structure, from `references/bots`)
@@ -253,7 +255,9 @@ Paths relative to `apps/desktop/src/`. Styling = OkVevo tokens + `okvevo.css`; f
 - [x] P7.1 Capabilities: skills, connectors, MCP, plugins, toolsets.
   - Loop 12/160: `capabilities-page` + tab slots; catalog card radius-lg / type-heading / surface+accent remaps; MCP via connectors; waive index + four tabs. Vitest capabilities-page.
 
-- [ ] P7.2 Settings, including billing/credits and account (policy-hidden items stay hidden).
+- [x] P7.2 Settings, including billing/credits and account (policy-hidden items stay hidden).
+  - Loop 13/160: `settings-page` / `settings-billing` / `settings-list-row` slots; overlay rail 220px; nav/list min-height 36; public billing policy asserted; waive settings index + billing. Vitest settings-page.
+
 - [ ] P7.3 Sign-in.
 - [ ] P7.4 Boot / loading screen and onboarding / intro splash.
 - [ ] P7.5 Boot-failure screen (`lib/boot-failure.ts` currently uses Collapse).
@@ -666,6 +670,8 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 loop 10/160: P6.10 Verify PASS — overrides/contrast/bots+okvevo vitest/build/inventory slots. Next: P6 end (judge).
 - 2026-12-01 loop 11/160: P6 end PASS (judge `cce0f600`). Phase push. Next: P7.1.
 - 2026-12-01 loop 12/160: P7.1 Capabilities PASS — page/tab slots + catalog theme layer (MCP under connectors). Next: P7.2.
+- 2026-12-01 loop 13/160: P7.2 Settings PASS — rail 220 + billing/account slots; policy untouched. Next: P7.3.
+
 
 
 

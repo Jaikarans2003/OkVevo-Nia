@@ -342,6 +342,11 @@ corresponding list **exactly**.
 - `apps/desktop/src/app/capabilities/plugins/plugins-tab.tsx` — P7.1 micro edit: `data-slot=capabilities-plugins`; shell waived
 - `apps/desktop/src/app/capabilities/connectors/connectors-tab.tsx` — P7.1 micro edit: `data-slot=capabilities-connectors` (MCP hosts here); shell waived
 - `apps/desktop/src/app/capabilities/toolsets/toolsets-tab.tsx` — P7.1 micro edit: `data-slot=capabilities-toolsets`; shell waived
+- `apps/desktop/src/app/settings/index.tsx` — P7.2 micro edit: `data-slot=settings-page` + `data-settings-tab`; shell waived
+- `apps/desktop/src/app/settings/billing/index.tsx` — P7.2 micro edit: `data-slot=settings-billing` (account/credits chrome); shell waived
+- `apps/desktop/src/okvevo/overrides/app/overlays/overlay-split-layout.tsx` — P7.2: settings category rail `13rem` → `220px` (DESIGN §11.3)
+- `apps/desktop/src/okvevo/overrides/app/settings/primitives.tsx` — P7.2: `data-slot=settings-list-row` on ListRow
+
 
 - `apps/desktop/src/components/assistant-ui/tool/fallback-model.test.ts`
 - `apps/desktop/src/components/boot-failure-overlay.test.tsx`

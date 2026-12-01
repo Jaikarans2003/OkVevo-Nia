@@ -23,5 +23,6 @@ Addendum 3 waives these Hermes shells for the theme-layer path. Later: rebuild a
 | Screen pane | `plugins/hermes-bots/screen-pane.tsx`, `screen-hero.tsx`, `screen-portal.tsx` | Remote desktop host; rewrite if control chrome must match a dedicated reference |
 | Skills hub | `plugins/hermes-bots/skills-hub.tsx` | Embed + search host; rewrite if picker UX must leave the create/edit dialog |
 | Capabilities | `app/capabilities/index.tsx`, `skills/skills-tab.tsx`, `plugins/plugins-tab.tsx`, `connectors/connectors-tab.tsx`, `toolsets/toolsets-tab.tsx`, catalog CSS hosts | Large catalog/MCP hosts; rewrite if board layout must leave Hermes catalog geometry |
+| Settings | `app/settings/index.tsx`, `billing/index.tsx` (+ shared overlay rail / ListRow overrides) | Large settings IA host; rewrite if category rail / billing must leave OverlaySplitLayout |
 
 P6–P8 should prefer the same theme-layer order; add new waiver rows here when a large Hermes shell is intentionally not overridden.
