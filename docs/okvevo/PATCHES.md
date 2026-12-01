@@ -349,6 +349,9 @@ corresponding list **exactly**.
 - `apps/desktop/src/components/free-tier/sign-in-dialog.tsx` — P7.3 micro edit: `data-sign-in-dialog` on DialogContent; shell waived
 - `apps/desktop/src/components/free-tier/notice-strip.tsx` — P7.3 micro edit: `data-slot=sign-in-notice`; shell waived
 - `apps/desktop/src/app/shell/titlebar-controls.tsx` — P7.3 micro edit: `tour: 'sign-in'` on OkVevo auth tool; shell waived
+- `apps/desktop/src/components/gateway-connecting-overlay.tsx` — P7.4 micro edit: `data-slot=boot-connecting`; shell waived
+- `apps/desktop/src/components/desktop-install-overlay.tsx` — P7.4 micro edit: `data-slot=install-overlay` on all roots; shell waived
+- `apps/desktop/src/components/onboarding/index.tsx` — P7.4 micro edit: `data-slot=onboarding-overlay`; shell waived
 
 
 

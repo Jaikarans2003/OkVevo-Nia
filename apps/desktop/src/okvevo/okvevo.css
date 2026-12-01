@@ -682,6 +682,73 @@
 }
 
 /*
+ * Boot / loading + onboarding / intro splash (P7.4, Addendum 3).
+ * Empty-chat intro splash (.intro-splash-*) already themed in P5.8.
+ * First-run install + provider onboarding + CONNECTING overlay get slots;
+ * cards use raw radius-lg / dialog elevation; titles use type-title.
+ */
+[data-slot='boot-connecting'] {
+  background: var(--okvevo-surface-canvas);
+  color: var(--okvevo-text-primary);
+  font-family: var(--okvevo-font-mono-stack);
+}
+
+[data-slot='boot-connecting'] .text-sm,
+[data-slot='boot-connecting'] .text-xs {
+  font-family: var(--okvevo-font-sans-stack);
+}
+
+[data-slot='install-overlay'] {
+  color: var(--okvevo-text-primary);
+  font-family: var(--okvevo-font-sans-stack);
+}
+
+[data-slot='install-overlay'] > .rounded-xl,
+[data-slot='install-overlay'] > .flex.rounded-xl {
+  border-radius: var(--okvevo-radius-lg);
+  border-color: var(--okvevo-line-subtle);
+  background: var(--okvevo-surface-raised);
+  box-shadow: var(--okvevo-shadow-dialog);
+}
+
+[data-slot='install-overlay'] h2 {
+  font-size: 1.0625rem; /* type-title 17 */
+  line-height: 1.4118; /* 24 */
+  font-weight: 500;
+  color: var(--okvevo-text-primary);
+}
+
+[data-slot='onboarding-overlay'] {
+  background: var(--okvevo-surface-canvas);
+  color: var(--okvevo-text-primary);
+  font-family: var(--okvevo-font-sans-stack);
+}
+
+[data-slot='onboarding-overlay'] > .relative.rounded-xl,
+[data-slot='onboarding-overlay'] > .relative.overflow-hidden {
+  border-radius: var(--okvevo-radius-lg);
+  border-color: var(--okvevo-line-subtle);
+  background: var(--okvevo-surface-raised);
+  box-shadow: var(--okvevo-shadow-dialog);
+}
+
+[data-slot='onboarding-overlay'] h2 {
+  font-size: 1.0625rem; /* type-title 17 */
+  line-height: 1.4118; /* 24 */
+  font-weight: 500;
+  color: var(--okvevo-text-primary);
+}
+
+[data-slot='intro-copy'] .intro-copy-text {
+  font-family: var(--okvevo-font-sans-stack);
+  color: var(--okvevo-text-primary);
+}
+
+[data-slot='intro-copy'] .intro-copy-second {
+  color: var(--okvevo-text-secondary);
+}
+
+/*
  * Settings (P7.2, Addendum 3): category rail width lives on OverlaySplitLayout
  * override (220px, DESIGN §11.3). Page slot themes nav rows 36, list rows,
  * billing/account chrome; show/hide policy untouched.

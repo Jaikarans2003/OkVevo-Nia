@@ -3,7 +3,6 @@ import { useStore } from '@nanostores/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { isByokChromeVisible } from '@/app/settings/settings-ui-policy'
-
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Codicon } from '@/components/ui/codicon'
@@ -191,6 +190,7 @@ function useApiKeyCatalog(scope: OnboardingContext['scope']): ApiKeyOption[] {
     derived.sort((a, b) => a.name.localeCompare(b.name))
 
     const all = [...API_KEY_OPTIONS.filter(o => curatedByEnv.has(o.envKey)), ...derived]
+
     return isByokChromeVisible() ? all : []
   }, [rows])
 }
@@ -433,6 +433,7 @@ export function DesktopOnboardingOverlay({
       // window glass or the shell shows through. Contract:
       // `[data-glass-opaque]` in styles.css.
       data-glass-opaque=""
+      data-slot="onboarding-overlay"
     >
       <div
         className={cn(

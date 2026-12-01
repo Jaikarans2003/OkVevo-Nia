@@ -93,6 +93,7 @@ function ConnectingOverlayView({ decoding, onExit, phase }: ConnectingOverlayVie
       // glass or the shell shows through. Contract: `[data-glass-opaque]`
       // in styles.css.
       data-glass-opaque=""
+      data-slot="boot-connecting"
     >
       {onExit ? (
         <SlowSetupStart onExit={onExit} />
