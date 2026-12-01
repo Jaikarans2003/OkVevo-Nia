@@ -172,7 +172,8 @@ Every visible presentation component from P3 to P8 is a new OkVevo component und
   - Loop 43: surgical StatusbarControls footer/actions OkVevo tokens + menu class; CSS `[data-slot=statusbar]` bridge; system-resources meter accent. Full override deferred. `check_overrides` 47 ok; css+statusbar+visibility **20/20**; eslint clean.
 - [x] P5.11 Verify: every P5 screen renders, its inventory items stay reachable, contract spec diffs are only the intended ones, `check_overrides.mjs` passes.
   - Loop 44: `check_overrides` 47 ok; contrast **34/34**; okvevo vitest **51/51** (19 files); `npm run build` ok (dist has `#ff6d1f` / Ubuntu / radius-lg); inventory surfaces + policy/locked/channel present and untouched in P5; UI contract **0/6** — all `toHaveScreenshot` only (chat/bots/model/settings/about ~12–34% + known sign-in); screens rendered; baseline regen deferred to P9.
-- [ ] P5 end: judge PASS → commit → push `okvevo`. (Addendum 3 applied; re-judge pending.)
+- [x] P5 end: judge PASS → commit → push `okvevo`.
+  - Loop Addendum 3: judge `292a2073` PASS (checks 1–9 under Addendum 3). Theme-layer waiver + CB fix. Pushed `feat/okvevo-ui-revamp` to `okvevo`.
 
 ## Shell waiver list (Addendum 3)
 
@@ -612,6 +613,7 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 loop 48/160: P5 end still BLOCKED — no A/B (3rd idle wait). Halted; pause the loop until Karan picks A or B.
 - 2026-12-01 loop 49/160: P5 end still BLOCKED — no A/B (4th idle wait). Halted. Pause the loop; reply A or B in chat.
 - 2026-12-01 loop 50/160: P5 end still BLOCKED — no A/B (5th idle wait). Cleared `ACTIVE` to pause the stop-hook loop (inert until re-arm). Reply A or B in this chat; agent will re-arm `ACTIVE` and continue.
-- 2026-12-01 Addendum 3: Karan chose A + conditions. Wrote Addendum 3; shell waiver (15); theme-layer `:root --ui-*` remap; reverted surgical class swaps; model-menu micro slots kept; CB redefined + self-test; judge/check_overrides updated; REPORT rewrite candidates. Next: push backup, re-arm, P5 end re-judge.
+- 2026-12-01 Addendum 3: Karan chose A + conditions. Wrote Addendum 3; shell waiver (15); theme-layer `:root --ui-*` remap; reverted surgical class swaps; model-menu micro slots kept; CB redefined + self-test; judge/check_overrides updated; REPORT rewrite candidates. Pushed backup `4fcd67b179`. Re-armed ACTIVE.
+- 2026-12-01 P5 end PASS (judge `292a2073`, Addendum 3). Phase push. Next: P6.1 Roster.
 
 
