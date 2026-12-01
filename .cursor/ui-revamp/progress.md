@@ -587,5 +587,6 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 loop 43/160: P5.10 done — statusbar sunken chrome + --ui-* bridge + resource meters. Next: P5.11.
 - 2026-12-01 loop 44/160: P5.11 PASS — overrides/contrast/vitest/build/inventory ok; contract screenshot diffs intended (P9 regen). Next: P5 end (judge).
 - 2026-12-01 loop 45/160: P5 end judge `4eef2097` FAIL (overrides-first + dialog radius + splash hex). Fixed dialog raw radius + splash tokens; css test 9/9; contrast 34/34. Marked P5 end BLOCKED — need Karan A (waive surgical shells) or B (native rewrite). Halted.
+- 2026-12-01 loop 46/160: P5 end still BLOCKED — no A/B from Karan. Did not skip to P6. Waiting.
 
 
