@@ -94,9 +94,9 @@ Rule: subagents run in parallel only for independent read-only work or work with
 
 ## P2 — Design spec (clean-room)
 
-- [ ] P2.1 Parallel subagents (one message, wait for all): (a) `ui-reference-analyst`, target Claude → `REFERENCE-SPEC-sessions.md`; (b) `ui-reference-analyst`, target Grok Bot → `REFERENCE-SPEC-bots.md`; (c) readonly OkVevo-Web token extraction from `Nia/OkVevo-Web` (colors, fonts, radii, shadows, spacing, motion, each with file:line) plus a read of every design skill listed in `Nia/OkVevo-Web/skills-lock.json`.
-  - Token extractor DONE (refreshed by `2026c3a2-48e9-4af5-97c6-a37f4a1ce7bb`): report in `p2-raw/c-token-report.md` — colors 98, fonts 6, radii 10, shadows 9, spacing 12, motion 18; 27 skills read.
-  - Sessions: `REFERENCE-SPEC-sessions.md` written by Claude `89718674` (~303 lines). Bots: still running — Grok Bot `3a32b595` finishing from screenshots after ASAR extract abort. Never open `references/evidence/`.
+- [x] P2.1 Parallel subagents (one message, wait for all): (a) `ui-reference-analyst`, target Claude → `REFERENCE-SPEC-sessions.md`; (b) `ui-reference-analyst`, target Grok Bot → `REFERENCE-SPEC-bots.md`; (c) readonly OkVevo-Web token extraction from `Nia/OkVevo-Web` (colors, fonts, radii, shadows, spacing, motion, each with file:line) plus a read of every design skill listed in `Nia/OkVevo-Web/skills-lock.json`.
+  - Token extractor DONE (`2026c3a2`): `p2-raw/c-token-report.md` — colors 98, fonts 6, radii 10, shadows 9, spacing 12, motion 18; 27 skills read.
+  - Sessions DONE (`89718674`): `REFERENCE-SPEC-sessions.md` (~303 lines). Bots DONE (`3a32b595`): `REFERENCE-SPEC-bots.md` (~279 lines). Work copies removed. Never open `references/evidence/`.
 - [ ] P2.2 Check: `~/rea-work/okvevo-refs/` is gone; `git status --porcelain` shows no evidence or image file; both specs contain no copied strings, class names, colors or font names.
 - [ ] P2.3 Write `docs/okvevo/DESIGN-OKVEVO.md` (dark-only contract): color roles, type scale (Ubuntu / Ubuntu Mono only), radius, elevation, motion durations and easings, icon rules, component recipes, tool-call and approval recipes, scrollbars, tooltips. Inputs: the two specs, BRIEF-DRAFT, Karan's images, the token report only. Screens with no reference: derived from the website and skills, marked "needs Karan's review". Where the website and `brand/nia.json` differ, the website wins.
   - Partial (loop 16, while P2.1 ran): foundations §1–10 drafted in `docs/okvevo/DESIGN-OKVEVO.md` from the token report only (colors from the website `.dark` set, accent #ff6d1f, derived state/tertiary/control-line colors marked review, Ubuntu type scale, radius, elevation, motion, icons, focus/scrollbars/tooltips, toasts). 34/34 contrast pairs pass. §11–13 (layout, components, tool/approval recipes) wait for the two specs.
@@ -519,5 +519,6 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01: Grok Bot ASAR extract shell aborted (expected from interrupt). `REFERENCE-SPEC-sessions.md` now on disk (~303 lines). Still waiting on `REFERENCE-SPEC-bots.md`; Grok finishing from screenshots. Did not start P2.2.
 - 2026-12-01 loop 11/160: P2.1 still open — sessions spec done; waiting on bots spec. Grok Bot `3a32b595` active (skipping runtime, finishing from screenshots/notes). Did not start P2.2.
 - 2026-12-01 loop 12/160: P2.1 still open — waiting on `REFERENCE-SPEC-bots.md`. Grok Bot quiet ~40s on Read/Shell measurement turn. Did not interrupt yet. Did not start P2.2.
+- 2026-12-01 loop 13/160: P2.1 complete — landed `REFERENCE-SPEC-bots.md` (~279 lines); ticked P2.1 (sessions + bots + tokens). Did not start P2.2 this round (one item).
 
 
