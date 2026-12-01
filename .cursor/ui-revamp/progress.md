@@ -509,5 +509,6 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 loop 1/160: next item P2.1 still in flight — Claude `89718674` and Grok Bot `3a32b595` mid-tool (no REFERENCE-SPEC files yet; tokens already done). W locked; `other/` absent. Did not relaunch. Did not start P2.2.
 - 2026-12-01 loop 2/160: P2.1 still in flight — no REFERENCE-SPEC files; Claude transcript quiet ~6m (still on REA/static tools), Grok Bot active recently. Did not relaunch. Did not start P2.2.
 - 2026-12-01 loop 3/160: P2.1 still in flight — no REFERENCE-SPEC files; work copies under `~/rea-work/okvevo-refs/{claude,grok}` present; evidence dirs non-empty (builder must not open). Did not relaunch. Did not start P2.2.
+- 2026-12-01 loop 4/160: P2.1 still open — no REFERENCE-SPEC files. Grok Bot `3a32b595` transcript grew (still running). Claude `89718674` still quiet ~6.5m on same tool turn. Did not relaunch. Did not start P2.2.
 
 
