@@ -131,7 +131,8 @@ Rule: subagents run in parallel only for independent read-only work or work with
 ## P4 — Icons and motion
 
 - [x] P4.1 Choose the icon set: OkVevo-Web's library unless it is Tabler, Codicons or Lucide; otherwise Phosphor (`@phosphor-icons/react`, MIT). Install with npm (the only allowed new package besides font files).
-  - Loop 27: OkVevo-Web is Lucide (+ Tabler/Codicons present) → banned. Installed `@phosphor-icons/react@2.1.10` (MIT, exact pin) in `apps/desktop`. DESIGN §7 already names Phosphor. Import self-check ok. Override mapping is P4.2.
+  - Loop 27: OkVevo-Web is Lucide (+ Tabler/Codicons present) → banned. Installed `@phosphor-icons/react@2.1.10` (MIT, exact pin) in `apps/desktop/package.json`. DESIGN §7 already names Phosphor. Import self-check ok. Override mapping is P4.2.
+  - Loop 27 guardrail: root `package-lock.json` updated by `npm install --workspace` (outside allowed paths). **Reverted** to pre-P4.1 blob. Dep remains in `apps/desktop/package.json`; local `node_modules` still has 2.1.10. Lockfile sync needs Karan yes (see REQUESTS).
 - [ ] P4.2 Override `src/lib/icons.ts` keeping every alias name and the `iconSize` scale.
 - [ ] P4.3 Replace visible Codicon (`components/ui/codicon.tsx`, `codiconIcon()`) and Lucide uses through overrides.
 - [ ] P4.4 Motion tokens, `<MotionConfig reducedMotion="user">`, `prefers-reduced-motion` CSS.
@@ -239,6 +240,7 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - FYI, not blocking: `okvevo/staging` is already red on typecheck, lint and 156 unit tests before any revamp change (`docs/okvevo/ui-revamp/BASELINE-TESTS.md`) — whole app — the revamp only promises not to add failures; fixing staging is out of scope here.
 - FYI for the next real upstream sync (out of scope here): latest Hermes release is `v0.23.5` (2026-11-27); the last sync was `v0.23.0`. Upstream switched npm → pnpm (deleted `package-lock.json`) and deleted `skills-hub.tsx` / `skills-hub-picker.test.tsx`, which OkVevo modifies. The release-tag scheme also changed from `v2026.M.D` to `v0.23.x`. Each needs a decision at sync time.
 - Review `references/BRIEF-DRAFT.md` (local only) and, if you like, replace it with a real `references/BRIEF.md` — all screens — the draft is written from the images alone.
+- **Allow root `package-lock.json` for P4.1?** npm workspaces hoist `@phosphor-icons/react` and rewrite the root lockfile, which is outside PROMPT allowed paths (`apps/desktop/**`, `brand/**`, `docs/okvevo/**`, `scripts/okvevo/**`, `.cursor/**`). Guardrail forced a revert. Without the lock entry, `npm ci` will not match `apps/desktop/package.json`. Say yes to re-commit the lockfile lines for this one allowed package, or name another path.
 
 ## Run log
 
@@ -545,5 +547,6 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 loop 25/160: P3.8 PASS — build + check_overrides + contrast + P3 vitest 48/48; contract 5/1 (sign-in screenshot expected). Next: P3 end (judge).
 - 2026-12-01 loop 26/160: P3 end PASS (after FAIL: drop Noto Sans Mono from OkVevo mono stacks). Pushed `feat/okvevo-ui-revamp` to `okvevo`. Next: P4.1.
 - 2026-12-01 loop 27/160: P4.1 done — OkVevo-Web Lucide banned → Phosphor `@phosphor-icons/react@2.1.10` installed. Next: P4.2.
+- 2026-12-01 loop 27 guardrail: reverted root `package-lock.json` (outside allowed paths) to pre-P4.1; kept `apps/desktop/package.json` Phosphor pin; logged REQUESTS FOR KARAN for lockfile exception. Continuing P4.2.
 
 
