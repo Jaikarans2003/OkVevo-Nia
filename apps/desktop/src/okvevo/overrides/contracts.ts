@@ -18,6 +18,7 @@ import type * as UpstreamTitlebar from '@/app/shell/titlebar'
 import type * as UpstreamTitlebarIcon from '@/app/shell/titlebar-icon'
 import type * as UpstreamWslg from '@/app/shell/wslg-window-controls'
 import type * as UpstreamComposerDock from '@/components/chat/composer-dock'
+import type * as UpstreamWordmark from '@/components/chat/wordmark'
 import type * as UpstreamActionStatus from '@/components/ui/action-status'
 import type * as UpstreamActionsMenu from '@/components/ui/actions-menu'
 import type * as UpstreamBadge from '@/components/ui/badge'
@@ -65,6 +66,7 @@ import type * as OverrideTitlebar from './app/shell/titlebar'
 import type * as OverrideTitlebarIcon from './app/shell/titlebar-icon'
 import type * as OverrideWslg from './app/shell/wslg-window-controls'
 import type * as OverrideComposerDock from './components/chat/composer-dock'
+import type * as OverrideWordmark from './components/chat/wordmark'
 import type * as OverrideActionStatus from './components/ui/action-status'
 import type * as OverrideActionsMenu from './components/ui/actions-menu'
 import type * as OverrideBadge from './components/ui/badge'
@@ -155,6 +157,7 @@ type _composerDock = ExpectTrue<AssertOverrideContract<typeof UpstreamComposerDo
 type _composerControls = ExpectTrue<
   AssertOverrideContract<typeof UpstreamComposerControls, typeof OverrideComposerControls>
 >
+type _wordmark = ExpectTrue<AssertOverrideContract<typeof UpstreamWordmark, typeof OverrideWordmark>>
 
 /** Keeps this module in the `tsc` graph. */
 export type OverrideContractsReady =
@@ -203,3 +206,4 @@ export type OverrideContractsReady =
   | _rowGeometry
   | _composerDock
   | _composerControls
+  | _wordmark

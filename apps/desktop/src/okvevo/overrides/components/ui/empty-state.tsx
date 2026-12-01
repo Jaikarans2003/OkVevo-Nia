@@ -15,9 +15,13 @@ export function EmptyState({
   return (
     <div className={cn('grid min-h-48 place-items-center text-center', className)} data-slot="empty-state">
       <div>
-        <div className="text-[length:15px] font-medium text-(--okvevo-text-primary)">{title}</div>
+        <div className="text-[length:26px] font-medium leading-8 tracking-[-0.02em] text-(--okvevo-text-primary)">
+          {title}
+        </div>
         {description && (
-          <div className="mt-1 text-[length:13px] text-(--okvevo-text-tertiary)">{description}</div>
+          <div className="mt-2 max-w-[28rem] text-[length:14px] leading-[22px] text-(--okvevo-text-secondary)">
+            {description}
+          </div>
         )}
       </div>
     </div>

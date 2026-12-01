@@ -82,6 +82,7 @@ to `apps/desktop/src/`. Empty until Phase 4+ lands real overrides.
 - `app/chat/sidebar/row-geometry.ts` — blob `f6be97af3612beaaf591146dd31bf984511798c0`
 - `components/chat/composer-dock.ts` — blob `49306ca41f6a48d95c0de0320faccb3e8bad5bf0`
 - `app/chat/composer/control-classes.ts` — blob `82285928c7b62b528310f1524c86b3b8dac8dd4e`
+- `components/chat/wordmark.tsx` — blob `6be1230e8c3795898b227d3f0ed0c9f50cb61afe`
 <!-- /okvevo-overrides -->
 
 ## UI/packaging deltas
@@ -305,6 +306,7 @@ corresponding list **exactly**.
 - `apps/desktop/src/components/assistant-ui/thread/user-message.tsx` — P5.7 drop `rounded-xl` on `USER_BUBBLE_BASE_CLASS`; OkVevo padding/border/action tokens (full override deferred: import-gate / logic module)
 - `apps/desktop/src/components/assistant-ui/thread/user-edit-composer.tsx` — P5.7 edit-bubble border → OkVevo line token
 - `apps/desktop/src/components/assistant-ui/typed-answer.tsx` — P5.7 typed-answer bubble border/type tokens
+- `apps/desktop/src/components/chat/intro.tsx` — P5.8 type-display greeting + type-body subline; raw radius on GIF (full Intro override deferred)
 - `apps/desktop/src/components/assistant-ui/tool/fallback-model.test.ts`
 - `apps/desktop/src/components/boot-failure-overlay.test.tsx`
 - `apps/desktop/src/components/boot-failure-overlay.tsx`
@@ -456,6 +458,9 @@ corresponding list **exactly**.
 - `apps/desktop/src/okvevo/overrides/components/chat/composer-dock.test.ts` — P5.6 composer radius smoke
 - `apps/desktop/src/okvevo/okvevo.css` — P5.7 thread viewport type-chat/gaps/width + user bubble raw radius-lg
 - `apps/desktop/src/okvevo/message-bubbles.test.ts` — P5.7 USER_BUBBLE_BASE_CLASS scalar-trap smoke
+- `apps/desktop/src/okvevo/overrides/components/chat/wordmark.tsx` — P5.8 empty-chat Wordmark OkVevo tokens
+- `apps/desktop/src/okvevo/overrides/components/chat/wordmark.test.ts` — P5.8 Wordmark smoke
+- `apps/desktop/src/okvevo/overrides/components/ui/empty-state.tsx` — P5.8 Empty recipe type-display / type-body
 - `apps/desktop/e2e/okvevo/brand-detector.ts` — P1.6 runtime brand detector for before-screens
 - `apps/desktop/e2e/okvevo/ui-screens.spec.ts` — P1.6 inventory before-screens Playwright capture
 - `apps/desktop/src/okvevo/fonts/SHA256SUMS` — P3.6 Ubuntu font integrity sums

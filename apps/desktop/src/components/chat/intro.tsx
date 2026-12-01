@@ -4,6 +4,7 @@ import { capitalize, normalize } from '@/lib/text'
 import { type OkvevoAuthPublic, useOkvevoAuth } from '@/store/okvevo-auth'
 
 import introGif from '../../../../../brand/assets/apps/desktop/public/okvevo-intro.gif'
+
 import introCopyJsonl from './intro-copy.jsonl?raw'
 
 type IntroCopy = {
@@ -205,10 +206,11 @@ function useTypewriter(fullText: string, resetKey: string): number {
   return visible
 }
 
-/** Empty-chat splash: GIF on top; brief typewriter greeting under it. */
-export function Intro(_props: IntroProps = {}) {
+/** Empty-chat splash: GIF on top; type-display greeting + type-body subline. */
+export function Intro({ personality, seed }: IntroProps = {}) {
   const auth = useOkvevoAuth()
   const userName = resolveSplashUserName(auth)
+  const subtitle = useMemo(() => resolveIntroSubtitle(personality, seed), [personality, seed])
 
   const script = useMemo(() => {
     if (userName) {
@@ -229,9 +231,11 @@ export function Intro(_props: IntroProps = {}) {
   const visible = useTypewriter(script.hi, script.hi)
 
   let cursor = 0
+
   const take = (chunk: string) => {
     const start = cursor
     cursor += chunk.length
+
     if (visible <= start) {
       return ''
     }
@@ -244,34 +248,44 @@ export function Intro(_props: IntroProps = {}) {
   const shownMid = take(script.mid)
   const shownProduct = take('OkVevo')
   const shownAfter = take(script.after)
+  const greetingDone = visible >= script.hi.length
 
   return (
     <div
-      className="pointer-events-none flex w-full min-w-0 flex-col items-center justify-center gap-2.5 px-0.5 py-6 text-center sm:px-6 lg:px-8"
+      className="pointer-events-none flex w-full min-w-0 flex-col items-center justify-center gap-3 px-0.5 py-6 text-center sm:px-6 lg:px-8"
       data-slot="aui_intro"
     >
       <img
         alt=""
-        className="size-20 rounded-[1.75rem] object-cover sm:size-24 sm:rounded-[2rem] [image-rendering:pixelated]"
+        className="size-20 rounded-[length:var(--okvevo-radius-lg)] object-cover sm:size-24 [image-rendering:pixelated]"
         src={introGif}
       />
 
       <p
         aria-label={script.hi}
-        className="intro-splash-line m-0 max-w-[24rem] text-[length:1.55rem] font-bold leading-[1.15] tracking-tight sm:max-w-[28rem] sm:text-[length:1.85rem]"
+        className="intro-splash-line m-0 max-w-[24rem] text-[length:26px] font-medium leading-8 tracking-[-0.02em] sm:max-w-[28rem]"
       >
         {shownBefore ? <span className="intro-splash-rest">{shownBefore}</span> : null}
         {shownName ? <span className="intro-splash-name">{shownName}</span> : null}
         {shownMid ? <span className="intro-splash-rest">{shownMid}</span> : null}
         {shownProduct ? <span className="intro-splash-name">{shownProduct}</span> : null}
         {shownAfter ? <span className="intro-splash-rest">{shownAfter}</span> : null}
-        {visible < script.hi.length ? (
+        {!greetingDone ? (
           <span
             aria-hidden
             className="intro-splash-caret ml-0.5 inline-block h-[1.05em] w-[0.18em] translate-y-[0.12em] align-baseline"
           />
         ) : null}
       </p>
+
+      {greetingDone && subtitle ? (
+        <p
+          className="intro-splash-sub m-0 max-w-[28rem] text-[length:14px] leading-[22px] text-(--okvevo-text-secondary)"
+          data-slot="aui_intro_sub"
+        >
+          {subtitle}
+        </p>
+      ) : null}
     </div>
   )
 }

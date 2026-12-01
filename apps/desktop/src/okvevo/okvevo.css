@@ -268,6 +268,46 @@
 /* Empty-chat wordmark: Ubuntu, not Collapse (styles.css .wordmark). */
 .wordmark {
   font-family: var(--okvevo-font-sans-stack);
+  color: var(--okvevo-text-primary);
+  mix-blend-mode: normal;
+}
+
+/*
+ * Intro splash (P5.8): website orange #ff6d1f (not #ff6f20), type-display /
+ * type-body rhythm. Raw radii on the mark via Tailwind length vars in intro.
+ */
+.intro-splash-line {
+  font-family: var(--okvevo-font-sans-stack);
+  font-weight: 500;
+}
+
+.intro-splash-name {
+  background-image: linear-gradient(180deg, var(--okvevo-accent-hover) 0%, var(--okvevo-accent) 42%, #ffd36a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.intro-splash-rest {
+  background-image: linear-gradient(
+    180deg,
+    var(--okvevo-text-tertiary) 0%,
+    var(--okvevo-text-primary) 55%,
+    #ffffff 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.intro-splash-caret {
+  background: var(--okvevo-accent);
+  box-shadow: none;
+  animation: intro-splash-caret-blink var(--okvevo-dur-base) steps(1, end) infinite;
+}
+
+.intro-splash-sub {
+  font-family: var(--okvevo-font-sans-stack);
 }
 
 /*
@@ -301,10 +341,6 @@
 
 [data-slot='composer-rich-input']:lang(ja) {
   font-family: var(--okvevo-font-sans), 'Hiragino Sans', 'Yu Gothic UI', 'Noto Sans CJK JP', var(--okvevo-emoji-fallback);
-}
-
-.intro-splash-line {
-  font-family: var(--okvevo-font-sans-stack);
 }
 
 /* —— Form chrome (P5.1): shared Input / Textarea / SelectTrigger —— */

@@ -53,5 +53,12 @@ describe('okvevo.css', () => {
     expect(css).toContain('.composer-human-message.standalone-glass')
     expect(css).toMatch(/\.composer-human-message\.standalone-glass\s*\{[^}]*--okvevo-shell-radius:\s*var\(--okvevo-radius-lg\)/s)
   })
+
+  it('restyles intro splash with website accent (not #ff6f20)', () => {
+    expect(css).toContain('.intro-splash-name')
+    expect(css).toContain('.intro-splash-caret')
+    expect(css).toContain('var(--okvevo-accent)')
+    expect(css).not.toMatch(/\.intro-splash-caret\s*\{[^}]*#ff6f20/s)
+  })
 })
 
