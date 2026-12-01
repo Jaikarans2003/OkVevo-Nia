@@ -18,7 +18,7 @@ Addendum 3 waives these Hermes shells for the theme-layer path. Later: rebuild a
 | Bot profile | `plugins/hermes-bots/edit-profile-dialog.tsx`, `avatar-picker.tsx`, `profile-config.tsx` | OkVevo uses dialog (not Grok right rail); rewrite if structure must become a docked profile panel |
 | Create bot | `plugins/hermes-bots/create-dialog.tsx` (shares `avatar-picker.tsx`) | Large create/advanced host; rewrite if create flow structure must diverge from Hermes |
 | Canonical bot chat | `plugins/hermes-bots/chat-empty.tsx` | Empty splash only; rewrite if bots need a distinct identity-pill header vs Sessions chrome |
-| Group chat | `plugins/hermes-bots/canonical-group-workspace.tsx`, `group-chat-view.tsx`, `group-room-ui.tsx`, `canonical-group-row.tsx`, `canonical-group-details.tsx`, `canonical-group-header.tsx` | Structure-only in refs; rewrite if member braid / header pill must diverge further |
+| Group chat | `plugins/hermes-bots/canonical-group-workspace.tsx`, `group-chat-view.tsx`, `group-room-ui.tsx`, `group-hold-status.tsx`, `canonical-group-row.tsx`, `canonical-group-details.tsx`, `canonical-group-header.tsx` | Structure-only in refs; rewrite if member braid / header pill / status braid must diverge further |
 | Bot DMs | `plugins/hermes-bots/bot-row.tsx` (flag only; chat = canonical) | Spec: data distinction not a layout; rewrite only if DMs need a dedicated surface |
 | Screen pane | `plugins/hermes-bots/screen-pane.tsx`, `screen-hero.tsx`, `screen-portal.tsx` | Remote desktop host; rewrite if control chrome must match a dedicated reference |
 | Skills hub | `plugins/hermes-bots/skills-hub.tsx` | Embed + search host; rewrite if picker UX must leave the create/edit dialog |
@@ -44,5 +44,6 @@ Addendum 3 waives these Hermes shells for the theme-layer path. Later: rebuild a
 | Prompt overlays | `components/prompt-overlays.tsx` | Sudo/secret/vault dialogs; rewrite if prompt IA must leave Dialog host |
 | Approval-mode menu | `app/shell/approval-mode-menu.tsx` | Statusbar mode chip; rewrite if mode picker must leave statusbar menu |
 | Terminal / ANSI | `components/chat/terminal-output.tsx`, `assistant-ui/ansi-text.tsx`, `lib/ansi.ts` | Chat stdout viewer + ANSI; rewrite if live xterm pane needs a separate recipe |
+| Bots status lines | `group-room-ui.tsx`, `group-hold-status.tsx` + Sessions `composer-status-stack` / `status-row` / `tool-block` | Theme-layer identical recipe (P8.8); rewrite if bots need a dedicated status chrome vs Sessions |
 
 P6–P8 should prefer the same theme-layer order; add new waiver rows here when a large Hermes shell is intentionally not overridden.

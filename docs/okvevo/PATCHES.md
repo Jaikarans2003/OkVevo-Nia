@@ -393,6 +393,9 @@ corresponding list **exactly**.
 - `apps/desktop/src/components/chat/terminal-output.tsx` — P8.7: displayText before paint
 - `apps/desktop/src/lib/user-facing-error.ts` — P8.7: displayText on friendly/public error paint
 - `apps/desktop/src/app/chat/composer/status-stack/status-row.tsx` — P8.7: displayText titles + displayToolLabel
+- `apps/desktop/src/plugins/hermes-bots/group-room-ui.tsx` — P8.8: `bots-status-line` slots + titleCaseTool/paintStatusBit (plugin-fence mirror of display-text); danger tokens
+- `apps/desktop/src/plugins/hermes-bots/group-hold-status.tsx` — P8.8: `bots-status-line` + hold attr (was group-hold-status)
+- `apps/desktop/src/okvevo/okvevo.css` — P8.8: composer-status-stack / status-row / bots-status-line theme (DESIGN §13.1)
 
 
 

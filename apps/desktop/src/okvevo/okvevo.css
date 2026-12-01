@@ -490,10 +490,56 @@
   --okvevo-shell-radius: var(--okvevo-radius-lg);
 }
 
-[data-slot='group-hold-status'],
 [data-slot='group-chat-message-content'] {
   color: var(--okvevo-text-primary);
   font-family: var(--okvevo-font-sans-stack);
+}
+
+/*
+ * P8.8 Polished status lines — identical recipe on every Bots surface
+ * (default bot / user bots / groups / DMs) and the Sessions composer stack.
+ * 1:1 bots reuse tool-block (P8.1) + composer-status-stack; groups use
+ * bots-status-line (typing, member chips, cycle, hold).
+ */
+[data-slot='composer-status-stack'] {
+  font-family: var(--okvevo-font-sans-stack);
+  color: var(--okvevo-text-secondary);
+  --ui-text-tertiary: var(--okvevo-text-muted);
+  --ui-text-secondary: var(--okvevo-text-secondary);
+  --ui-text-quaternary: var(--okvevo-text-muted);
+  --ui-row-hover-background: var(--okvevo-surface-hover);
+  --ui-bg-quaternary: var(--okvevo-surface-sunken);
+  --ui-bg-tertiary: var(--okvevo-surface-raised);
+  --ui-accent: var(--okvevo-accent);
+}
+
+[data-slot='status-row'] {
+  min-height: 28px;
+  border-radius: var(--okvevo-radius-xs);
+  font: var(--okvevo-type-ui);
+}
+
+[data-slot='bots-status-line'] {
+  font-family: var(--okvevo-font-sans-stack);
+  color: var(--okvevo-text-secondary);
+  --ui-bg-quaternary: var(--okvevo-surface-raised);
+  --ui-bg-tertiary: var(--okvevo-surface-raised);
+  --ui-accent: var(--okvevo-accent);
+  --ui-text-tertiary: var(--okvevo-text-muted);
+  --ui-text-quaternary: var(--okvevo-text-muted);
+  --ui-text-secondary: var(--okvevo-text-secondary);
+  --ui-stroke-secondary: var(--okvevo-line-subtle);
+}
+
+[data-slot='bots-status-line'][data-bots-status='hold'] {
+  background: var(--okvevo-surface-raised);
+  border-color: var(--okvevo-line-subtle);
+  color: var(--okvevo-text-primary);
+}
+
+[data-slot='bots-status-line'][data-member-status='failed'],
+[data-slot='bots-status-line'][data-member-status='unavailable'] {
+  --ui-text-tertiary: var(--okvevo-state-danger);
 }
 
 /*
