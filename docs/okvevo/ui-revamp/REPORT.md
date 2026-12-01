@@ -14,5 +14,6 @@ Addendum 3 waives these Hermes shells for the theme-layer path. Later: rebuild a
 | Intro splash | `components/chat/intro.tsx` | Already OkVevo splash classes; rewrite only if structure diverges further |
 | Model / effort menus | `app/chat/composer/model-pill.tsx`, `reasoning-pill.tsx`, `app/shell/model-menu-panel.tsx`, `local-setup-menu-row.tsx`, `components/model-picker.tsx` | Catalog UX polish; controller stays Hermes until native rewrite |
 | Statusbar | `app/shell/statusbar-controls.tsx`, `system-resources-statusbar.tsx` | Footer density / metering chrome |
+| Bots roster | `plugins/hermes-bots/bot-row.tsx`, `roster-pane.tsx`, `roster-pane-toolbar.tsx` | Grok-style rail already themed via CSS; rewrite if row structure must diverge from Hermes |
 
 P6–P8 should prefer the same theme-layer order; add new waiver rows here when a large Hermes shell is intentionally not overridden.

@@ -314,6 +314,10 @@ corresponding list **exactly**.
 - `apps/desktop/src/components/model-picker.tsx` — Addendum 3 waived shell: theme via CSS + OkVevo Dialog/Command overrides
 - `apps/desktop/src/app/shell/statusbar-controls.tsx` — Addendum 3 waived shell: `[data-slot=statusbar]` CSS bridge (upstream already has the slot)
 - `apps/desktop/src/app/shell/system-resources-statusbar.tsx` — Addendum 3 waived shell: accent via CSS `--ui-accent` remap
+- `apps/desktop/src/plugins/hermes-bots/plugin.tsx` — P6.1 roster column width `260px`→`300px` (DESIGN §11.2 / REFERENCE-SPEC-bots)
+- `apps/desktop/src/plugins/hermes-bots/roster-pane.tsx` — P6.1 micro edit: `data-slot=bots-roster-pane` for sunken CSS chrome
+- `apps/desktop/src/plugins/hermes-bots/bot-row.tsx` — Addendum 3 waived shell: row chrome via `[data-slot=bots-roster] [data-roster-key]` CSS
+- `apps/desktop/src/plugins/hermes-bots/roster-pane-toolbar.tsx` — Addendum 3 waived shell: toolbar via CSS `--ui-*` remap
 - `apps/desktop/src/components/assistant-ui/tool/fallback-model.test.ts`
 - `apps/desktop/src/components/boot-failure-overlay.test.tsx`
 - `apps/desktop/src/components/boot-failure-overlay.tsx`

@@ -195,11 +195,15 @@ Paths relative to `apps/desktop/src/`. Styling = OkVevo tokens + `okvevo.css`; f
 - `components/model-picker.tsx` — large dialog logic; theme via CSS + Dialog/Command overrides
 - `app/shell/statusbar-controls.tsx` — item/controller logic; `[data-slot=statusbar]` CSS bridge
 - `app/shell/system-resources-statusbar.tsx` — meters; accent via CSS `--ui-accent` remap
+- `plugins/hermes-bots/bot-row.tsx` — Bots roster rows; theme via `[data-slot=bots-roster]` CSS (P6.1)
+- `plugins/hermes-bots/roster-pane.tsx` — Bots roster host; `data-slot=bots-roster-pane` + CSS sunken (P6.1)
+- `plugins/hermes-bots/roster-pane-toolbar.tsx` — Bots roster toolbar; theme via CSS `--ui-*` (P6.1)
 <!-- /shell-waiver -->
 
 ## P6 — Bots (Grok-style structure, from `references/bots`)
 
-- [ ] P6.1 Roster.
+- [x] P6.1 Roster.
+  - Loop 1/160 (post–Addendum 3): theme-layer CSS for `[data-slot=bots-roster-pane]` / taller `[data-roster-key]` rows; `--ui-row-active-background` remap; pane width 300px; waive bot-row/roster-pane/toolbar. Vitest bots-roster + okvevo suite.
 - [ ] P6.2 Bot profile.
 - [ ] P6.3 Create dialog.
 - [ ] P6.4 Canonical chat.
@@ -615,5 +619,6 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 loop 50/160: P5 end still BLOCKED — no A/B (5th idle wait). Cleared `ACTIVE` to pause the stop-hook loop (inert until re-arm). Reply A or B in this chat; agent will re-arm `ACTIVE` and continue.
 - 2026-12-01 Addendum 3: Karan chose A + conditions. Wrote Addendum 3; shell waiver (15); theme-layer `:root --ui-*` remap; reverted surgical class swaps; model-menu micro slots kept; CB redefined + self-test; judge/check_overrides updated; REPORT rewrite candidates. Pushed backup `4fcd67b179`. Re-armed ACTIVE.
 - 2026-12-01 P5 end PASS (judge `292a2073`, Addendum 3). Phase push. Next: P6.1 Roster.
+- 2026-12-01 loop 1/160: P6.1 Roster PASS — CSS theme layer + 300px width + bots-roster-pane slot; waived bot-row/pane/toolbar. Next: P6.2.
 
 

@@ -153,6 +153,7 @@
   --ui-text-quaternary: var(--okvevo-text-tertiary);
   --ui-control-hover-background: var(--okvevo-surface-hover);
   --ui-control-active-background: var(--okvevo-surface-selected);
+  --ui-row-active-background: var(--okvevo-surface-selected);
   --ui-stroke-tertiary: var(--okvevo-line-subtle);
   --ui-bg-tertiary: var(--okvevo-surface-raised);
   --chrome-action-hover: var(--okvevo-surface-hover);
@@ -374,6 +375,25 @@
   --ui-text-quaternary: var(--okvevo-text-tertiary);
   --chrome-action-hover: var(--okvevo-surface-hover);
   --ui-bg-tertiary: var(--okvevo-surface-raised);
+}
+
+/*
+ * Bots roster (P6.1, Addendum 3): Grok-style column — sunken surface, taller
+ * rows (56–64), avatar+title+preview; selection/hover via OkVevo tokens.
+ * Structure stays in hermes-bots; chrome is CSS (+ pane width micro edit).
+ */
+[data-slot='bots-roster-pane'] {
+  background: var(--okvevo-surface-sunken);
+  color: var(--okvevo-text-primary);
+}
+
+[data-slot='bots-roster'] [data-roster-key] {
+  min-height: 56px;
+  padding-block: 10px;
+  padding-inline: 12px;
+  border-radius: var(--okvevo-radius-xs);
+  transition-duration: var(--okvevo-dur-fast);
+  transition-timing-function: var(--okvevo-ease-out);
 }
 
 /*
