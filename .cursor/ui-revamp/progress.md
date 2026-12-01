@@ -503,5 +503,7 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 restart circuit breaker: `.cursor/ui-revamp/cb` (gitignored); 3 consecutive same-HEAD stops → CIRCUIT OPEN + `{}` (no P10/REPORT/PR); budget wrap-up logs remaining work, pushes branch, `{}` only; follow-up requires every round to commit progress.md tick + run-log line (check-only rounds included) and `model: inherit` for all Tasks.
 - 2026-12-01 restart self-test: unarmed `{}`; armed follow-up mentions inherit + progress commit; other id `{}`; aborted `{}`; 3 same-HEAD stops → CIRCUIT OPEN `{}`; simulated commit / check-only tick resets streak to 0; budget wrap `{}`; guard deny force-push and subagent `git clean`, allow `git status` and other chats.
 - 2026-12-01 restart budget: N = 80 unchecked; loop_limit = max(120, 2×80+10) = 170 (`Nia/.cursor/hooks.json`); BUDGET = 160 (`.cursor/ui-revamp/budget`).
+- 2026-12-01 restart arm: empty `.cursor/ui-revamp/ACTIVE` created; phase-start check OK (W locked on `feat/okvevo-ui-revamp`); `okvevo-ui-references/other/` absent.
+- 2026-12-01 restart P2.1: relaunched three parallel inherit Tasks — Claude analyst `89718674-6cb4-4541-918c-998d3c3661cc` → REFERENCE-SPEC-sessions.md; Grok Bot analyst `3a32b595-0125-46fc-a7f6-efe02655bafc` → REFERENCE-SPEC-bots.md; OkVevo-Web tokens `2026c3a2-48e9-4af5-97c6-a37f4a1ce7bb`. Waiting for all three. Never open `references/evidence/`.
 
 
