@@ -396,6 +396,7 @@ corresponding list **exactly**.
 - `apps/desktop/src/plugins/hermes-bots/group-room-ui.tsx` — P8.8: `bots-status-line` slots + titleCaseTool/paintStatusBit (plugin-fence mirror of display-text); danger tokens
 - `apps/desktop/src/plugins/hermes-bots/group-hold-status.tsx` — P8.8: `bots-status-line` + hold attr (was group-hold-status)
 - `apps/desktop/src/okvevo/okvevo.css` — P8.8: composer-status-stack / status-row / bots-status-line theme (DESIGN §13.1)
+- `apps/desktop/src/components/assistant-ui/tool/approval.test.tsx` — P8.9: additive paint-vs-respond payload assertion (`~/.hermes` display → choice-only respond)
 
 
 

@@ -332,7 +332,8 @@ Paths relative to `apps/desktop/src/`. Styling = OkVevo tokens + `okvevo.css`; f
   - Loop 29/160: paint choke points — fallback paintToolText + titles/paths/transcript/search; approval headline/command; markdown MessagePart; AnsiText/TerminalOutput; user-facing-error; status-row labels. Copy/respond keep originals. Vitest display-text + wire + P8 suites 20/20.
 - [x] P8.8 Polished status lines identical on every Bots surface (default bot, user bots, group chats, bot-to-bot DMs).
   - Loop 30/160: theme composer-status-stack / status-row / bots-status-line; groups share `bots-status-line` (typing/chips/cycle/hold); plugin-fence titleCaseTool+paintStatusBit (no `@/okvevo` import); 1:1 bots reuse tool-block + status stack; DMs = canonical. Vitest bots-status-lines 4/4 + group-hold/bots-group 10/10; eslint clean.
-- [ ] P8.9 Verify: sanitizer tests pass; approvals round-trip with identical payloads (existing e2e approval specs).
+- [x] P8.9 Verify: sanitizer tests pass; approvals round-trip with identical payloads (existing e2e approval specs).
+  - Loop 31/160: `p8-verify` locks sanitizer Mac/Win + paint-only approval wire; additive approval.test paints `~/.hermes` → OkVevo data while respond stays `{choice:'once'}`; e2e specs still assert one `approval.respond`. Vitest display-text + wire + p8-verify + approval-card + approval + prompts **61/61**. Electron e2e deferred to P9.2/P9.3.
 - [ ] P8 end: judge PASS → commit → push `okvevo`.
 
 ## P9 — Verification gate (everything must pass)
@@ -742,6 +743,7 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 loop 28/160: P8.6 Display sanitizer PASS — display-text.ts + Mac/Win path tests 9/9. Next: P8.7.
 - 2026-12-01 loop 29/160: P8.7 Sanitizer wired at render PASS — paint-only; copy/IPC raw. Next: P8.8.
 - 2026-12-01 loop 30/160: P8.8 Polished Bots status lines PASS — shared slots + fence-safe labels. Next: P8.9.
+- 2026-12-01 loop 31/160: P8.9 Sanitizer + approval payload verify PASS — 61/61 unit; e2e specs intact. Next: P8 end judge.
 
 
 
