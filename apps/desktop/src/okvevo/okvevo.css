@@ -161,6 +161,11 @@
 
   /* Scrollbars (P7.8 / DESIGN §8): thumb ink = text-primary; styles.css reads this. */
   --dt-scrollbar-thumb: var(--okvevo-text-primary);
+
+  /* Tool / thinking scaffold (P8.1 / DESIGN §13.1). */
+  --conversation-scaffold-text: var(--okvevo-text-secondary);
+  --conversation-scaffold-meta: var(--okvevo-text-muted);
+  --tool-row-gap: 0.375rem;
 }
 
 /* Selection: orange fill, charcoal text (DESIGN §8). */
@@ -928,6 +933,47 @@
   border-radius: var(--okvevo-radius-xs);
   background: var(--okvevo-accent);
   color: var(--okvevo-text-on-accent);
+}
+
+/*
+ * Tool-call rows (P8.1, DESIGN §13.1 / PROMPT §5). Compact scaffold: Phosphor
+ * ToolIcon + view-model verb + status/duration; collapsed by default. Red only
+ * for real failures (`data-tool-status=error`). Grouping stays ToolGroupSlot (P8.2).
+ */
+[data-slot='tool-block'] {
+  font-family: var(--okvevo-font-sans-stack);
+  color: var(--okvevo-text-secondary);
+  --ui-text-tertiary: var(--okvevo-text-secondary);
+  --ui-text-secondary: var(--okvevo-text-secondary);
+  --ui-stroke-tertiary: var(--okvevo-line-subtle);
+  --ui-bg-quinary: var(--okvevo-surface-sunken);
+  --ui-bg-tertiary: var(--okvevo-surface-raised);
+  --conversation-scaffold-text: var(--okvevo-text-secondary);
+  --conversation-scaffold-meta: var(--okvevo-text-muted);
+}
+
+[data-slot='tool-block'][data-tool-row] > div:first-child {
+  min-height: 28px;
+}
+
+[data-slot='tool-block'][data-tool-open] {
+  border-radius: var(--okvevo-radius-xs);
+  background: var(--okvevo-surface-raised);
+  border-color: var(--okvevo-line-subtle);
+}
+
+[data-slot='tool-block'] pre,
+[data-slot='tool-block'] code {
+  font-family: var(--okvevo-font-mono-stack);
+}
+
+[data-slot='tool-block'][data-tool-status='error'] {
+  /* Failure ink only — never tint success/running rows red. */
+  --conversation-scaffold-text: var(--okvevo-state-danger);
+}
+
+[data-slot='tool-block'][data-tool-pending] .shimmer {
+  color: var(--okvevo-text-muted);
 }
 
 /*

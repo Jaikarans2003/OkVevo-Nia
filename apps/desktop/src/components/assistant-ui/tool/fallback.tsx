@@ -207,20 +207,17 @@ function statusGlyph(status: ToolStatus, copy: ToolStatusCopy): ReactNode {
   }
 
   if (status === 'error') {
-    return <AlertCircle aria-label={copy.statusError} className="size-3.5 shrink-0 text-destructive" />
+    return <AlertCircle aria-label={copy.statusError} className="size-3.5 shrink-0 text-(--okvevo-state-danger)" />
   }
 
   if (status === 'warning') {
     return (
-      <AlertCircle aria-label={copy.statusRecovered} className="size-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
+      <AlertCircle aria-label={copy.statusRecovered} className="size-3.5 shrink-0 text-(--okvevo-state-warning)" />
     )
   }
 
   return (
-    <CheckCircle2
-      aria-label={copy.statusDone}
-      className="size-3.5 shrink-0 text-emerald-600/85 dark:text-emerald-400/85"
-    />
+    <CheckCircle2 aria-label={copy.statusDone} className="size-3.5 shrink-0 text-(--okvevo-state-success)" />
   )
 }
 
@@ -322,8 +319,8 @@ function ToolTitle({
       className={cn(
         SCAFFOLD_LABEL_CLASS,
         isPending && 'text-(--conversation-scaffold-meta)',
-        status === 'error' && 'text-destructive',
-        status === 'warning' && 'text-amber-700 dark:text-amber-300',
+        status === 'error' && 'text-(--okvevo-state-danger)',
+        status === 'warning' && 'text-(--okvevo-state-warning)',
         legendary && !isPending && 'tool-memory-legendary-title text-transparent'
       )}
     >
@@ -617,7 +614,9 @@ function ToolEntry({ part }: ToolEntryProps) {
       data-file-edit={isFileEdit && open ? '' : undefined}
       data-slot="tool-block"
       data-tool-open={open ? '' : undefined}
+      data-tool-pending={isPending ? '' : undefined}
       data-tool-row=""
+      data-tool-status={isPending ? 'running' : view.status}
       ref={enterRef}
     >
       <div className={cn(open && 'border-b border-(--ui-stroke-tertiary) px-2 py-1.5')}>
@@ -662,10 +661,10 @@ function ToolEntry({ part }: ToolEntryProps) {
             {showDiffStats && diffStats && (
               <span className="flex shrink-0 items-center gap-1 font-mono text-[0.625rem] tabular-nums">
                 {diffStats.added > 0 && (
-                  <span className="text-emerald-600 dark:text-emerald-400">+{diffStats.added}</span>
+                  <span className="text-(--okvevo-state-success)">+{diffStats.added}</span>
                 )}
                 {diffStats.removed > 0 && (
-                  <span className="text-rose-600 dark:text-rose-400">−{diffStats.removed}</span>
+                  <span className="text-(--okvevo-state-danger)">−{diffStats.removed}</span>
                 )}
               </span>
             )}
@@ -716,7 +715,7 @@ function ToolEntry({ part }: ToolEntryProps) {
             !showPayload &&
             (view.status === 'error' ? (
               detailSections.summary || detailSections.body ? (
-                <div className="max-w-full text-xs leading-relaxed text-destructive">
+                <div className="max-w-full text-xs leading-relaxed text-(--okvevo-state-danger)">
                   {detailSections.summary && (
                     <LinkifiedText className="block font-medium" text={detailSections.summary} />
                   )}
@@ -814,7 +813,7 @@ function TerminalTranscript({ command, exitCode }: TerminalTranscriptProps) {
         <span
           className={cn(
             'shrink-0 rounded bg-(--ui-bg-tertiary) px-1 py-px text-[0.6rem] tabular-nums',
-            exitCode === 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'
+            exitCode === 0 ? 'text-(--okvevo-state-success)' : 'text-(--okvevo-state-warning)'
           )}
         >
           exit {exitCode}

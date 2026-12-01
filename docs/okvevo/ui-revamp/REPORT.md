@@ -37,5 +37,6 @@ Addendum 3 waives these Hermes shells for the theme-layer path. Later: rebuild a
 | Bot MCP setup | `plugins/hermes-bots/mcp-setup.tsx` | Inline capability leaf; rewrite if setup must leave profile/create hosts |
 | Sidebar empty/error | `app/chat/sidebar/section-states.tsx` | Hermes list chrome; rewrite if empties must leave sidebar row geometry |
 | Page loader | `components/page-loader.tsx` | Centered Loader host; rewrite if loading must leave rose-curve |
+| Tool-call row | `components/assistant-ui/tool/fallback.tsx` | Large tool/IO host; rewrite if row chrome must leave Scaffold/Disclosure geometry |
 
 P6–P8 should prefer the same theme-layer order; add new waiver rows here when a large Hermes shell is intentionally not overridden.

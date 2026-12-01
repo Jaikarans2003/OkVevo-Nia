@@ -239,6 +239,7 @@ Paths relative to `apps/desktop/src/`. Styling = OkVevo tokens + `okvevo.css`; f
 - `plugins/hermes-bots/mcp-setup.tsx` — Bot MCP setup leaf; `bots-mcp-setup` (P7.9)
 - `app/chat/sidebar/section-states.tsx` — Sidebar empty/load/corrupt/skeletons; theme slots (P7.10)
 - `components/page-loader.tsx` — Page loading spinner; `page-loader` slot (P7.10)
+- `components/assistant-ui/tool/fallback.tsx` — Tool-call row + group host; `tool-block` / status attrs (P8.1)
 <!-- /shell-waiver -->
 
 ## P6 — Bots (Grok-style structure, from `references/bots`)
@@ -298,7 +299,8 @@ Paths relative to `apps/desktop/src/`. Styling = OkVevo tokens + `okvevo.css`; f
 
 ## P8 — Tool calls, approvals, prompts and the display sanitizer (PROMPT §5)
 
-- [ ] P8.1 Tool-call row: OkVevo icon, human verb phrase from the existing view-model, status (Running / Done / Failed / Waiting for your approval / Denied), duration; collapsed by default, expands to input and output; red only for real failures.
+- [x] P8.1 Tool-call row: OkVevo icon, human verb phrase from the existing view-model, status (Running / Done / Failed / Waiting for your approval / Denied), duration; collapsed by default, expands to input and output; red only for real failures.
+  - Loop 23/160: theme-layer `tool-block` + `data-tool-status`/`pending`; Phosphor ToolIcon kept; status glyphs/diff/exit → OkVevo state tokens (danger only on error); scaffold tokens + open radius-xs/raised; Waiting/Denied stay on approval card (P8.3). Waive fallback. Vitest tool-row.
 - [ ] P8.2 Grouping of consecutive calls into one collapsible summary (reuse `ToolGroupSlot` behaviour); `TOOL_CARDS` entries.
 - [ ] P8.3 Approval card: plain-language headline, exact command/target in Ubuntu Mono, upstream risk signal, buttons mapped 1:1 (Allow once / Allow for this session / Always allow / Deny with reason); same handlers, IDs, shortcuts, queue order.
 - [ ] P8.4 Sudo, secret and vault dialogs (`prompt-overlays.tsx`) and the approval-mode menu, restyled only; never display or log secret values.
@@ -708,6 +710,7 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 loop 20/160: P7.10 Empty/loading/error PASS — sidebar + PanelEmpty/loader + error-card theme; corrupt copy OkVevo. Next: P7.11.
 - 2026-12-01 loop 21/160: P7.11 Verify PASS — overrides/contrast/P7+okvevo vitest/build/inventory slots. Next: P7 end (judge).
 - 2026-12-01 loop 22/160: P7 end PASS (judge `b8e4a1c0`; boot-failure Ubuntu-only stack). Phase push. Next: P8.1.
+- 2026-12-01 loop 23/160: P8.1 Tool-call row PASS — tool-block theme + OkVevo status tokens. Next: P8.2.
 
 
 

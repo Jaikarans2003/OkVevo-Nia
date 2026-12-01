@@ -367,6 +367,7 @@ corresponding list **exactly**.
 - `apps/desktop/src/components/page-loader.tsx` — P7.10 micro edit: `data-slot=page-loader` + accent Loader; shell waived
 - `apps/desktop/src/okvevo/overrides/app/overlays/panel.tsx` — P7.10: `data-slot=panel-empty`
 - `apps/desktop/src/i18n/en.ts` (+ de/fr/es storageCorrupt) — P7.10: OkVevo copy for damaged session store
+- `apps/desktop/src/components/assistant-ui/tool/fallback.tsx` — P8.1: `data-tool-status`/`pending`; OkVevo state token status/diff/exit colors; shell waived
 
 
 
