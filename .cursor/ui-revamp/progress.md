@@ -99,8 +99,8 @@ Rule: subagents run in parallel only for independent read-only work or work with
   - Sessions DONE (`89718674`): `REFERENCE-SPEC-sessions.md` (~303 lines). Bots DONE (`3a32b595`): `REFERENCE-SPEC-bots.md` (~279 lines). Work copies removed. Never open `references/evidence/`.
 - [x] P2.2 Check: `~/rea-work/okvevo-refs/` is gone; `git status --porcelain` shows no evidence or image file; both specs contain no copied strings, class names, colors or font names.
   - Verified loop 14: empty `okvevo-refs` removed; porcelain clean (evidence gitignored); removed accidental Ubuntu font names from bots builder note; no hex/rgb/className/import leaks in either spec.
-- [ ] P2.3 Write `docs/okvevo/DESIGN-OKVEVO.md` (dark-only contract): color roles, type scale (Ubuntu / Ubuntu Mono only), radius, elevation, motion durations and easings, icon rules, component recipes, tool-call and approval recipes, scrollbars, tooltips. Inputs: the two specs, BRIEF-DRAFT, Karan's images, the token report only. Screens with no reference: derived from the website and skills, marked "needs Karan's review". Where the website and `brand/nia.json` differ, the website wins.
-  - Partial (loop 16, while P2.1 ran): foundations §1–10 drafted in `docs/okvevo/DESIGN-OKVEVO.md` from the token report only (colors from the website `.dark` set, accent #ff6d1f, derived state/tertiary/control-line colors marked review, Ubuntu type scale, radius, elevation, motion, icons, focus/scrollbars/tooltips, toasts). 34/34 contrast pairs pass. §11–13 (layout, components, tool/approval recipes) wait for the two specs.
+- [x] P2.3 Write `docs/okvevo/DESIGN-OKVEVO.md` (dark-only contract): color roles, type scale (Ubuntu / Ubuntu Mono only), radius, elevation, motion durations and easings, icon rules, component recipes, tool-call and approval recipes, scrollbars, tooltips. Inputs: the two specs, BRIEF-DRAFT, Karan's images, the token report only. Screens with no reference: derived from the website and skills, marked "needs Karan's review". Where the website and `brand/nia.json` differ, the website wins.
+  - Loop 15: §11–13 filled from both REFERENCE-SPEC files (sessions rail 280, bots roster 300, composer/tool/approval recipes on OkVevo tokens). Group/DM/mention + settings IA marked review. Contrast still 34/34.
 - [ ] P2.4 `scripts/okvevo/check_contrast.mjs` (no new dependencies): WCAG 2.2 AA — text 4.5:1, large text 3:1, UI components and focus indicators 3:1 against adjacent colors. Passes.
   - Script written early (loop 13, while P2.1 ran): reads the fenced `contrast` block in DESIGN-OKVEVO.md (`<fg> <bg> text|large|ui <label>`), `--self-test` passes. Tick after P2.3 when it passes on the real doc.
 - [ ] P2 end: judge PASS → commit → push `okvevo`.
@@ -522,5 +522,6 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 loop 12/160: P2.1 still open — waiting on `REFERENCE-SPEC-bots.md`. Grok Bot quiet ~40s on Read/Shell measurement turn. Did not interrupt yet. Did not start P2.2.
 - 2026-12-01 loop 13/160: P2.1 complete — landed `REFERENCE-SPEC-bots.md` (~279 lines); ticked P2.1 (sessions + bots + tokens). Did not start P2.2 this round (one item).
 - 2026-12-01 loop 14/160: P2.2 PASS — rea-work gone, porcelain clean of evidence/images, clean-room scan clean after dropping Ubuntu names from bots builder note. Did not start P2.3.
+- 2026-12-01 loop 15/160: P2.3 done — DESIGN-OKVEVO.md §11–13 written from both specs + tokens; contrast 34/34. Did not start P2.4.
 
 

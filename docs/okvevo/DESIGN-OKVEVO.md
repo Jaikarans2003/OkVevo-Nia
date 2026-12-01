@@ -1,6 +1,6 @@
 # OkVevo desktop design contract (dark only)
 
-Status: **draft.** Sections 1–10 (foundations) are written from the OkVevo-Web token report. Sections 11–13 (layout and component recipes) are filled from `docs/okvevo/ui-revamp/REFERENCE-SPEC-sessions.md`, `REFERENCE-SPEC-bots.md`, `references/BRIEF-DRAFT.md` and Karan's images once the two specs land. Anything marked **(review)** needs Karan's review.
+Status: **draft for P2.** Sections 1–10 from the OkVevo-Web token report; sections 11–13 from `REFERENCE-SPEC-sessions.md`, `REFERENCE-SPEC-bots.md`, `BRIEF-DRAFT.md` and Karan's images (clean-room — no evidence folder). Anything marked **(review)** needs Karan's review.
 
 Sources, in priority order:
 1. Karan's references (`references/sessions/`, `references/bots/`, `BRIEF-DRAFT.md`): structure and polish.
@@ -209,14 +209,97 @@ The website has no toast library; its portal uses inline note strips with a colo
 - Product name: OkVevo. No upstream product or company name, no `.hermes` path and no internal id in anything the user sees.
 - Paths under the data folder display as `OkVevo data/…` (display-only mapping; PROMPT §5).
 
-## 11. Layout (pending)
+## 11. Layout
 
-To be filled from the two reference specs and Karan's images: window regions and widths, sidebar, thread column, composer, Bots roster and bot chat, settings layout.
+Widths and rhythms come from the two reference specs (±4–8 CSS px). Surfaces and type use the tokens in §§1–3. Traffic lights sit in the **left column** top, not over the chat.
 
-## 12. Component recipes (pending)
+### 11.1 Sessions shell (chat)
 
-Buttons, inputs, toggles, segmented controls, menus, dialogs, tabs, list rows, badges, avatars, composer, message bubbles, code blocks, empty, loading and error states.
+| Region | Size | Surface |
+|---|---|---|
+| Window (reference wide) | ≈1437×901 | `surface-canvas` |
+| Session rail | **280** (spec ≈282) | `surface-sunken` |
+| Main stage | remainder | `surface-canvas` |
+| Collapsed rail (if supported) | 48–64 icon-only **(review)** | `surface-sunken` |
 
-## 13. Tool-call and approval recipes (pending)
+**Rail (top → bottom):** new-chat control (full width minus 16–24 padding, `radius-sm`) → icon+label action rows (height 32–36, gap 4–8, `type-ui`) → session list (section `type-kicker` / `type-label`, rows 28–32, hover `radius-xs` inset 8–12, active `surface-selected`) → sticky account footer (avatar 28–32, `type-label` meta).
 
-Tool rows (running, done, failed, collapsed, expanded, grouped), approval and clarify cards (awaiting, approved, denied, expired), per PROMPT §5.
+**Stage — empty / new chat:** header 40–48 (`type-title` + 28–32 icon hits) → centered hero (`type-display` + optional `type-body` subline) → centered composer (§12.8) → meta row 28–32 under composer (project + model + effort + auto) → optional recent-artifacts strip (3 cards 220–260 wide, gap 12–16, `radius-lg`).
+
+**Stage — active thread:** content column **720** preferred (spec 680–760), side inset 48–64 or centered; composer docks bottom with stage padding 24–48. Empty-session / environment variant: center stack 420–520 with environment picker + secondary action list; composer bottom-docked.
+
+### 11.2 Bots shell
+
+| Region | Size | Surface |
+|---|---|---|
+| Roster column | **300** (spec 280–320) | `surface-sunken` |
+| Bot chat | flex remainder (≈900–960 when profile closed) | `surface-canvas` |
+| Profile panel (optional) | **290** (spec 280–300) | `surface-raised` |
+| Create-bot dialog | 420–480 wide | `surface-overlay`, elevation 3 |
+
+Roster rows are taller than session rows (56–64) with avatar + title + preview + optional unread dot. Profile opens with `dur-slow` / `ease-out` width; create-bot uses scrim + `scale(0.96)→1` at `dur-slow`.
+
+Group chat / bot DMs / mentions: **structure-only** in the bots spec (not in primary screenshots) — reuse roster/chat recipes; mentions use a typeahead above the composer (max-height 240, `radius-lg`, row 40–44). Marked **(review)**.
+
+### 11.3 Settings
+
+Entry from account footer. Separate settings surface with category rail **220** (spec 200–240) and form column; control rows 36–40; section gaps 24–32. IA validated against `FEATURE-INVENTORY.md` at P7 **(review)**.
+
+## 12. Component recipes
+
+All presentation components are new OkVevo overrides (`src/okvevo/overrides/`). Headless Radix only for behavior. Tokens only — no hard-coded colors/fonts.
+
+| Component | Recipe |
+|---|---|
+| **Button primary** | `accent` fill, `text-on-accent`, `radius-md`, height 32–36, `type-ui` 500; press `scale(0.97)` |
+| **Button secondary / ghost** | `surface-raised` or transparent + `line-control`; hover `surface-hover` |
+| **Button danger** | `state-danger` fill or outline; never color-only |
+| **Icon button** | 28–32 hit; tooltip §8; accessible name |
+| **Input / textarea** | `surface-raised`, `line-control` 1px, `radius-md`, height 40–44; focus `focus-ring` |
+| **Toggle / checkbox** | Track `radius-pill`; checked `accent`; 3:1 outline when off |
+| **Segmented control** | `radius-pill` or underline tabs (profile); active `text-primary` + marker |
+| **Menu / popover** | `surface-overlay`, elevation 2, `radius-lg`, grow from trigger `scale(0.96)`, `dur-base` |
+| **Dialog** | elevation 3, `radius-lg`, padding 20–24, scrim 60%; enter `dur-slow` |
+| **List row** | Sessions 28–32 / Bots 56–64; hover `surface-hover`; selected `surface-selected` |
+| **Badge** | `radius-pill`, `type-label`; state badges use state colors + word/icon |
+| **Avatar** | Circle; 28–32 rail, 48–64 profile, 72–96 create preview |
+| **Composer** | Home: width 560–720, `radius-lg` 16–24, min-height 52–64, padding 12–16, `surface-raised`. Bottom dock: near-pill `radius-lg`–pill. Leading attach 28–32; trailing send circle 28–40 when text present. Mono never in the input. |
+| **User bubble** | `surface-raised` or `accent-subtle`; `radius-lg`; padding 10–14; `type-chat` |
+| **Assistant block** | No heavy bubble required; `type-chat` on canvas; block gap 16–24 |
+| **Code / terminal** | `type-mono` on `surface-sunken`; `radius-sm`; copy keeps original bytes |
+| **Empty** | `type-display` greeting + one `type-body` line + way forward (new chat / create bot) |
+| **Loading** | Skeleton rows or spinner in list; honest copy; never blank forever |
+| **Error** | Inline banner `radius-sm` / toast note strip §9; composer stays usable |
+
+## 13. Tool-call and approval recipes
+
+PROMPT §5: display mapping only; IPC and backend payloads stay byte-identical. Not fully evidenced in Karan's frames — recipes below are structural; polish **(review)** when after-screens exist.
+
+### 13.1 Tool rows
+
+| State | Presentation |
+|---|---|
+| Default / collapsed | One row: Phosphor status mark + verb (`type-ui`) + optional duration (`type-caption`); height 28–32; `radius-xs`; `surface-raised` |
+| Running | Indeterminate spinner; no fake progress |
+| Done | Quiet check; secondary text |
+| Failed | `state-danger` mark + word; expand preferred |
+| Waiting approval | Same row style; links visually to approval card |
+| Denied | Muted + denial word |
+| Expanded | IO panels below; **Ubuntu Mono** payloads; padding 10–12 |
+| Grouped | Consecutive tools → one summary row with count; expand reveals children |
+| Motion | Expand/collapse `dur-base`, `ease-move`; reduced motion → instant |
+
+### 13.2 Approval and clarify cards
+
+| Part | Spec |
+|---|---|
+| Container | Card over transcript or stacked above composer; max width 520–560; `radius-lg`; padding 16–20; elevation 2 |
+| Headline | Plain-language action, `type-title` |
+| Detail | Command/target in `type-mono` |
+| Risk | Optional `type-label` muted |
+| Actions | Allow once / allow session / always / deny — **same handlers and labels as today**; height 32–36; gap 8 |
+| Clarify | Same card chrome; answer field uses input recipe; submit does not change IPC shape |
+| Queue | Stack with peek offset 6–8; enter `dur-slow` |
+| Expired | Muted card; actions disabled; history retained |
+
+Display sanitizer (PROMPT §5) applies to visible paths and brand strings inside these cards; clipboard and payloads stay original.
