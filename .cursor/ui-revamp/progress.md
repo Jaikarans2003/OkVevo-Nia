@@ -5,9 +5,19 @@
 - Inputs: `docs/okvevo/ui-revamp/PROMPT.md` (Addendum 2 wins, then Addendum 1), `.cursor/plans/okvevo-ui-revamp.plan.md`, this file.
 - Package manager: **npm** (npm 12, Node 26). Every `pnpm` in PROMPT.md means npm here.
 
-## Keep the second Cursor window open until P10
+## Worktree protection (Karan's decision, 2026-12-01)
 
-The worktree folder W must stay open in a second Cursor window from arming until P10 is finished. An open window is one of the protections against Cursor's automatic worktree cleanup (`cursor.worktreeMaxCount`); `git worktree lock` alone does not stop it. Do not close that window until the P10 cleanup is done.
+- No second Cursor window: Cursor won't open the same repo in two windows, so that protection is skipped.
+- Protection instead: `cursor.worktreeMaxCount` raised to 50 (Karan did this), a commit after every checklist item, and the backup push to `okvevo` after every phase. The worktree is also `git worktree lock`ed.
+- **Phase-start check (every phase, P1 to P10):** before the first item of a phase, confirm W still exists and is registered: `test -d W/.git -o -f W/.git && git -C /Users/karan/Documents/ManarthaVarsityProjects/OkVevo/Tech/Nia/hermes-agent worktree list --porcelain | grep -A4 'okvevo-ui-revamp$'` shows the branch and `locked`. Log the result in the run log.
+- **If W is gone:** recreate it from the branch, then tell Karan (top of REQUESTS FOR KARAN and in chat). Recipe, from `Nia/hermes-agent`:
+  1. `git worktree prune`; `git fetch okvevo feat/okvevo-ui-revamp`.
+  2. `git worktree add /Users/karan/Documents/ManarthaVarsityProjects/OkVevo/Tech/Nia/.worktrees/okvevo-ui-revamp feat/okvevo-ui-revamp` (if the local branch is gone: `git worktree add -b feat/okvevo-ui-revamp <W> okvevo/feat/okvevo-ui-revamp`); confirm push target is `okvevo`.
+  3. In W: `npm ci` (npm 12, Node 26), `graphify update .`.
+  4. Restore gitignored inputs: copy `Nia/docs/okvevo/ui-revamp/references/{sessions,bots}` and `Nia/docs/okvevo/ui-revamp/references/BRIEF-DRAFT.md` into `W/docs/okvevo/ui-revamp/references/`.
+  5. `git worktree lock --reason "OkVevo UI revamp loop - do not remove" <W>`.
+  6. Note what was lost (anything not committed since the last item).
+- Limitation: the loop scripts live in W. If W disappears between rounds, the stop hook cannot run and the loop stops on its own; Karan sees it go quiet, and the recovery is the recipe above plus re-arming.
 
 ## Repo rules that apply (read once in P0; not repeated in the per-round message)
 
@@ -21,7 +31,7 @@ From W/.cursor/rules (`okvevo-remote`, `okvevo-fork-deltas`, `okvevo-upstream`),
 - Icon/BrandMark pack clash rule: `before-build.mjs`, `after-pack.mjs`, `set-exe-identity.mjs`, `electron-builder.config.cjs`, `brand-mark.tsx` keep the OkVevo one-line hook (`okvevo-brand-paths.mjs`, `overlayBrandAssets`).
 - Renderer owns presentation only; never reach Node/Electron directly; state lives with its authority. Never navigate, move focus or open a pane because of a background event. Loading/empty/reconnecting/error states each get honest copy and a way out.
 - DESIGN.md invariants to keep in the OkVevo versions: one primitive per concern; tokens not literals; style lives in the primitive; `Esc` closes every dismissable overlay (install/onboarding excluded); one cancel gesture does one thing; no native `title=` on buttons (`no-native-title.test.ts`); keyboard focus always visible; hover paints instantly and only the return eases; named transitions, no `transition-all` on hot paths; reduced motion respected; z-index from the `styles.css` ladder; every user string through `useI18n()` and all locales updated together.
-- Git: the root `.gitignore` ignores `.cursor/` (line 163). Files already tracked there commit normally; a **new** file under `.cursor/` (e.g. `.cursor/rules/okvevo-ui.mdc` in P10) needs `git add -f <named file>`, the way the existing `.cursor/rules/*` were added. Do not edit `.gitignore` (outside the allowed paths).
+- Git: the root `.gitignore` ignores `.cursor/` (line 163). Every path under `.cursor/`, tracked or new (progress.md, budget, plan, `.cursor/rules/okvevo-ui.mdc` in P10), must be staged with `git add -f <named file>`, the way the existing `.cursor/rules/*` were added; plain `git add` refuses it. Do not edit `.gitignore` (outside the allowed paths).
 - Trap: `--radius-scalar` scales every Tailwind `rounded-*`. Use raw CSS variables for radius-sensitive surfaces (composer, bubbles, HUD).
 
 ## Parallel work
@@ -59,8 +69,8 @@ Rule: subagents run in parallel only for independent read-only work or work with
 - [x] Budget: count `- [ ]` items, write `.cursor/ui-revamp/budget`, log N / loop_limit / BUDGET.
 - [x] Register hooks in `Nia/.cursor/hooks.json` (back up and merge if it already exists); symlink the two agents into `Nia/.cursor/agents`.
 - [x] Hook self-test (loop: unarmed / matching / other id / budget edge; guard: deny cases, `git status`, other id); harmless `git status` not blocked in Cursor; `ACTIVE` removed after.
-- [ ] Commit P0 (no images), `git worktree lock`, push `feat/okvevo-ui-revamp` to `okvevo`.
-- [ ] Karan confirms W is open in a second Cursor window; arm (`ACTIVE` empty); loop-1 follow-up arrives in this chat and `ACTIVE` holds this chat's id.
+- [x] Commit P0 (no images), `git worktree lock`, push `feat/okvevo-ui-revamp` to `okvevo`.
+- [ ] Arm (`ACTIVE` empty) once Karan confirms no other chat is mid-turn; loop-1 follow-up arrives in this chat and `ACTIVE` holds this chat's id. (Second-window protection skipped by Karan; see Worktree protection.)
 - [ ] Loop 1: subagent id check. Launch one tiny shell subagent that runs `git -C W status`; compare its id in `.cursor/ui-revamp/guard.log` with `ACTIVE`. If they differ, add a `subagentStart` entry to `Nia/.cursor/hooks.json` that appends `subagent_id` to `.cursor/ui-revamp/children` when `parent_conversation_id` equals `ACTIVE`; re-test; log the result.
 
 ## P1 — Baseline and inventory (no UI changes)
@@ -189,7 +199,7 @@ Every visible presentation component from P3 to P8 is a new OkVevo component und
 2. `git rm` the loop machinery in one final commit: `.cursor/hooks/ui-revamp-*.mjs`, `.cursor/ui-revamp/`, `.cursor/agents/ui-revamp-judge.md`, `.cursor/agents/ui-reference-analyst.md`. The PR then carries only product changes plus `docs/okvevo/ui-revamp/`.
 3. Push `feat/okvevo-ui-revamp` to `okvevo` and open the PR into `staging`, with the report summary as the body.
 4. In `Nia/.cursor/`: remove only our `stop`, `beforeShellExecution` (and `subagentStart`, if added) entries from `hooks.json`, keeping every other hook; delete the file only if nothing else is left. Delete the two agent symlinks and `ACTIVE`.
-5. Leave the worktree locked. Tell Karan he may now close the second Cursor window, and give him the post-merge commands:
+5. Leave the worktree locked, and give Karan the post-merge commands:
    - `git -C /Users/karan/Documents/ManarthaVarsityProjects/OkVevo/Tech/Nia/hermes-agent worktree unlock /Users/karan/Documents/ManarthaVarsityProjects/OkVevo/Tech/Nia/.worktrees/okvevo-ui-revamp`
    - `git -C /Users/karan/Documents/ManarthaVarsityProjects/OkVevo/Tech/Nia/hermes-agent worktree remove /Users/karan/Documents/ManarthaVarsityProjects/OkVevo/Tech/Nia/.worktrees/okvevo-ui-revamp`
 
@@ -205,3 +215,5 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 P0 budget: N = 94 unchecked items; loop_limit = max(120, 2×94+10) = 198 (in `Nia/.cursor/hooks.json`); BUDGET = 188 (in `.cursor/ui-revamp/budget`).
 - 2026-12-01 P0 hooks: `Nia/.cursor/hooks.json` did not exist, so it was created (no backup needed) with our `stop` (loop_limit 198, timeout 30) and `beforeShellExecution` (matcher `git|gh `, timeout 10) entries. Agent symlinks created in `Nia/.cursor/agents/`.
 - 2026-12-01 P0 self-test: loop — unarmed `{}`, matching id follow-up, other id `{}`, aborted `{}`, n = budget normal follow-up, n > budget wrap-up, empty ACTIVE binds the id. Guard (ACTIVE = test id) — deny for force-push, `--force-with-lease` via `git -C`, push staging, push origin, `gh pr merge`, `reset --hard`, `clean -fd`, `--no-verify`; `{}` for `git status`, `git push okvevo feat/okvevo-ui-revamp`, other id; child id from `children` denied; unarmed `{}`. ACTIVE, children, guard.log removed. Live `git status` in Cursor after registration: not blocked.
+- 2026-12-01 P0 commit `7cd53aacef` "chore(ui-revamp): prompt, loop and judge setup": 10 files, no images, all under `.cursor/` and `docs/okvevo/ui-revamp/` (the `.cursor/` files added with `-f`). Worktree locked ("OkVevo UI revamp loop - do not remove"). Pushed `feat/okvevo-ui-revamp` to `okvevo` (new branch, backup only).
+- 2026-12-01 P0 worktree protection: Karan skipped the second-window protection (Cursor won't open the same repo twice); relies on `cursor.worktreeMaxCount` 50 (done), per-item commits and per-phase pushes, plus a phase-start existence check and recreate recipe (see Worktree protection). BRIEF-DRAFT copied to `Nia/docs/okvevo/ui-revamp/references/BRIEF-DRAFT.md` for recovery.
