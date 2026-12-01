@@ -7,15 +7,10 @@ import { describe, expect, it } from 'vitest'
 const here = dirname(fileURLToPath(import.meta.url))
 const srcRoot = join(here, '..')
 
-describe('P5.10 statusbar chrome', () => {
-  it('StatusbarControls footer and actions use OkVevo tokens', () => {
+describe('P5.10 statusbar chrome (Addendum 3 theme layer)', () => {
+  it('StatusbarControls keeps data-slot=statusbar for CSS bridge', () => {
     const src = readFileSync(join(srcRoot, 'app/shell/statusbar-controls.tsx'), 'utf8')
-    expect(src).toContain("data-slot=\"statusbar\"")
-    expect(src).toContain('--okvevo-surface-sunken')
-    expect(src).toContain('--okvevo-line-subtle')
-    expect(src).toContain('--okvevo-surface-hover')
-    expect(src).toContain('okvevo-statusbar-menu')
-    expect(src).not.toContain('hover:bg-(--chrome-action-hover)')
+    expect(src).toContain('data-slot="statusbar"')
   })
 
   it('okvevo.css bridges statusbar --ui-* tokens', () => {

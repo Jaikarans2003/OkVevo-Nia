@@ -299,21 +299,21 @@ corresponding list **exactly**.
 - `apps/desktop/src/components/assistant-ui/tool/approval.tsx` — enter/exit motion uses OkVevo `okvevoDur.slow` / `okvevoEase.out` (P4.5; full override deferred until P5/P8 primitives exist for the import gate)
 - `apps/desktop/src/store/layout.ts` — P5.5 `SIDEBAR_DEFAULT_WIDTH` 237→280 (DESIGN-OKVEVO §11.1 session rail; store constant feeds pane width)
 - `apps/desktop/src/app/layout-constants.ts` — P5.5 comment: rail cost 280px
-- `apps/desktop/src/app/chat/sidebar/chrome.tsx` — P5.5 OkVevo rail chrome tokens (full override deferred: import-gate cascade via new-session-drag)
-- `apps/desktop/src/app/chat/sidebar/index.tsx` — P5.5 OkVevo rail/nav/new-session chrome classes (full override deferred: import-gate cascade)
-- `apps/desktop/src/app/chat/sidebar/session-row.tsx` — P5.5 OkVevo row token classes (full override deferred: import-gate cascade)
-- `apps/desktop/src/app/chat/composer/index.tsx` — P5.6 drop `rounded-2xl` on composer roots (radius from okvevo.css raw vars; full override deferred)
-- `apps/desktop/src/components/assistant-ui/thread/user-message.tsx` — P5.7 drop `rounded-xl` on `USER_BUBBLE_BASE_CLASS`; OkVevo padding/border/action tokens (full override deferred: import-gate / logic module)
-- `apps/desktop/src/components/assistant-ui/thread/user-edit-composer.tsx` — P5.7 edit-bubble border → OkVevo line token
-- `apps/desktop/src/components/assistant-ui/typed-answer.tsx` — P5.7 typed-answer bubble border/type tokens
-- `apps/desktop/src/components/chat/intro.tsx` — P5.8 type-display greeting + type-body subline; raw radius on GIF (full Intro override deferred)
-- `apps/desktop/src/app/chat/composer/model-pill.tsx` — P5.9 OkVevo pill chrome + `okvevo-model-menu` slot (full override deferred: store/hotkey logic)
-- `apps/desktop/src/app/chat/composer/reasoning-pill.tsx` — P5.9 effort pill OkVevo chrome + model-menu bridge class
-- `apps/desktop/src/app/shell/model-menu-panel.tsx` — P5.9 footer row tertiary → OkVevo text token
-- `apps/desktop/src/app/shell/local-setup-menu-row.tsx` — P5.9 local-setup row accent/text tokens
-- `apps/desktop/src/components/model-picker.tsx` — P5.9 dialog chrome OkVevo surfaces (full override deferred)
-- `apps/desktop/src/app/shell/statusbar-controls.tsx` — P5.10 statusbar footer/actions OkVevo tokens (full override deferred: item/controller logic)
-- `apps/desktop/src/app/shell/system-resources-statusbar.tsx` — P5.10 resource meter OkVevo accent/pill
+- `apps/desktop/src/app/chat/sidebar/chrome.tsx` — Addendum 3 waived shell: theme via `okvevo.css` `--ui-*` / sidebar token remap (no in-place class swap)
+- `apps/desktop/src/app/chat/sidebar/index.tsx` — Addendum 3 waived shell: theme via CSS token remap
+- `apps/desktop/src/app/chat/sidebar/session-row.tsx` — Addendum 3 waived shell: theme via CSS token remap
+- `apps/desktop/src/app/chat/composer/index.tsx` — Addendum 3 waived shell: radius via `[data-slot=composer-root]` in `okvevo.css` (upstream may keep `rounded-2xl`; CSS wins)
+- `apps/desktop/src/components/assistant-ui/thread/user-message.tsx` — Addendum 3 waived shell: bubble radius/fill via `.composer-human-message` CSS
+- `apps/desktop/src/components/assistant-ui/thread/user-edit-composer.tsx` — Addendum 3 waived shell: theme via CSS token remap
+- `apps/desktop/src/components/assistant-ui/typed-answer.tsx` — Addendum 3 waived shell: theme via CSS token remap
+- `apps/desktop/src/components/chat/intro.tsx` — Addendum 3 waived shell: splash classes already OkVevo; gradients in `okvevo.css`
+- `apps/desktop/src/app/chat/composer/model-pill.tsx` — Addendum 3 micro edit: `okvevo-model-menu` + `data-slot=model-menu` for scoped catalog bridge (pill chrome via CSS `--ui-*`)
+- `apps/desktop/src/app/chat/composer/reasoning-pill.tsx` — Addendum 3 micro edit: `okvevo-model-menu` + `data-slot=model-menu-effort`
+- `apps/desktop/src/app/shell/model-menu-panel.tsx` — Addendum 3 waived shell: theme via CSS token remap
+- `apps/desktop/src/app/shell/local-setup-menu-row.tsx` — Addendum 3 waived shell: theme via CSS token remap
+- `apps/desktop/src/components/model-picker.tsx` — Addendum 3 waived shell: theme via CSS + OkVevo Dialog/Command overrides
+- `apps/desktop/src/app/shell/statusbar-controls.tsx` — Addendum 3 waived shell: `[data-slot=statusbar]` CSS bridge (upstream already has the slot)
+- `apps/desktop/src/app/shell/system-resources-statusbar.tsx` — Addendum 3 waived shell: accent via CSS `--ui-accent` remap
 - `apps/desktop/src/components/assistant-ui/tool/fallback-model.test.ts`
 - `apps/desktop/src/components/boot-failure-overlay.test.tsx`
 - `apps/desktop/src/components/boot-failure-overlay.tsx`

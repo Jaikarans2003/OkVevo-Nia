@@ -274,13 +274,13 @@ const GROUP_BODY = cn(SCROLL_Y, COMPACT_FLAT)
 // (group/section lives on SidebarSectionHeader), mirroring the artifacts/file
 // browser header affordances. focus-visible keeps them keyboard-reachable.
 const HEADER_ACTION_BTN =
-  'text-(--okvevo-text-tertiary) opacity-0 transition-opacity hover:bg-(--okvevo-surface-hover) hover:text-(--okvevo-text-primary) group-hover/section:opacity-100 focus-visible:opacity-100'
+  'text-(--ui-text-tertiary) opacity-0 transition-opacity hover:bg-(--ui-control-hover-background) hover:text-foreground group-hover/section:opacity-100 focus-visible:opacity-100'
 
 // The view toggle (overview group toggle / in-project back) is the one control
 // that stays visible at all times — it's the stable navigation affordance, not
 // a hover-revealed action.
 const HEADER_NAV_BTN =
-  'text-(--okvevo-text-tertiary) opacity-70 transition-opacity hover:bg-(--okvevo-surface-hover) hover:text-(--okvevo-text-primary) hover:opacity-100 focus-visible:opacity-100'
+  'text-(--ui-text-tertiary) opacity-70 transition-opacity hover:bg-(--ui-control-hover-background) hover:text-foreground hover:opacity-100 focus-visible:opacity-100'
 
 // FTS results cover sessions that aren't in the loaded page; synthesize a
 // minimal SessionInfo so they render in the same row component (resume works
@@ -1562,7 +1562,7 @@ export function ChatSidebar({
         // paints itself fully.
         'relative h-full min-w-0 overflow-hidden border-t-0 border-b-0 text-foreground transition-none',
         panesFlipped ? 'border-l border-r-0' : 'border-r border-l-0',
-        'border-(--okvevo-line-subtle) bg-(--okvevo-surface-sunken) opacity-100'
+        'border-(--sidebar-edge-border) bg-(--ui-sidebar-surface-background) opacity-100'
       )}
       collapsible="none"
       data-tip-region=""
@@ -1596,10 +1596,9 @@ export function ChatSidebar({
                       // resolved region has been observed to swallow clicks on the
                       // top rows. Same carve-out as USER_BUBBLE_BASE_CLASS in
                       // thread.tsx.
-                      'flex h-8 w-full justify-start gap-2 rounded-[length:var(--okvevo-radius-sm)] border border-transparent px-2 text-left text-[length:13px] font-medium text-(--okvevo-text-secondary) transition-colors duration-100 ease-out [-webkit-app-region:no-drag] hover:bg-(--okvevo-surface-hover) hover:text-(--okvevo-text-primary) hover:transition-none',
+                      'flex h-7 w-full justify-start gap-2 rounded-md border border-transparent px-2 text-left text-[0.8125rem] font-medium text-(--ui-text-secondary) transition-colors duration-100 ease-out [-webkit-app-region:no-drag] hover:bg-(--ui-control-hover-background) hover:text-foreground hover:transition-none',
                       active &&
-                        'border-(--okvevo-line-subtle) bg-(--okvevo-surface-selected) text-(--okvevo-text-primary) shadow-none hover:border-(--okvevo-line-subtle)!',
-                      isNewSession && !active && 'bg-(--okvevo-surface-raised)',
+                        'border-(--ui-stroke-tertiary) bg-(--ui-control-active-background) text-foreground shadow-none hover:border-(--ui-stroke-tertiary)!',
                       !isInteractive &&
                         'cursor-default hover:border-transparent hover:bg-transparent hover:text-inherit'
                     )}
@@ -1733,7 +1732,7 @@ export function ChatSidebar({
                   searchPending ? (
                     <SidebarSessionSkeletons />
                   ) : (
-                    <div className="wrap-anywhere grid min-h-24 place-items-center rounded-lg px-2 text-center text-xs text-(--okvevo-text-tertiary)">
+                    <div className="wrap-anywhere grid min-h-24 place-items-center rounded-lg px-2 text-center text-xs text-(--ui-text-tertiary)">
                       {s.noMatch(trimmedQuery)}
                     </div>
                   )
@@ -1814,7 +1813,7 @@ export function ChatSidebar({
                   ) : !inProject && sessionsLoadError ? (
                     <SidebarLoadErrorState onRetry={() => void onRetrySessions()} />
                   ) : (
-                    <div className="grid min-h-16 place-items-center rounded-lg px-2 text-center text-xs text-(--okvevo-text-tertiary)">
+                    <div className="grid min-h-16 place-items-center rounded-lg px-2 text-center text-xs text-(--ui-text-tertiary)">
                       {inProject
                         ? s.projectEmpty
                         : filtersActive
@@ -1942,7 +1941,7 @@ export function ChatSidebar({
                 labelMeta={
                   worktreeGroupingActive ? (
                     reposScanning && !projectsSkeletonVisible ? (
-                      <GlyphSpinner ariaLabel={s.loading} className="text-[0.6875rem] text-(--okvevo-text-tertiary)" />
+                      <GlyphSpinner ariaLabel={s.loading} className="text-[0.6875rem] text-(--ui-text-quaternary)" />
                     ) : undefined
                   ) : undefined
                 }

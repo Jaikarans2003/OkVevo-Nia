@@ -462,8 +462,40 @@ D. Asking Karan for components
 
 ---
 
+# Addendum 3
+
+ADDENDUM 3 (Karan, 2026-12-01). Append after Addendum 2. **It wins over Addendum 2 C on conflict.** Every other Addendum 2 rule stays. The ui-revamp-judge and `scripts/okvevo/check_overrides.mjs` enforce this.
+
+## A. Theme layer first (industry-standard order)
+
+1. For every large Hermes shell (sidebar, composer, bubbles, intro, model pills, statusbar, and the same kind of file in P6–P8), style through OkVevo tokens and `okvevo.css`. Remap token values and add selectors there instead of swapping classes inside Hermes files.
+2. Revert in-place class swaps in those upstream shells wherever the token/CSS layer gives the same visual result, so those files go back to upstream content.
+3. Where a remap would wrongly change other screens, keep the smallest possible class edit, record it in `docs/okvevo/PATCHES.md`, and mark it in `.cursor/ui-revamp/progress.md`.
+4. Write a full OkVevo override component only where the reference design needs a **layout or structure** the token layer cannot produce (new structure, not just a new look). **Never mirror Hermes files wholesale.**
+
+## B. Shell waiver (judge checks 5 and 9)
+
+1. Maintain a **shell waiver list** in `.cursor/ui-revamp/progress.md` naming each waived file and its reason.
+2. Waived shells **PASS** judge checks 5 and 9 when:
+   - styling comes from OkVevo tokens / `okvevo.css` (plus any PATCHES-listed micro edits), and
+   - the visible result is fully OkVevo (Ubuntu only, OkVevo palette and icons, no user-visible Hermes/Nous text).
+3. `scripts/okvevo/check_overrides.mjs` treats waived shells as exempt from “must be a full override mirror”; it still enforces the import gate and SHA ledger for real overrides under `src/okvevo/overrides/`.
+
+## C. Circuit breaker (no-progress definition)
+
+1. **Progress** means: the `[x]` count in `progress.md` rose, **or** a commit changed files outside `.cursor/ui-revamp/`.
+2. Rounds that only log BLOCKED or “waiting” **do not commit** and **do not count as progress**.
+3. Three no-progress stops in a row → CIRCUIT OPEN, log what is needed, stop follow-ups.
+4. Self-test both cases (progress resets streak; three idle stops open the circuit).
+
+## D. Post-launch rewrite log
+
+Keep a “post-launch: full OkVevo rewrite candidates” list in `docs/okvevo/ui-revamp/REPORT.md`, screen by screen, for a later native rewrite. Waiver is interim, not the end state.
+
+---
+
 ## Precedence
 
-Addendum 2 wins over everything earlier on conflict, then Addendum 1 wins over the original prompt. The ui-revamp-judge enforces both addenda.
+Addendum 3 wins over Addendum 2 C on conflict. Then Addendum 2 wins over everything earlier, then Addendum 1 over the original prompt. The ui-revamp-judge enforces Addenda 1–3.
 
 Phase 0 decisions made with Karan (see `.cursor/plans/okvevo-ui-revamp.plan.md`): hooks are registered only in `Nia/.cursor/hooks.json` (not in this worktree), npm replaces pnpm (the repo pins npm 12 via `engines` + `engine-strict`), and the branch is cut from `okvevo/staging` (the fork remote), not `origin/staging`.

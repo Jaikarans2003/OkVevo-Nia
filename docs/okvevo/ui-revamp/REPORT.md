@@ -1,0 +1,18 @@
+# OkVevo UI revamp — report (draft)
+
+Status: in progress (not ALL_PHASES_DONE). Real P10 overwrites this.
+
+## post-launch: full OkVevo rewrite candidates
+
+Addendum 3 waives these Hermes shells for the theme-layer path. Later: rebuild as structure-true OkVevo overrides (stores/hooks/lib/i18n/types + primitives only — no wholesale Hermes mirror).
+
+| Screen / surface | Waived paths (under `apps/desktop/src/`) | Why rewrite later |
+| --- | --- | --- |
+| Session rail | `app/chat/sidebar/chrome.tsx`, `index.tsx`, `session-row.tsx` | Claude-style rail structure from REFERENCE-SPEC-sessions; import-gate cascade if mirrored whole |
+| Composer dock | `app/chat/composer/index.tsx` | Reference dock layout / density; large logic host |
+| User bubbles | `components/assistant-ui/thread/user-message.tsx`, `user-edit-composer.tsx`, `typed-answer.tsx` | Bubble layout vs Hermes glass template |
+| Intro splash | `components/chat/intro.tsx` | Already OkVevo splash classes; rewrite only if structure diverges further |
+| Model / effort menus | `app/chat/composer/model-pill.tsx`, `reasoning-pill.tsx`, `app/shell/model-menu-panel.tsx`, `local-setup-menu-row.tsx`, `components/model-picker.tsx` | Catalog UX polish; controller stays Hermes until native rewrite |
+| Statusbar | `app/shell/statusbar-controls.tsx`, `system-resources-statusbar.tsx` | Footer density / metering chrome |
+
+P6–P8 should prefer the same theme-layer order; add new waiver rows here when a large Hermes shell is intentionally not overridden.

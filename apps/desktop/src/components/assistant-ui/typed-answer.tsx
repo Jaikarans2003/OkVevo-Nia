@@ -12,7 +12,7 @@ export function TypedAnswer({ text }: { text: string }) {
       <div
         className={cn(
           USER_BUBBLE_BASE_CLASS,
-          'border-(--okvevo-line-subtle) text-[length:var(--conversation-text-font-size)] leading-(--conversation-line-height) text-(--okvevo-text-primary)'
+          'border-(--ui-stroke-tertiary) text-[length:var(--conversation-text-font-size)] leading-(--dt-line-height) text-foreground/95'
         )}
       >
         <UserMessageText className="wrap-anywhere" text={text} />

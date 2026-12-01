@@ -27,9 +27,8 @@ import {
 
 // Shared chrome styling for interactive statusbar items (button / link / menu
 // trigger). The 'text' variant intentionally omits hover/transition/disabled.
-// Radius stays square (full-height hit); tokens are OkVevo (P5.10).
 const STATUSBAR_ACTION_CLASS =
-  'inline-flex h-full items-center gap-1 rounded-none px-1.5 text-[0.6875rem] text-(--okvevo-text-tertiary) transition-colors hover:bg-(--okvevo-surface-hover) hover:text-(--okvevo-text-primary) disabled:cursor-default disabled:opacity-45'
+  'inline-flex h-full items-center gap-1 rounded-none px-1.5 text-[0.6875rem] text-(--ui-text-tertiary) transition-colors hover:bg-(--chrome-action-hover) hover:text-foreground disabled:cursor-default disabled:opacity-45'
 
 /** Dismisses the open statusbar dropdown from inside element `menuContent`
  *  (render-fn content gets `close()` as an argument instead). */
@@ -114,7 +113,7 @@ export function StatusbarControls({ className, leftItems = [], items = [], ...pr
       <ContextMenuTrigger asChild>
         <footer
           className={cn(
-            'flex h-5 shrink-0 items-stretch justify-between gap-2 border-t border-(--okvevo-line-subtle) bg-(--okvevo-surface-sunken) px-1 py-0 text-(--okvevo-text-tertiary) [-webkit-app-region:no-drag]',
+            'flex h-5 shrink-0 items-stretch justify-between gap-2 bg-(--ui-sidebar-surface-background) px-1 py-0 text-(--ui-text-tertiary) [-webkit-app-region:no-drag]',
             className
           )}
           data-slot="statusbar"
@@ -221,7 +220,7 @@ function StatusbarVisibilityMenu({
 function StatusbarHideHint() {
   const hint = useKeybindHint('view.toggleStatusbar')
 
-  return hint ? <span className="ml-auto pl-2 text-(--okvevo-text-tertiary)">{hint}</span> : null
+  return hint ? <span className="ml-auto pl-2 text-(--ui-text-quaternary)">{hint}</span> : null
 }
 
 /** Memoized: `useStatusbarItems` rebuilds the item array whenever ANY of its
@@ -250,7 +249,7 @@ const StatusbarItemView = memo(function StatusbarItemView({
     <>
       {item.icon}
       {item.label && <span className="truncate">{item.label}</span>}
-      {item.detail && <span className="truncate text-(--okvevo-text-tertiary)/80">{item.detail}</span>}
+      {item.detail && <span className="truncate text-muted-foreground/80">{item.detail}</span>}
     </>
   )
 
@@ -282,7 +281,7 @@ const StatusbarItemView = memo(function StatusbarItemView({
         )}
         <DropdownMenuContent
           align={item.menuAlign ?? 'start'}
-          className={cn('okvevo-statusbar-menu w-56', item.menuContent && 'p-0', item.menuClassName)}
+          className={cn('w-56', item.menuContent && 'p-0', item.menuClassName)}
           side="top"
           sideOffset={8}
         >
@@ -292,10 +291,7 @@ const StatusbarItemView = memo(function StatusbarItemView({
                 .filter(menuItem => !menuItem.hidden)
                 .map(menuItem => (
                   <DropdownMenuItem
-                    className={cn(
-                      'gap-2 text-(--okvevo-text-primary) focus:bg-(--okvevo-surface-hover) [&_svg]:size-4',
-                      menuItem.className
-                    )}
+                    className={cn('gap-2 text-foreground focus:bg-accent [&_svg]:size-4', menuItem.className)}
                     disabled={menuItem.disabled}
                     key={menuItem.id}
                     onSelect={() => {
@@ -334,7 +330,7 @@ const StatusbarItemView = memo(function StatusbarItemView({
       <Tip label={tooltipLabel}>
         <div
           className={cn(
-            'inline-flex h-full items-center gap-1 px-1.5 text-[0.6875rem] text-(--okvevo-text-tertiary)',
+            'inline-flex h-full items-center gap-1 px-1.5 text-[0.6875rem] text-(--ui-text-tertiary)',
             item.className
           )}
         >

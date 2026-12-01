@@ -2,7 +2,7 @@
 
 - Worktree (W): `/Users/karan/Documents/ManarthaVarsityProjects/OkVevo/Tech/Nia/.worktrees/okvevo-ui-revamp`
 - Branch: `feat/okvevo-ui-revamp`, cut from `okvevo/staging` at `8824f7e7cc`. Push only `okvevo`. PR into `staging` only at P10.
-- Inputs: `docs/okvevo/ui-revamp/PROMPT.md` (Addendum 2 wins, then Addendum 1), `.cursor/plans/okvevo-ui-revamp.plan.md`, this file.
+- Inputs: `docs/okvevo/ui-revamp/PROMPT.md` (Addendum 3 wins over Addendum 2 C; then Addendum 2; then Addendum 1), `.cursor/plans/okvevo-ui-revamp.plan.md`, this file.
 - Package manager: **npm** (npm 12, Node 26). Every `pnpm` in PROMPT.md means npm here.
 - Node: the agent shell defaults to Node 22 / npm 10. Prefix every npm/node/tsc command with `export PATH=$HOME/.nvm/versions/node/v26.13.0/bin:$PATH;` (root `engines`: node >= 26). `tsc` lives at `W/node_modules/.bin/tsc`.
 - E2E (Playwright Electron): needs a Python backend. `W/.venv` exists (`uv sync --locked --extra all --python 3.14`, gitignored); run specs from `apps/desktop` with `HERMES_E2E_PYTHON=W/.venv/bin/python OPENROUTER_API_KEY= OPENAI_API_KEY= NOUS_API_KEY=` after `npm run build`, as CI does. Without it the app shows "OkVevo couldn't start" and specs time out.
@@ -172,7 +172,29 @@ Every visible presentation component from P3 to P8 is a new OkVevo component und
   - Loop 43: surgical StatusbarControls footer/actions OkVevo tokens + menu class; CSS `[data-slot=statusbar]` bridge; system-resources meter accent. Full override deferred. `check_overrides` 47 ok; css+statusbar+visibility **20/20**; eslint clean.
 - [x] P5.11 Verify: every P5 screen renders, its inventory items stay reachable, contract spec diffs are only the intended ones, `check_overrides.mjs` passes.
   - Loop 44: `check_overrides` 47 ok; contrast **34/34**; okvevo vitest **51/51** (19 files); `npm run build` ok (dist has `#ff6d1f` / Ubuntu / radius-lg); inventory surfaces + policy/locked/channel present and untouched in P5; UI contract **0/6** — all `toHaveScreenshot` only (chat/bots/model/settings/about ~12–34% + known sign-in); screens rendered; baseline regen deferred to P9.
-- [!] BLOCKED: P5 end judge `4eef2097` FAIL (round 1). Fixed dialog raw `--okvevo-radius-lg` + splash tokens (`accent-warm` / `text-bright`) this loop. Still FAIL on Addendum 2 C / check 5: judge requires promoting ~15 surgically edited logic shells (sidebar/composer/bubbles/intro/model-menu/statusbar) into `okvevo/overrides/`. Doing that trips the import gate — each override may only import non-visual upstream or modules that already have override mirrors; a naive promote of those shells pulls a ~500-file / ~100k-line visual+logic closure. Need Karan pick (see REQUESTS FOR KARAN) before re-judge. Halted; do not skip to P6.
+- [ ] P5 end: judge PASS → commit → push `okvevo`. (Addendum 3 applied; re-judge pending.)
+
+## Shell waiver list (Addendum 3)
+
+Paths relative to `apps/desktop/src/`. Styling = OkVevo tokens + `okvevo.css`; full override only for new structure later (see REPORT rewrite candidates).
+
+<!-- shell-waiver -->
+- `app/chat/sidebar/chrome.tsx` — large Hermes shell; theme via CSS `--ui-*` / sidebar remap
+- `app/chat/sidebar/index.tsx` — large Hermes shell; theme via CSS token remap (import-gate cascade if mirrored)
+- `app/chat/sidebar/session-row.tsx` — large Hermes shell; theme via CSS token remap
+- `app/chat/composer/index.tsx` — large Hermes shell; radius/fill via `[data-slot=composer-root]` CSS
+- `components/assistant-ui/thread/user-message.tsx` — logic-heavy bubble host; radius/fill via `.composer-human-message` CSS
+- `components/assistant-ui/thread/user-edit-composer.tsx` — edit bubble; theme via CSS token remap
+- `components/assistant-ui/typed-answer.tsx` — typed answer chrome; theme via CSS token remap
+- `components/chat/intro.tsx` — splash already uses OkVevo classes; gradients in `okvevo.css`
+- `app/chat/composer/model-pill.tsx` — store/hotkey logic; micro edit for `data-slot=model-menu` only
+- `app/chat/composer/reasoning-pill.tsx` — effort menu; micro edit for `data-slot=model-menu-effort` only
+- `app/shell/model-menu-panel.tsx` — catalog host; theme via CSS token remap
+- `app/shell/local-setup-menu-row.tsx` — menu row; theme via CSS token remap
+- `components/model-picker.tsx` — large dialog logic; theme via CSS + Dialog/Command overrides
+- `app/shell/statusbar-controls.tsx` — item/controller logic; `[data-slot=statusbar]` CSS bridge
+- `app/shell/system-resources-statusbar.tsx` — meters; accent via CSS `--ui-accent` remap
+<!-- /shell-waiver -->
 
 ## P6 — Bots (Grok-style structure, from `references/bots`)
 
@@ -249,7 +271,8 @@ Every visible presentation component from P3 to P8 is a new OkVevo component und
 
 ## REQUESTS FOR KARAN
 
-- Cleared (2026-12-01 restart): prior Other Models BLOCKED on P2.1 — this chat runs Auto with `model: inherit` for every subagent; circuit breaker stops idle burn after 3 no-commit stops.
+- Cleared (2026-12-01 restart): prior Other Models BLOCKED on P2.1 — this chat runs Auto with `model: inherit` for every subagent.
+- Circuit breaker (Addendum 3): progress = `[x]` count rose OR commit touches files outside `.cursor/ui-revamp/`. Idle BLOCKED/waiting rounds must not commit. Three no-progress stops → CIRCUIT OPEN.
 - FYI (loop 14, still true): while background subagents run, wait rounds count against the loop budget. Circuit breaker + mandatory progress.md commits per round prevent a silent burn. Budget wrap-up no longer opens or readies a PR.
 
 The loop adds to this list and keeps going; it never stops to ask. Format: what — which screen — why.
@@ -258,10 +281,7 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - FYI for the next real upstream sync (out of scope here): latest Hermes release is `v0.23.5` (2026-11-27); the last sync was `v0.23.0`. Upstream switched npm → pnpm (deleted `package-lock.json`) and deleted `skills-hub.tsx` / `skills-hub-picker.test.tsx`, which OkVevo modifies. The release-tag scheme also changed from `v2026.M.D` to `v0.23.x`. Each needs a decision at sync time.
 - Review `references/BRIEF-DRAFT.md` (local only) and, if you like, replace it with a real `references/BRIEF.md` — all screens — the draft is written from the images alone.
 - **Allow root `package-lock.json` for P4.1?** npm workspaces hoist `@phosphor-icons/react` and rewrite the root lockfile, which is outside PROMPT allowed paths (`apps/desktop/**`, `brand/**`, `docs/okvevo/**`, `scripts/okvevo/**`, `.cursor/**`). Guardrail forced a revert. Without the lock entry, `npm ci` will not match `apps/desktop/package.json`. Say yes to re-commit the lockfile lines for this one allowed package, or name another path.
-- **P5 end / Addendum 2 C for logic shells — pick one:**
-  - **A (waive for listed files):** Keep surgical token/CSS bridges on the ~15 Hermes shells (sidebar/composer/bubbles/intro/model pills/statusbar) until a later rewrite phase; judge check 5 treats those PATCHES entries as accepted interim. Fastest path to P6.
-  - **B (OkVevo-native rewrite):** Rebuild those screens as new presentation under `okvevo/overrides/` that only import stores/hooks/lib/i18n/types + already-overridden primitives (no Hermes visual tree). Many loops; correct Addendum 2 C. Say which screens first (sidebar vs composer vs bubbles).
-  - Do **not** ask for a blind full-file copy of Hermes into overrides — that fails `check_overrides` unless the whole import tree is also mirrored.
+- Cleared (2026-12-01): P5 end Addendum 2 C blocker — Karan chose **A** with conditions → **Addendum 3** (theme layer first, shell waiver, CB fix).
 
 ## Run log
 
@@ -592,6 +612,6 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 loop 48/160: P5 end still BLOCKED — no A/B (3rd idle wait). Halted; pause the loop until Karan picks A or B.
 - 2026-12-01 loop 49/160: P5 end still BLOCKED — no A/B (4th idle wait). Halted. Pause the loop; reply A or B in chat.
 - 2026-12-01 loop 50/160: P5 end still BLOCKED — no A/B (5th idle wait). Cleared `ACTIVE` to pause the stop-hook loop (inert until re-arm). Reply A or B in this chat; agent will re-arm `ACTIVE` and continue.
-- **P5 end / Addendum 2 C** (repeat): pick **A** (waive surgical shells) or **B** (native rewrite; name first screen).
+- 2026-12-01 Addendum 3: Karan chose A + conditions. Wrote Addendum 3; shell waiver (15); theme-layer `:root --ui-*` remap; reverted surgical class swaps; model-menu micro slots kept; CB redefined + self-test; judge/check_overrides updated; REPORT rewrite candidates. Next: push backup, re-arm, P5 end re-judge.
 
 

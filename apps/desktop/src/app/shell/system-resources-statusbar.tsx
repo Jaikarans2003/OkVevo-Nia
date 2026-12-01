@@ -31,15 +31,15 @@ function MeterRow({ label, percent, value }: { label: string; percent: number | 
         {/* Label yields, value never does: if anything ever narrows the row
             again, a truncated label beats a clipped number — "15.2 GB" losing
             its tail reads as a wrong number, not a cut one. */}
-        <span className="truncate text-(--okvevo-text-tertiary)">{label}</span>
+        <span className="truncate text-muted-foreground">{label}</span>
 
-        <span className="shrink-0 whitespace-nowrap tabular-nums text-(--okvevo-text-primary)">{value}</span>
+        <span className="shrink-0 whitespace-nowrap tabular-nums text-foreground">{value}</span>
       </div>
 
       {percent !== null && (
-        <div className="h-1.5 w-full overflow-hidden rounded-[length:var(--okvevo-radius-pill)] bg-(--okvevo-surface-raised)">
+        <div className="h-1.5 w-full overflow-hidden rounded-full bg-(--ui-bg-tertiary)">
           <div
-            className="h-full rounded-[length:var(--okvevo-radius-pill)] bg-(--okvevo-accent) transition-[width] duration-500"
+            className="h-full rounded-full bg-primary transition-[width] duration-500"
             style={{ width: `${Math.max(1, Math.min(100, percent))}%` }}
           />
         </div>

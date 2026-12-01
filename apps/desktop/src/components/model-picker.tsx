@@ -191,17 +191,17 @@ export function ModelPickerDialog({
     <Dialog onOpenChange={onOpenChange} open={open}>
       <DialogContent
         bodyClassName="gap-0 overflow-hidden p-0"
-        className={cn('okvevo-model-menu max-h-[85vh] max-w-2xl', contentClassName)}
+        className={cn('max-h-[85vh] max-w-2xl', contentClassName)}
       >
-        <DialogHeader className="border-b border-(--okvevo-line-subtle) px-4 py-3">
+        <DialogHeader className="border-b border-border px-4 py-3">
           <DialogTitle>{copy.title}</DialogTitle>
-          <DialogDescription className="font-mono text-xs leading-relaxed text-(--okvevo-text-secondary)">
+          <DialogDescription className="font-mono text-xs leading-relaxed">
             {copy.current} {optionsModel || currentModel || copy.unknown}
             {optionsProvider || currentProvider ? ` · ${optionsProvider || currentProvider}` : ''}
           </DialogDescription>
         </DialogHeader>
 
-        <Command className="rounded-none bg-(--okvevo-surface-raised)" shouldFilter={false}>
+        <Command className="rounded-none bg-card" shouldFilter={false}>
           <CommandInput
             autoFocus
             onValueChange={setSearch}
@@ -228,7 +228,7 @@ export function ModelPickerDialog({
           </CommandList>
         </Command>
 
-        <DialogFooter className="flex-row items-center justify-end gap-2 bg-(--okvevo-surface-raised) p-3">
+        <DialogFooter className="flex-row items-center justify-end gap-2 bg-card p-3">
           {isByokChromeVisible() ? (
             <>
               <Button className="mr-auto" onClick={enterSlug} variant="ghost">

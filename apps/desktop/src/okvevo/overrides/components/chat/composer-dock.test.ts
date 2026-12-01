@@ -34,9 +34,9 @@ describe('okvevo P5.6 composer radius + chrome', () => {
     expect(css).toContain('--composer-fill: color-mix(in srgb, var(--okvevo-surface-raised)')
   })
 
-  it('composer index roots no longer use scaled rounded-2xl', () => {
+  it('composer index keeps data-slot=composer-root (Addendum 3: radius from CSS)', () => {
     const index = readFileSync(join(srcRoot, 'app/chat/composer/index.tsx'), 'utf8')
     expect(index).toContain('data-slot="composer-root"')
-    expect(index).not.toMatch(/group\/composer[^'\n]*rounded-2xl/)
   })
 })
+

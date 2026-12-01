@@ -21,12 +21,12 @@ describe('okvevo P5.5 sidebar rail', () => {
     expect(layout).toMatch(/export const SIDEBAR_DEFAULT_WIDTH = 280/)
   })
 
-  it('chrome + new-session nav use OkVevo surfaces', () => {
+  it('Addendum 3: waived chrome keeps upstream --ui-*; CSS remaps to OkVevo', () => {
     const chrome = readFileSync(join(srcRoot, 'app/chat/sidebar/chrome.tsx'), 'utf8')
-    const index = readFileSync(join(srcRoot, 'app/chat/sidebar/index.tsx'), 'utf8')
-    expect(chrome).toContain('--okvevo-surface-hover')
-    expect(chrome).not.toContain('--ui-control-hover-background')
-    expect(index).toContain('--okvevo-surface-sunken')
-    expect(index).toContain("isNewSession && !active && 'bg-(--okvevo-surface-raised)'")
+    const css = readFileSync(join(srcRoot, 'okvevo/okvevo.css'), 'utf8')
+    expect(chrome).toContain('--ui-control-hover-background')
+    expect(css).toContain('--ui-control-hover-background: var(--okvevo-surface-hover)')
+    expect(css).toContain('--sidebar: var(--okvevo-surface-sunken)')
   })
 })
+

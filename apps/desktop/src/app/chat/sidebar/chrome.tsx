@@ -26,7 +26,7 @@ import {
 
 /** The muted slot beside a section label (loading glyph, status hint). */
 export function SidebarSectionMeta({ children }: { children: React.ReactNode }) {
-  return <span className="shrink-0 text-[0.6875rem] font-medium text-(--okvevo-text-tertiary)">{children}</span>
+  return <span className="shrink-0 text-[0.6875rem] font-medium text-(--ui-text-quaternary)">{children}</span>
 }
 
 // Row geometry lives in `row-geometry.ts` — see that file for why each class
@@ -35,13 +35,13 @@ export function SidebarSectionMeta({ children }: { children: React.ReactNode }) 
 export { SIDEBAR_LEAD_ICON_SIZE, SIDEBAR_ROW_CARD_MIN_H, SIDEBAR_TRUNCATED_LEADING } from './row-geometry'
 
 export const SIDEBAR_FOCUS_VISIBLE =
-  'focus-visible:bg-(--okvevo-surface-hover) focus-visible:text-(--okvevo-text-primary) focus-visible:opacity-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-(--okvevo-focus-ring) focus-visible:ring-inset'
+  'focus-visible:bg-(--ui-control-hover-background) focus-visible:text-foreground focus-visible:opacity-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-inset'
 
 // The section header's "+" button, hover-revealed (group/section lives on
 // SidebarSectionHeader), mirroring the artifacts/file browser header
 // affordances. focus-visible keeps them keyboard-reachable.
 const HEADER_ACTION_BTN =
-  'text-(--okvevo-text-tertiary) opacity-0 transition-opacity hover:bg-(--okvevo-surface-hover) hover:text-(--okvevo-text-primary) group-hover/section:opacity-100 focus-visible:opacity-100'
+  'text-(--ui-text-tertiary) opacity-0 transition-opacity hover:bg-(--ui-control-hover-background) hover:text-foreground group-hover/section:opacity-100 focus-visible:opacity-100'
 
 // The sessions section header's "+" — the flat list's top-level new-session
 // control. Also a drag source, the same gesture as the nav's "New session"
@@ -135,12 +135,12 @@ export function SidebarDateDivider({
   toggle?: { ariaLabel: string; onToggle: () => void; open: boolean }
 }) {
   const caption = (
-    <span className="shrink-0 text-[length:11px] font-medium uppercase tracking-[0.12em] text-(--okvevo-text-tertiary)">
+    <span className="shrink-0 text-[0.64rem] font-semibold uppercase tracking-[0.12em] text-(--ui-text-quaternary)">
       {label}
     </span>
   )
 
-  const rule = <span aria-hidden="true" className="h-px min-w-4 flex-1 bg-(--okvevo-line-subtle)" />
+  const rule = <span aria-hidden="true" className="h-px min-w-4 flex-1 bg-(--ui-stroke-tertiary)" />
 
   return (
     // group/workspace: a divider heads a group the same way a repo header does,
@@ -150,13 +150,13 @@ export function SidebarDateDivider({
         <button
           aria-expanded={toggle.open}
           aria-label={toggle.ariaLabel}
-          className={cn('flex min-w-0 flex-1 items-center gap-2 rounded-[length:var(--okvevo-radius-xs)] bg-transparent text-left', SIDEBAR_FOCUS_VISIBLE)}
+          className={cn('flex min-w-0 flex-1 items-center gap-2 rounded-sm bg-transparent text-left', SIDEBAR_FOCUS_VISIBLE)}
           onClick={toggle.onToggle}
           type="button"
         >
           {caption}
           <DisclosureCaret
-            className="text-(--okvevo-text-tertiary) opacity-0 transition group-hover/workspace:opacity-100 group-focus-within/workspace:opacity-100"
+            className="text-(--ui-text-tertiary) opacity-0 transition group-hover/workspace:opacity-100 group-focus-within/workspace:opacity-100"
             open={toggle.open}
           />
           {rule}
@@ -189,7 +189,7 @@ export function SidebarRowShell({
       className={cn(
         SIDEBAR_ROW_MIN_H,
         SIDEBAR_ROW_PAD_TRAIL,
-        'grid grid-cols-[minmax(0,1fr)_auto] items-stretch rounded-[length:var(--okvevo-radius-xs)]',
+        'grid grid-cols-[minmax(0,1fr)_auto] items-stretch rounded-md',
         className
       )}
       {...props}
@@ -222,7 +222,7 @@ export function SidebarRowLink({
   ...props
 }: React.ComponentProps<'button'> & { labelClassName?: string }) {
   return (
-    <RowButton className={cn('min-w-0 shrink rounded-[length:var(--okvevo-radius-xs)] bg-transparent p-0 text-left', SIDEBAR_FOCUS_VISIBLE, className)} {...props}>
+    <RowButton className={cn('min-w-0 shrink rounded-sm bg-transparent p-0 text-left', SIDEBAR_FOCUS_VISIBLE, className)} {...props}>
       <span className={cn(SIDEBAR_ROW_LABEL, labelClassName)}>{children}</span>
     </RowButton>
   )
@@ -285,7 +285,7 @@ export function SidebarGroupRow({
         // group, never both at once.
         facts.length ? (
           <div className="group/group-actions relative flex items-center">
-            <span className="min-w-9 whitespace-nowrap text-right text-[0.625rem] leading-none text-(--okvevo-text-tertiary) transition-opacity group-hover/workspace:opacity-0 group-has-[:focus-visible]/group-actions:opacity-0 group-has-[[data-state=open]]/group-actions:opacity-0">
+            <span className="min-w-9 whitespace-nowrap text-right text-[0.625rem] leading-none text-(--ui-text-tertiary) transition-opacity group-hover/workspace:opacity-0 group-has-[:focus-visible]/group-actions:opacity-0 group-has-[[data-state=open]]/group-actions:opacity-0">
               {facts.join(' · ')}
             </span>
             {actions ? <div className="absolute right-0 flex items-center">{actions}</div> : null}
@@ -305,13 +305,13 @@ export function SidebarGroupRow({
             <button
               aria-expanded={toggle.open}
               aria-label={toggle.ariaLabel}
-              className={cn('flex flex-1 items-center self-stretch rounded-[length:var(--okvevo-radius-xs)] bg-transparent p-0', SIDEBAR_FOCUS_VISIBLE)}
+              className={cn('flex flex-1 items-center self-stretch rounded-sm bg-transparent p-0', SIDEBAR_FOCUS_VISIBLE)}
               data-row-actions
               onClick={toggle.onToggle}
               type="button"
             >
               <DisclosureCaret
-                className="shrink-0 text-(--okvevo-text-tertiary) opacity-0 transition group-hover/workspace:opacity-100 group-focus-within/workspace:opacity-100"
+                className="shrink-0 text-(--ui-text-tertiary) opacity-0 transition group-hover/workspace:opacity-100 group-focus-within/workspace:opacity-100"
                 open={toggle.open}
               />
             </button>
@@ -358,8 +358,8 @@ export function SidebarRowGrab({
       </span>
       <Codicon
         className={cn(
-          'absolute text-(--okvevo-text-tertiary) opacity-0 transition-opacity group-hover/handle:opacity-80 group-focus-within/handle:opacity-80 hover:text-(--okvevo-text-secondary)',
-          dragging && 'text-(--okvevo-text-secondary) opacity-100'
+          'absolute text-(--ui-text-quaternary) opacity-0 transition-opacity group-hover/handle:opacity-80 group-focus-within/handle:opacity-80 hover:text-(--ui-text-secondary)',
+          dragging && 'text-(--ui-text-secondary) opacity-100'
         )}
         name="grabber"
         size="0.75rem"
@@ -380,7 +380,7 @@ export function SidebarRowLeadGlyph({
 }) {
   return (
     <span
-      className={cn('grid size-full place-items-center text-(--okvevo-text-tertiary) [&_.codicon]:leading-none', className)}
+      className={cn('grid size-full place-items-center text-(--ui-text-tertiary) [&_.codicon]:leading-none', className)}
       style={style}
     >
       {children}

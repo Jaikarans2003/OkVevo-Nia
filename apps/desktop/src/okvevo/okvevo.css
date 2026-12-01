@@ -140,6 +140,23 @@
   --dt-font-sans: var(--okvevo-font-sans-stack);
   --dt-font-mono: var(--okvevo-font-mono-stack);
   --dt-font-kbd: var(--okvevo-font-sans-stack);
+
+  /*
+   * Addendum 3 theme layer: remap Hermes --ui-* / chrome tokens so waived
+   * shells keep upstream class names but paint OkVevo (DESIGN-OKVEVO).
+   */
+  --ui-accent: var(--okvevo-accent);
+  --ui-green: var(--okvevo-state-success);
+  --ui-text-primary: var(--okvevo-text-primary);
+  --ui-text-secondary: var(--okvevo-text-secondary);
+  --ui-text-tertiary: var(--okvevo-text-tertiary);
+  --ui-text-quaternary: var(--okvevo-text-tertiary);
+  --ui-control-hover-background: var(--okvevo-surface-hover);
+  --ui-control-active-background: var(--okvevo-surface-selected);
+  --ui-stroke-tertiary: var(--okvevo-line-subtle);
+  --ui-bg-tertiary: var(--okvevo-surface-raised);
+  --chrome-action-hover: var(--okvevo-surface-hover);
+  --foreground: var(--okvevo-text-primary);
 }
 
 /* Selection: orange fill, charcoal text (DESIGN §8). */

@@ -8,6 +8,9 @@
  * 2) Import gate (judge check 9, automated half): under src/okvevo/,
  *    `@upstream/` may only target non-visual modules; any import of an
  *    upstream visual path must have a matching override mirror.
+ * 3) Shell waiver list (Addendum 3): paths listed under
+ *    `<!-- shell-waiver -->` in progress.md are exempt from “must be a full
+ *    override mirror”; they must still exist under apps/desktop/src/.
  *
  *   node scripts/okvevo/check_overrides.mjs [--tag v0.23.0]
  *   node scripts/okvevo/check_overrides.mjs --self-test
@@ -21,6 +24,61 @@ import { fileURLToPath } from 'node:url'
 const DEFAULT_TAG = 'v0.23.0'
 const OVERRIDE_SKIP = new Set(['contracts.ts', '.gitkeep'])
 const NON_VISUAL_ROOTS = new Set(['store', 'stores', 'hooks', 'lib', 'i18n', 'types', 'sdk'])
+
+/**
+ * Parse Addendum 3 shell waiver list from progress.md.
+ * Expects:
+ *   <!-- shell-waiver -->
+ *   - `app/chat/sidebar/chrome.tsx` — reason…
+ *   <!-- /shell-waiver -->
+ * Paths are relative to apps/desktop/src/.
+ */
+export function parseShellWaiver(markdown) {
+  const start = '<!-- shell-waiver -->'
+  const end = '<!-- /shell-waiver -->'
+  const i = markdown.indexOf(start)
+  const j = markdown.indexOf(end)
+  if (i < 0 || j < 0 || j <= i) return new Map()
+  /** @type {Map<string, string>} rel → reason */
+  const entries = new Map()
+  for (const raw of markdown.slice(i + start.length, j).split('\n')) {
+    const line = raw.trim()
+    if (!line || line.startsWith('<!--')) continue
+    const m = /^- `([^`]+)`\s+—\s+(.+)$/.exec(line)
+    if (!m) {
+      throw new Error(
+        `progress.md shell-waiver: expected '- \`path/from/src.tsx\` — reason', got ${JSON.stringify(line)}`
+      )
+    }
+    entries.set(m[1].replace(/\\/g, '/'), m[2].trim())
+  }
+  return entries
+}
+
+export function isWaivedShell(rel, waiver) {
+  const norm = rel.replace(/\\/g, '/').replace(/^\.\//, '')
+  return waiver.has(norm)
+}
+
+/** Waived shells must exist; they must not also be mirrored as wholesale overrides. */
+export function checkShellWaiver({ waiver, srcRoot, overrideRels }) {
+  /** @type {string[]} */
+  const errors = []
+  const overrideSet = new Set(overrideRels)
+  for (const rel of waiver.keys()) {
+    const abs = path.join(srcRoot, rel)
+    if (!fs.existsSync(abs)) {
+      errors.push(`shell-waiver ${rel}: missing under apps/desktop/src/`)
+      continue
+    }
+    if (overrideSet.has(rel)) {
+      errors.push(
+        `shell-waiver ${rel}: also present as okvevo/overrides/${rel} — Addendum 3 forbids wholesale Hermes mirrors; drop the waiver or replace with a structure-only override`
+      )
+    }
+  }
+  return errors
+}
 
 export function parseOverrideLedger(markdown) {
   const start = '<!-- okvevo-overrides -->'
@@ -304,6 +362,27 @@ function selfTest() {
     if (!isVisualSrcRel('components/x.tsx')) throw new Error('components visual')
     if (isVisualSrcRel('lib/util.ts')) throw new Error('lib not visual')
 
+    const waiverMd =
+      '<!-- shell-waiver -->\n- `components/missing.tsx` — theme layer\n<!-- /shell-waiver -->\n'
+    const waiver = parseShellWaiver(waiverMd)
+    if (!isWaivedShell('components/missing.tsx', waiver)) throw new Error('waiver parse')
+    const waiverOk = checkShellWaiver({
+      waiver,
+      srcRoot: src,
+      overrideRels
+    })
+    if (waiverOk.length) throw new Error(`waiver should pass: ${waiverOk.join(' | ')}`)
+    const waiverBad = checkShellWaiver({
+      waiver: parseShellWaiver(
+        '<!-- shell-waiver -->\n- `components/x.tsx` — dup\n<!-- /shell-waiver -->\n'
+      ),
+      srcRoot: src,
+      overrideRels
+    })
+    if (!waiverBad.some(e => e.includes('also present as okvevo/overrides'))) {
+      throw new Error(`expected waiver/override clash, got: ${waiverBad.join(' | ')}`)
+    }
+
     console.log('check_overrides self-test: ok')
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true })
@@ -326,6 +405,11 @@ function main(argv) {
 
   const ledger = parseOverrideLedger(patches)
   const overrideRels = listOverrideRels(overridesRoot)
+  let waiver = new Map()
+  const progressPath = path.join(root, '.cursor/ui-revamp/progress.md')
+  if (fs.existsSync(progressPath)) {
+    waiver = parseShellWaiver(fs.readFileSync(progressPath, 'utf8'))
+  }
   const errors = [
     ...checkShaLedger({
       ledger,
@@ -334,7 +418,8 @@ function main(argv) {
       tag,
       srcPrefix: 'apps/desktop/src'
     }),
-    ...checkImportGate({ okvevoRoot, srcRoot, overrideRels })
+    ...checkImportGate({ okvevoRoot, srcRoot, overrideRels }),
+    ...checkShellWaiver({ waiver, srcRoot, overrideRels })
   ]
 
   if (errors.length) {
@@ -344,7 +429,7 @@ function main(argv) {
   }
 
   console.log(
-    `check_overrides: ok (${overrideRels.length} overrides, import gate clean, SHAs vs ${tag})`
+    `check_overrides: ok (${overrideRels.length} overrides, ${waiver.size} waived shells, import gate clean, SHAs vs ${tag})`
   )
 }
 
