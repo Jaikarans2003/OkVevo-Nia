@@ -36,6 +36,7 @@ each mirror’s upstream original blob SHA at the pinned tag. Paths are relative
 to `apps/desktop/src/`. Empty until Phase 4+ lands real overrides.
 
 <!-- okvevo-overrides -->
+- `lib/icons.ts` — blob `0dd5627e6b0c6bf7bffa33db6333af71eb027de6`
 <!-- /okvevo-overrides -->
 
 ## UI/packaging deltas

@@ -133,7 +133,8 @@ Rule: subagents run in parallel only for independent read-only work or work with
 - [x] P4.1 Choose the icon set: OkVevo-Web's library unless it is Tabler, Codicons or Lucide; otherwise Phosphor (`@phosphor-icons/react`, MIT). Install with npm (the only allowed new package besides font files).
   - Loop 27: OkVevo-Web is Lucide (+ Tabler/Codicons present) → banned. Installed `@phosphor-icons/react@2.1.10` (MIT, exact pin) in `apps/desktop/package.json`. DESIGN §7 already names Phosphor. Import self-check ok. Override mapping is P4.2.
   - Loop 27 guardrail: root `package-lock.json` updated by `npm install --workspace` (outside allowed paths). **Reverted** to pre-P4.1 blob. Dep remains in `apps/desktop/package.json`; local `node_modules` still has 2.1.10. Lockfile sync needs Karan yes (see REQUESTS).
-- [ ] P4.2 Override `src/lib/icons.ts` keeping every alias name and the `iconSize` scale.
+- [x] P4.2 Override `src/lib/icons.ts` keeping every alias name and the `iconSize` scale.
+  - Loop 27 (after lock revert): `src/okvevo/overrides/lib/icons.ts` maps every alias to Phosphor; `iconSize` unchanged; PATCHES ledger blob `0dd5627e6b…`; `check_overrides` 1 override ok; vitest icons+contract **6/6**; tsc contract clean. ArchiveOff uses Archive glyph (ponytail).
 - [ ] P4.3 Replace visible Codicon (`components/ui/codicon.tsx`, `codiconIcon()`) and Lucide uses through overrides.
 - [ ] P4.4 Motion tokens, `<MotionConfig reducedMotion="user">`, `prefers-reduced-motion` CSS.
 - [ ] P4.5 New OkVevo thinking, streaming and loading animations (new `Loader`), and OkVevo timing for card-stack/approval choreography.
@@ -548,5 +549,6 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 loop 26/160: P3 end PASS (after FAIL: drop Noto Sans Mono from OkVevo mono stacks). Pushed `feat/okvevo-ui-revamp` to `okvevo`. Next: P4.1.
 - 2026-12-01 loop 27/160: P4.1 done — OkVevo-Web Lucide banned → Phosphor `@phosphor-icons/react@2.1.10` installed. Next: P4.2.
 - 2026-12-01 loop 27 guardrail: reverted root `package-lock.json` (outside allowed paths) to pre-P4.1; kept `apps/desktop/package.json` Phosphor pin; logged REQUESTS FOR KARAN for lockfile exception. Continuing P4.2.
+- 2026-12-01 loop 27/160 cont: P4.2 done — Phosphor override of `lib/icons.ts` (all aliases + iconSize); check_overrides ok. Next: P4.3.
 
 
