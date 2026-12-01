@@ -346,6 +346,10 @@ corresponding list **exactly**.
 - `apps/desktop/src/app/settings/billing/index.tsx` — P7.2 micro edit: `data-slot=settings-billing` (account/credits chrome); shell waived
 - `apps/desktop/src/okvevo/overrides/app/overlays/overlay-split-layout.tsx` — P7.2: settings category rail `13rem` → `220px` (DESIGN §11.3)
 - `apps/desktop/src/okvevo/overrides/app/settings/primitives.tsx` — P7.2: `data-slot=settings-list-row` on ListRow
+- `apps/desktop/src/components/free-tier/sign-in-dialog.tsx` — P7.3 micro edit: `data-sign-in-dialog` on DialogContent; shell waived
+- `apps/desktop/src/components/free-tier/notice-strip.tsx` — P7.3 micro edit: `data-slot=sign-in-notice`; shell waived
+- `apps/desktop/src/app/shell/titlebar-controls.tsx` — P7.3 micro edit: `tour: 'sign-in'` on OkVevo auth tool; shell waived
+
 
 
 - `apps/desktop/src/components/assistant-ui/tool/fallback-model.test.ts`

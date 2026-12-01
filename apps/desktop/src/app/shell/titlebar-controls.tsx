@@ -22,7 +22,6 @@ import { cn } from '@/lib/utils'
 import { recordAction } from '@/store/desktop-metrics'
 import { canUseHud, toggleHud } from '@/store/hud'
 import { $interfaceMode, shownInMode, type Tiered } from '@/store/interface-mode'
-import { useOkvevoAuth } from '@/store/okvevo-auth'
 import {
   $fileBrowserOpen,
   $leftSideOpen,
@@ -33,6 +32,7 @@ import {
   togglePanesFlipped,
   toggleRightSide
 } from '@/store/layout'
+import { useOkvevoAuth } from '@/store/okvevo-auth'
 import { REVIEW_PANE_ID } from '@/store/review'
 import { $unreadSessionCount } from '@/store/session-dot-state'
 import { $titlebarAppActionsSide, TITLEBAR_FIXED_TOOLS } from '@/store/titlebar-app-actions'
@@ -270,8 +270,10 @@ export function TitlebarControls({ leftTools = [], tools = [], onOpenSettings }:
           ? t.titlebar.signedInAs(okvevoAuth.email)
           : t.titlebar.signOut
         : t.titlebar.signIn,
+      tour: 'sign-in',
       onSelect: () => {
         triggerHaptic('tap')
+
         if (okvevoAuth.signedIn) {
           void window.hermesDesktop?.signOutOkvevo?.()
         } else {

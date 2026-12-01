@@ -646,6 +646,42 @@
 }
 
 /*
+ * Sign-in (P7.3, Addendum 3): free-tier dialog + titlebar account control +
+ * composer notice strip. Dialog shell already OkVevo (P5); this names the
+ * surface and tunes type-title / account chrome.
+ */
+[data-slot='dialog-content'][data-sign-in-dialog] {
+  font-family: var(--okvevo-font-sans-stack);
+  color: var(--okvevo-text-primary);
+}
+
+[data-slot='dialog-content'][data-sign-in-dialog] [data-slot='dialog-title'] {
+  font-size: 1.0625rem; /* type-title 17 */
+  line-height: 1.4118; /* 24 */
+  font-weight: 500;
+}
+
+[data-slot='dialog-content'][data-sign-in-dialog] .text-xl {
+  font-size: 1.25rem; /* type-heading */
+  line-height: 1.4;
+  font-weight: 500;
+  color: var(--okvevo-text-primary);
+}
+
+[data-tour='sign-in'] {
+  color: var(--okvevo-text-secondary);
+}
+
+[data-tour='sign-in']:hover {
+  color: var(--okvevo-text-primary);
+}
+
+[data-slot='sign-in-notice'] {
+  font-family: var(--okvevo-font-sans-stack);
+  color: var(--okvevo-text-primary);
+}
+
+/*
  * Settings (P7.2, Addendum 3): category rail width lives on OverlaySplitLayout
  * override (220px, DESIGN §11.3). Page slot themes nav rows 36, list rows,
  * billing/account chrome; show/hide policy untouched.

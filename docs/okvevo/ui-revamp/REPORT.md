@@ -24,5 +24,6 @@ Addendum 3 waives these Hermes shells for the theme-layer path. Later: rebuild a
 | Skills hub | `plugins/hermes-bots/skills-hub.tsx` | Embed + search host; rewrite if picker UX must leave the create/edit dialog |
 | Capabilities | `app/capabilities/index.tsx`, `skills/skills-tab.tsx`, `plugins/plugins-tab.tsx`, `connectors/connectors-tab.tsx`, `toolsets/toolsets-tab.tsx`, catalog CSS hosts | Large catalog/MCP hosts; rewrite if board layout must leave Hermes catalog geometry |
 | Settings | `app/settings/index.tsx`, `billing/index.tsx` (+ shared overlay rail / ListRow overrides) | Large settings IA host; rewrite if category rail / billing must leave OverlaySplitLayout |
+| Sign-in | `components/free-tier/sign-in-dialog.tsx`, `notice-strip.tsx`, `app/shell/titlebar-controls.tsx` | Dialog already OkVevo-skinned; rewrite if sign-in must leave free-tier Dialog host |
 
 P6–P8 should prefer the same theme-layer order; add new waiver rows here when a large Hermes shell is intentionally not overridden.

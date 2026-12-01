@@ -223,6 +223,9 @@ Paths relative to `apps/desktop/src/`. Styling = OkVevo tokens + `okvevo.css`; f
 - `app/capabilities/toolsets/toolsets-tab.tsx` — Toolsets catalog tab; `capabilities-toolsets` (P7.1)
 - `app/settings/index.tsx` — Settings overlay shell; `settings-page` slot (P7.2)
 - `app/settings/billing/index.tsx` — Billing/credits/account; `settings-billing` (P7.2)
+- `components/free-tier/sign-in-dialog.tsx` — Free-tier sign-in dialog; `data-sign-in-dialog` (P7.3)
+- `components/free-tier/notice-strip.tsx` — Composer sign-in notice; `sign-in-notice` (P7.3)
+- `app/shell/titlebar-controls.tsx` — Titlebar Sign in/out; `data-tour=sign-in` (P7.3)
 <!-- /shell-waiver -->
 
 ## P6 — Bots (Grok-style structure, from `references/bots`)
@@ -258,7 +261,9 @@ Paths relative to `apps/desktop/src/`. Styling = OkVevo tokens + `okvevo.css`; f
 - [x] P7.2 Settings, including billing/credits and account (policy-hidden items stay hidden).
   - Loop 13/160: `settings-page` / `settings-billing` / `settings-list-row` slots; overlay rail 220px; nav/list min-height 36; public billing policy asserted; waive settings index + billing. Vitest settings-page.
 
-- [ ] P7.3 Sign-in.
+- [x] P7.3 Sign-in.
+  - Loop 14/160: `data-sign-in-dialog` + type-title CSS; titlebar `data-tour=sign-in`; notice `sign-in-notice`; waive free-tier dialog/notice + titlebar-controls. Vitest sign-in.
+
 - [ ] P7.4 Boot / loading screen and onboarding / intro splash.
 - [ ] P7.5 Boot-failure screen (`lib/boot-failure.ts` currently uses Collapse).
 - [ ] P7.6 Command palette.
@@ -671,6 +676,8 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 loop 11/160: P6 end PASS (judge `cce0f600`). Phase push. Next: P7.1.
 - 2026-12-01 loop 12/160: P7.1 Capabilities PASS — page/tab slots + catalog theme layer (MCP under connectors). Next: P7.2.
 - 2026-12-01 loop 13/160: P7.2 Settings PASS — rail 220 + billing/account slots; policy untouched. Next: P7.3.
+- 2026-12-01 loop 14/160: P7.3 Sign-in PASS — dialog/titlebar/notice theme hooks. Next: P7.4.
+
 
 
 
