@@ -47,3 +47,7 @@ Addendum 3 waives these Hermes shells for the theme-layer path. Later: rebuild a
 | Bots status lines | `group-room-ui.tsx`, `group-hold-status.tsx` + Sessions `composer-status-stack` / `status-row` / `tool-block` | Theme-layer identical recipe (P8.8); rewrite if bots need a dedicated status chrome vs Sessions |
 
 P6–P8 should prefer the same theme-layer order; add new waiver rows here when a large Hermes shell is intentionally not overridden.
+
+## P9.1 static gates
+
+See `docs/okvevo/ui-revamp/P9.1-STATIC.md`. Overrides / branding / upstream_delta / contrast **pass**. Typecheck/lint match or beat `BASELINE-TESTS.md`. Vitest UI failures that are intentional visual/copy are listed there (classic-skin, OkVevo theme lock, hermes-handle brand, catalog completeness, tool-group theme DOM).

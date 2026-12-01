@@ -339,7 +339,8 @@ Paths relative to `apps/desktop/src/`. Styling = OkVevo tokens + `okvevo.css`; f
 
 ## P9 — Verification gate (everything must pass)
 
-- [ ] P9.1 Static gates in parallel: typecheck, lint, vitest, `check_overrides.mjs`, `check_branding.py`, `check_upstream_delta.sh`, `check_contrast.mjs`. Upstream test failures allowed only for intentional visual/copy changes, each listed.
+- [x] P9.1 Static gates in parallel: typecheck, lint, vitest, `check_overrides.mjs`, `check_branding.py`, `check_upstream_delta.sh`, `check_contrast.mjs`. Upstream test failures allowed only for intentional visual/copy changes, each listed.
+  - Loop 33/160: parallel gates — overrides/branding/contrast/upstream_delta **pass** (PATCHES delta synced: drop 13 CSS-only waiver rows, add 30 OkVevo-new tests). typecheck/lint = baseline-or-better. `test:ui` 163 fail / 13174 pass; intentional list in `P9.1-STATIC.md` + REPORT.
 - [ ] P9.2 `e2e/okvevo/ui-parity.spec.ts`: reaches every inventory item; key control visible and enabled.
 - [ ] P9.3 `e2e/okvevo/no-upstream-brand.spec.ts`: every inventory screen plus a seeded session with tool calls, approvals and outputs containing Mac and Windows `.hermes` paths; no `/hermes|nous/i` in innerText, `title`, `aria-label`, `placeholder`, `alt`, window title or native menu labels; no `.tabler-icon`, `.codicon`, `.lucide`. Reuse existing e2e mocks (`e2e/core/interactive-prompts`, group-approval spec).
 - [ ] P9.4 Font check (Addendum 2B) on every inventory screen: each visible element's computed font-family starts with Ubuntu or Ubuntu Mono, and `document.fonts.check` confirms the bundled face loaded.
@@ -746,6 +747,7 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 loop 30/160: P8.8 Polished Bots status lines PASS — shared slots + fence-safe labels. Next: P8.9.
 - 2026-12-01 loop 31/160: P8.9 Sanitizer + approval payload verify PASS — 61/61 unit; e2e specs intact. Next: P8 end judge.
 - 2026-12-01 loop 32/160: P8 end PASS (judge `de5530bb` after overlay/path paint fixes). Phase push. Next: P9.1.
+- 2026-12-01 loop 33/160: P9.1 static gates PASS for OkVevo gates; typecheck/lint/vitest vs baseline + intentional list. Next: P9.2.
 
 
 
