@@ -51,6 +51,17 @@ to `apps/desktop/src/`. Empty until Phase 4+ lands real overrides.
 - `components/ui/search-field.tsx` — blob `269d5501fe3f78764b80422c53eb08538d6b69e7`
 - `components/ui/dialog-portal-context.ts` — blob `88dde1f6b958e373fe0cd5f0c1e53f793227a057`
 - `app/settings/combobox-input.tsx` — blob `e545e0e5318194855a2b1fee8b1c10d598a2935a`
+- `components/ui/menu.ts` — blob `f50f5ce91014a3a88ba7365e4826c2fd7221f909`
+- `components/ui/dialog.tsx` — blob `d374714e6d82bb300e49e955aa478a5e9f9b95b0`
+- `components/ui/confirm-dialog.tsx` — blob `e9dcd4f18c0806f3a1a46be968c56a94c5905c77`
+- `components/ui/dropdown-menu.tsx` — blob `863bbd0756d60145f26698cb8b9ff0d204cb16d7`
+- `components/ui/popover.tsx` — blob `4df768eee47fcf577b71fc9e4cd6974f761157f9`
+- `components/ui/command.tsx` — blob `fcdf0f891fa536c5f21636a5d6885003c2373abb`
+- `components/ui/tooltip.tsx` — blob `7ef1fe4ae8096f45dd3bf68a0ca8ca44dc98d1ac`
+- `components/ui/tooltip.css` — blob `5cc5f7ce6c4f7c8b56c9bc361e5e8648021cb2d3`
+- `components/ui/tooltip-placement.ts` — blob `3d0564e39fbc7ff1a6cf46316e24aaa73012bc6c`
+- `components/ui/action-status.tsx` — blob `039d6b56605861397c8a7b8af52f5103eca26605`
+- `components/ui/keyboard-first.ts` — blob `17253744485c6f23a16237060b1432dd73d6c25b`
 <!-- /okvevo-overrides -->
 
 ## UI/packaging deltas
@@ -377,6 +388,18 @@ corresponding list **exactly**.
 - `apps/desktop/src/okvevo/override-contract.test.ts`
 - `apps/desktop/src/okvevo/overrides/.gitkeep` — override mirror root (empty until later phases)
 - `apps/desktop/src/okvevo/overrides/contracts.ts` — per-override `AssertOverrideContract` registry (+ `@upstream/*` smoke)
+- `apps/desktop/src/okvevo/overrides/components/ui/menu.ts` — P5.2 OkVevo shared menu chrome
+- `apps/desktop/src/okvevo/overrides/components/ui/menu.test.ts` — P5.2 menu/dialog/tooltip smoke test
+- `apps/desktop/src/okvevo/overrides/components/ui/dialog.tsx` — P5.2 OkVevo Dialog override
+- `apps/desktop/src/okvevo/overrides/components/ui/confirm-dialog.tsx` — P5.2 OkVevo ConfirmDialog override
+- `apps/desktop/src/okvevo/overrides/components/ui/dropdown-menu.tsx` — P5.2 OkVevo DropdownMenu override
+- `apps/desktop/src/okvevo/overrides/components/ui/popover.tsx` — P5.2 OkVevo Popover override
+- `apps/desktop/src/okvevo/overrides/components/ui/command.tsx` — P5.2 OkVevo Command override
+- `apps/desktop/src/okvevo/overrides/components/ui/tooltip.tsx` — P5.2 OkVevo Tip/Tooltip override
+- `apps/desktop/src/okvevo/overrides/components/ui/tooltip.css` — P5.2 OkVevo tooltip motion/styles
+- `apps/desktop/src/okvevo/overrides/components/ui/tooltip-placement.ts` — P5.2 tooltip placement map mirror
+- `apps/desktop/src/okvevo/overrides/components/ui/action-status.tsx` — P5.2 ActionStatus for ConfirmDialog
+- `apps/desktop/src/okvevo/overrides/components/ui/keyboard-first.ts` — P5.2 keyboard-first helper for Command
 - `apps/desktop/e2e/okvevo/brand-detector.ts` — P1.6 runtime brand detector for before-screens
 - `apps/desktop/e2e/okvevo/ui-screens.spec.ts` — P1.6 inventory before-screens Playwright capture
 - `apps/desktop/src/okvevo/fonts/SHA256SUMS` — P3.6 Ubuntu font integrity sums
