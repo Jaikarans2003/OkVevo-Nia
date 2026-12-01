@@ -337,6 +337,12 @@ corresponding list **exactly**.
 - `apps/desktop/src/plugins/hermes-bots/group-chat-parts.tsx` — P6.9 micro edit: `data-slot=bots-mention-typeahead` / `bots-mention-option`; max-h via CSS (dropped `max-h-48`); shell waived
 - `apps/desktop/src/plugins/hermes-bots/group-mention-text.tsx` — P6.9 micro edit: `data-slot=bots-mention-chip`; shell waived
 - `apps/desktop/src/app/chat/composer/completion-drawer.tsx` — P6.9 micro edit: `data-composer-trigger={char}` so `@` drawer gets max-h 240 / radius-md via CSS; shell waived
+- `apps/desktop/src/app/capabilities/index.tsx` — P7.1 micro edit: `data-slot=capabilities-page` + `data-capabilities-tab`; shell waived
+- `apps/desktop/src/app/capabilities/skills/skills-tab.tsx` — P7.1 micro edit: `data-slot=capabilities-skills`; shell waived
+- `apps/desktop/src/app/capabilities/plugins/plugins-tab.tsx` — P7.1 micro edit: `data-slot=capabilities-plugins`; shell waived
+- `apps/desktop/src/app/capabilities/connectors/connectors-tab.tsx` — P7.1 micro edit: `data-slot=capabilities-connectors` (MCP hosts here); shell waived
+- `apps/desktop/src/app/capabilities/toolsets/toolsets-tab.tsx` — P7.1 micro edit: `data-slot=capabilities-toolsets`; shell waived
+
 - `apps/desktop/src/components/assistant-ui/tool/fallback-model.test.ts`
 - `apps/desktop/src/components/boot-failure-overlay.test.tsx`
 - `apps/desktop/src/components/boot-failure-overlay.tsx`

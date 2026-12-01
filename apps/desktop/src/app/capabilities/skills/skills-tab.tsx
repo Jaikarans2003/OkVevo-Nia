@@ -230,7 +230,7 @@ function ScopedSkillsTab({
   ) : null
 
   return (
-    <>
+    <div className="flex h-full min-h-0 flex-col" data-slot="capabilities-skills">
       <SkillCatalog
         actions={
           <>
@@ -373,6 +373,6 @@ function ScopedSkillsTab({
           skillName={archiveTarget}
         />
       )}
-    </>
+    </div>
   )
 }

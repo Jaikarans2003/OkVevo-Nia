@@ -645,6 +645,57 @@
   }
 }
 
+/*
+ * Capabilities (P7.1, Addendum 3): skills / plugins / connectors (+ MCP) /
+ * toolsets. Page slot remaps catalog/chat surface tokens; cards use raw
+ * radius-lg; headings use type-heading (DESIGN §2 / §11).
+ */
+[data-slot='capabilities-page'] {
+  --ui-chat-surface-background: var(--okvevo-surface-canvas);
+  --ui-chat-bubble-background: var(--okvevo-surface-raised);
+  --ui-bg-elevated: var(--okvevo-surface-raised);
+  --ui-stroke-quaternary: var(--okvevo-line-subtle);
+  --ui-blue: var(--okvevo-state-info);
+  --ui-orange: var(--okvevo-accent);
+  --ui-yellow: var(--okvevo-state-warning);
+  --ui-green: var(--okvevo-state-success);
+  --ui-cyan: var(--okvevo-state-info);
+  --ui-red: var(--okvevo-state-danger);
+  --ui-purple: color-mix(in srgb, var(--okvevo-accent) 55%, var(--okvevo-state-info));
+  --color-primary: var(--okvevo-accent);
+  background: var(--okvevo-surface-canvas);
+  color: var(--okvevo-text-primary);
+  font-family: var(--okvevo-font-sans-stack);
+}
+
+[data-slot='capabilities-page'] .catalog-section-heading h2,
+[data-slot='capabilities-page'] .catalog-developer h3 {
+  font-size: 1.25rem;
+  line-height: 1.4;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--okvevo-text-primary);
+}
+
+[data-slot='capabilities-page'] [data-catalog-card] {
+  border-radius: var(--okvevo-radius-lg);
+  border-color: var(--okvevo-line-subtle);
+}
+
+[data-slot='capabilities-page'] [data-slot='connector-row-card'] {
+  border-radius: var(--okvevo-radius-md);
+  min-height: 56px;
+}
+
+[data-slot='capabilities-page'] [data-tour='page-tabs'],
+[data-slot='capabilities-skills'],
+[data-slot='capabilities-plugins'],
+[data-slot='capabilities-connectors'],
+[data-slot='capabilities-toolsets'] {
+  font-family: var(--okvevo-font-sans-stack);
+  color: var(--okvevo-text-primary);
+}
+
 /* —— Loader (P4.5): accent orbit + soft core pulse —— */
 .okvevo-loader-svg {
   color: inherit;
