@@ -988,6 +988,81 @@
 }
 
 /*
+ * Empty / loading / error sweep (P7.10, DESIGN §12). Shared primitives already
+ * OkVevo (P5.3); sidebar E1–E5 + PanelEmpty + PageLoader + assistant error card
+ * get page/slot theme bridges. Boot/connecting/bot empty covered earlier.
+ */
+[data-slot='sidebar-blank'],
+[data-slot='sidebar-pinned-empty'],
+[data-slot='sidebar-load-error'],
+[data-slot='sidebar-session-skeletons'] {
+  --ui-text-tertiary: var(--okvevo-text-secondary);
+  --ui-text-quaternary: var(--okvevo-text-muted);
+  --ui-text-secondary: var(--okvevo-text-secondary);
+  font-family: var(--okvevo-font-sans-stack);
+  color: var(--okvevo-text-secondary);
+}
+
+[data-slot='sidebar-blank'] p,
+[data-slot='sidebar-load-error'] p {
+  font-size: 0.75rem;
+  line-height: 1.3333;
+  color: var(--okvevo-text-secondary);
+}
+
+[data-slot='sidebar-storage-corrupt'] {
+  font-family: var(--okvevo-font-sans-stack);
+}
+
+[data-slot='sidebar-storage-corrupt'] [data-slot='alert'] {
+  border-radius: var(--okvevo-radius-sm);
+  border-color: color-mix(in srgb, var(--okvevo-state-danger) 35%, transparent);
+  background: color-mix(in srgb, var(--okvevo-state-danger) 12%, transparent);
+  color: var(--okvevo-state-danger);
+}
+
+[data-slot='empty-state'] {
+  font-family: var(--okvevo-font-sans-stack);
+  color: var(--okvevo-text-primary);
+}
+
+[data-slot='error-state'],
+[data-slot='error-banner'] {
+  font-family: var(--okvevo-font-sans-stack);
+}
+
+[data-slot='panel-empty'] {
+  font-family: var(--okvevo-font-sans-stack);
+  color: var(--okvevo-text-primary);
+}
+
+[data-slot='page-loader'] {
+  color: var(--okvevo-accent);
+}
+
+[data-slot='skeleton'] {
+  background: var(--okvevo-surface-hover);
+  border-radius: var(--okvevo-radius-sm);
+}
+
+[data-slot='aui_error-card'] {
+  --err-ink: var(--okvevo-text-primary);
+  --err-ink-muted: var(--okvevo-text-secondary);
+  --err-action: var(--okvevo-accent);
+  --err-alert: var(--okvevo-state-danger);
+  --ui-bg-card: var(--okvevo-surface-raised);
+  --ui-stroke-tertiary: var(--okvevo-line-subtle);
+  border-radius: var(--okvevo-radius-sm);
+  font-family: var(--okvevo-font-sans-stack);
+}
+
+[data-slot='aui_error-details'] .aui-error-details-slab {
+  background: var(--okvevo-surface-sunken);
+  border-radius: var(--okvevo-radius-sm);
+  font-family: var(--okvevo-font-mono);
+}
+
+/*
  * Settings (P7.2, Addendum 3): category rail width lives on OverlaySplitLayout
  * override (220px, DESIGN §11.3). Page slot themes nav rows 36, list rows,
  * billing/account chrome; show/hide policy untouched.

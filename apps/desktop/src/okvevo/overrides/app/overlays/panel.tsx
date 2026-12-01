@@ -297,7 +297,7 @@ interface PanelEmptyProps {
 
 export function PanelEmpty({ action, description, icon = 'inbox', title }: PanelEmptyProps) {
   return (
-    <div className="grid flex-1 place-items-center px-6 py-10 text-center">
+    <div className="grid flex-1 place-items-center px-6 py-10 text-center" data-slot="panel-empty">
       <div className="flex flex-col items-center gap-2">
         <Codicon className="text-(--okvevo-text-tertiary)" name={icon} size="1.25rem" />
         {title ? <p className="text-sm font-medium text-(--okvevo-text-primary)">{title}</p> : null}

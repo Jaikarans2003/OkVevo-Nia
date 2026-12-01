@@ -363,6 +363,10 @@ corresponding list **exactly**.
 - `apps/desktop/src/plugins/kanban/plugin.tsx` — P7.9 micro edit: `data-slot=kanban-statusbar-count`; shell waived
 - `apps/desktop/src/plugins/hermes-bots/cron.tsx` — P7.9 micro edit: `data-slot=bots-routines`; shell waived
 - `apps/desktop/src/plugins/hermes-bots/mcp-setup.tsx` — P7.9 micro edit: `data-slot=bots-mcp-setup`; shell waived
+- `apps/desktop/src/app/chat/sidebar/section-states.tsx` — P7.10: empty/load/corrupt/skeleton slots; drop Hermes CLI + Nous recovery URL
+- `apps/desktop/src/components/page-loader.tsx` — P7.10 micro edit: `data-slot=page-loader` + accent Loader; shell waived
+- `apps/desktop/src/okvevo/overrides/app/overlays/panel.tsx` — P7.10: `data-slot=panel-empty`
+- `apps/desktop/src/i18n/en.ts` (+ de/fr/es storageCorrupt) — P7.10: OkVevo copy for damaged session store
 
 
 

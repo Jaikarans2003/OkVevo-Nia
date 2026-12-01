@@ -237,6 +237,8 @@ Paths relative to `apps/desktop/src/`. Styling = OkVevo tokens + `okvevo.css`; f
 - `plugins/kanban/plugin.tsx` — Statusbar in-flight count; `kanban-statusbar-count` (P7.9)
 - `plugins/hermes-bots/cron.tsx` — Routines pane; `bots-routines` (P7.9)
 - `plugins/hermes-bots/mcp-setup.tsx` — Bot MCP setup leaf; `bots-mcp-setup` (P7.9)
+- `app/chat/sidebar/section-states.tsx` — Sidebar empty/load/corrupt/skeletons; theme slots (P7.10)
+- `components/page-loader.tsx` — Page loading spinner; `page-loader` slot (P7.10)
 <!-- /shell-waiver -->
 
 ## P6 — Bots (Grok-style structure, from `references/bots`)
@@ -287,7 +289,8 @@ Paths relative to `apps/desktop/src/`. Styling = OkVevo tokens + `okvevo.css`; f
   - Loop 18/160: `--dt-scrollbar-thumb` → text-primary; 10px/6px geometry + 18%/30% hover in okvevo.css; Tip type-label 12/16 (P5.2 timing/accent kept). Vitest scrollbars-tooltips.
 - [x] P7.9 The other plugin surfaces in the inventory.
   - Loop 19/160: Kanban K1–K4 (`kanban-page` / switcher / statusbar) + Bots B4 routines + B7 MCP setup slots; stale arc → state-warning; Pet B11 locked off skipped. Vitest plugin-surfaces.
-- [ ] P7.10 Empty / loading / error states sweep across all screens.
+- [x] P7.10 Empty / loading / error states sweep across all screens.
+  - Loop 20/160: E1–E5 sidebar slots + corrupt OkVevo copy (no Hermes CLI/Nous URL); PanelEmpty/PageLoader slots; aui_error-card token bridge; reuse P5.3 Empty/Error + P6/P7 boot/bot empties. Vitest empty-loading-error + storage-corrupt.
 - [ ] P7.11 Verify: every P7 screen renders and stays reachable; `check_overrides.mjs` passes.
 - [ ] P7 end: judge PASS → commit → push `okvevo`.
 
@@ -700,6 +703,7 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 loop 17/160: P7.7 Menus/toasts PASS — note-strip toasts + context-menu radius-lg. Next: P7.8.
 - 2026-12-01 loop 18/160: P7.8 Scrollbars/tooltips PASS — thumb remap + Tip type-label. Next: P7.9.
 - 2026-12-01 loop 19/160: P7.9 Other plugins PASS — Kanban + routines/MCP theme slots. Next: P7.10.
+- 2026-12-01 loop 20/160: P7.10 Empty/loading/error PASS — sidebar + PanelEmpty/loader + error-card theme; corrupt copy OkVevo. Next: P7.11.
 
 
 
