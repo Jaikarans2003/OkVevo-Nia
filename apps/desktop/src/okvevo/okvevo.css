@@ -397,6 +397,28 @@
 }
 
 /*
+ * Bot profile (P6.2, Addendum 3): edit-profile dialog body — create-like
+ * anatomy on Dialog overlay (avatar 48–64 already in TSX; shape ring 2px;
+ * swatches ≈28; advanced block sunken). Structure stays in hermes-bots.
+ */
+[data-slot='bots-bot-profile'] {
+  --tw-ring-width: 2px;
+  --tw-ring-color: var(--okvevo-accent);
+  color: var(--okvevo-text-primary);
+}
+
+[data-slot='bots-bot-profile'] .grid.grid-cols-6 > button.rounded-full {
+  width: 28px;
+  height: 28px;
+}
+
+[data-slot='bots-bot-profile'] .rounded-md.border {
+  border-color: var(--okvevo-line-subtle);
+  border-radius: var(--okvevo-radius-sm);
+  background: var(--okvevo-surface-sunken);
+}
+
+/*
  * Session rail (P5.5): bridge shadcn sidebar-* + upstream --ui-sidebar-* into
  * DESIGN-OKVEVO surfaces so unreshadowed shell chrome still reads OkVevo.
  */

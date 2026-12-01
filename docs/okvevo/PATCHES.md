@@ -318,6 +318,9 @@ corresponding list **exactly**.
 - `apps/desktop/src/plugins/hermes-bots/roster-pane.tsx` — P6.1 micro edit: `data-slot=bots-roster-pane` for sunken CSS chrome
 - `apps/desktop/src/plugins/hermes-bots/bot-row.tsx` — Addendum 3 waived shell: row chrome via `[data-slot=bots-roster] [data-roster-key]` CSS
 - `apps/desktop/src/plugins/hermes-bots/roster-pane-toolbar.tsx` — Addendum 3 waived shell: toolbar via CSS `--ui-*` remap
+- `apps/desktop/src/plugins/hermes-bots/edit-profile-dialog.tsx` — P6.2 micro edit: `data-slot=bots-bot-profile` + basic width `max-w-md` (DESIGN §11.2); advanced config waived via CSS
+- `apps/desktop/src/plugins/hermes-bots/avatar-picker.tsx` — Addendum 3 waived shell: shape/swatch chrome via `[data-slot=bots-bot-profile]` CSS
+- `apps/desktop/src/plugins/hermes-bots/profile-config.tsx` — Addendum 3 waived shell: advanced profile fields via CSS `--ui-*` remap
 - `apps/desktop/src/components/assistant-ui/tool/fallback-model.test.ts`
 - `apps/desktop/src/components/boot-failure-overlay.test.tsx`
 - `apps/desktop/src/components/boot-failure-overlay.tsx`

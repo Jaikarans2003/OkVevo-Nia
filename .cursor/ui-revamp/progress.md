@@ -198,13 +198,17 @@ Paths relative to `apps/desktop/src/`. Styling = OkVevo tokens + `okvevo.css`; f
 - `plugins/hermes-bots/bot-row.tsx` — Bots roster rows; theme via `[data-slot=bots-roster]` CSS (P6.1)
 - `plugins/hermes-bots/roster-pane.tsx` — Bots roster host; `data-slot=bots-roster-pane` + CSS sunken (P6.1)
 - `plugins/hermes-bots/roster-pane-toolbar.tsx` — Bots roster toolbar; theme via CSS `--ui-*` (P6.1)
+- `plugins/hermes-bots/edit-profile-dialog.tsx` — Bot profile dialog; `data-slot=bots-bot-profile` + max-w-md micro edit (P6.2)
+- `plugins/hermes-bots/avatar-picker.tsx` — Profile shape/swatch picker; theme via `[data-slot=bots-bot-profile]` CSS (P6.2)
+- `plugins/hermes-bots/profile-config.tsx` — Advanced profile config; theme via CSS `--ui-*` (P6.2)
 <!-- /shell-waiver -->
 
 ## P6 — Bots (Grok-style structure, from `references/bots`)
 
 - [x] P6.1 Roster.
   - Loop 1/160 (post–Addendum 3): theme-layer CSS for `[data-slot=bots-roster-pane]` / taller `[data-roster-key]` rows; `--ui-row-active-background` remap; pane width 300px; waive bot-row/roster-pane/toolbar. Vitest bots-roster + okvevo suite.
-- [ ] P6.2 Bot profile.
+- [x] P6.2 Bot profile.
+  - Loop 2/160: theme-layer CSS for `[data-slot=bots-bot-profile]` (2px shape ring, 28px swatches, sunken advanced); dialog width max-w-md; waive edit-profile-dialog / avatar-picker / profile-config. Vitest bots-bot-profile.
 - [ ] P6.3 Create dialog.
 - [ ] P6.4 Canonical chat.
 - [ ] P6.5 Group chat.
@@ -620,5 +624,6 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 Addendum 3: Karan chose A + conditions. Wrote Addendum 3; shell waiver (15); theme-layer `:root --ui-*` remap; reverted surgical class swaps; model-menu micro slots kept; CB redefined + self-test; judge/check_overrides updated; REPORT rewrite candidates. Pushed backup `4fcd67b179`. Re-armed ACTIVE.
 - 2026-12-01 P5 end PASS (judge `292a2073`, Addendum 3). Phase push. Next: P6.1 Roster.
 - 2026-12-01 loop 1/160: P6.1 Roster PASS — CSS theme layer + 300px width + bots-roster-pane slot; waived bot-row/pane/toolbar. Next: P6.2.
+- 2026-12-01 loop 2/160: phase-start W locked on feat/okvevo-ui-revamp @ f7c2885aab. P6.2 Bot profile PASS — bots-bot-profile CSS + max-w-md; waived edit-profile/avatar-picker/profile-config. Next: P6.3.
 
 
