@@ -90,13 +90,13 @@ Sources: read-only audit subagent (2026-12-01), then reach checked by the main a
 
 ## Runtime count on the "before" screens (P1.6)
 
-Spec: `apps/desktop/e2e/okvevo/ui-screens.spec.ts`. Detector: `apps/desktop/e2e/okvevo/brand-detector.ts`, matching `/hermes|nous/i` in rendered text, form field values, `title`, `aria-label`, `placeholder`, `alt`, the window title and native menu labels. P9's `no-upstream-brand.spec.ts` reuses the detector. Per-screen hits are in `screens/before/manifest.json`.
+Spec: `apps/desktop/e2e/okvevo/ui-screens.spec.ts`. Detector: `apps/desktop/e2e/okvevo/brand-detector.ts`, matching `/hermes|nous/i` in rendered text, form field values, `title`, `aria-label`, `placeholder`, `alt`, the window title and native menu labels. P9's `no-upstream-brand.spec.ts` reuses the detector. Per-screen hits are in `screens/before/manifest.json`: it drops harness names but keeps the test-prompt hits, so it totals 44 (36 product + 8 prompt).
 
-Run: local darwin, dev build (`npm run build`) with the mock backend, 1220×800 window at 110% zoom, captured with `webContents.capturePage()`. 40 screens, all reached. Windows variants (list item 14) are not captured here.
+Run: local darwin, dev build (`npm run build`) with the mock backend, 1220×800 window at 110% zoom, captured with `webContents.capturePage()`. 40 screens, all reached. The mock-backend test (screens 01–34) launches with `OKVEVO_BUILD_CHANNEL=internal` in the test process, which reaches the Electron main process and, through `electron/backend-env.ts:270-274`, the Python backend. Effects: the public config migration (`main.ts:1360-1362`) does not reset the mock provider, plugins or web settings; the managed-settings guard is skipped; backend errors keep raw text instead of public copy. The renderer channel is baked at build time and stays public (BYOK check compiles to `return!1`). P9.6 must capture "after" with the same setting. Windows variants (list item 14) are not captured here.
 
 Not counted as product hits:
 - Harness names that never ship: the dev app name `HermesE2E-<n>` (native menu, every screen) and the sandbox folder name `hermes-e2e-…`.
-- The test's own prompts on screens 08 and 09 (`E2E_CALL(...)` text that contains `.hermes` paths on purpose): 11 hits.
+- The test's own prompt on screen 08 (`E2E_CALL(...)` text that contains `.hermes` paths on purpose): 8 hits (4 text, 4 `aria-label`).
 
 Product hits: **36 on 9 of 40 screens** in the committed run. The Capabilities catalog loads asynchronously, so its count changed between runs (9, then 20); the other screens were stable.
 

@@ -191,7 +191,9 @@ src/themes/profile-theme.test.ts
 |electron| scripts/stage-native-deps.test.mjs
 ```
 
-## Failing unit tests (157)
+## Failing unit tests (156, plus 1 suite-level entry)
+
+157 lines below: 156 failed tests and one suite that failed to load (`providers-settings.test.tsx [ … ]`), which vitest counts as a failed file, not a failed test.
 
 ```
 src/api/remote-authority-wire.test.ts > a public dial refused keeps the transport failure for connect and for requests

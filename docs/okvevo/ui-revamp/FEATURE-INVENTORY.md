@@ -26,7 +26,7 @@ Sources: [`DESKTOP-PARITY.md`](../DESKTOP-PARITY.md) (OkVevo features), [`FORK-I
 | OK6 | Default profile chat reply; default bot opens and answers | `okvevo/config/okvevo-defaults.yaml`, `electron/okvevo-config-migration.ts` | packed `packed-chat.spec.ts` |
 | OK7 | Bots: create, edit, delete, group, bot-to-bot | `plugins/hermes-bots/` | `group-chat.test.ts`, `routing.test.ts`, packed `packed-chat.spec.ts` |
 | OK8 | Locked theme, zoom 110%, wake word, intro gif, onboarding | `settings-ui-policy.ts`, `components/chat/intro.tsx`, `store/zoom.ts:14` | `settings-ui-policy.test.ts`, `intro.test.tsx` |
-| OK9 | About: company line + "Built on Hermes Agent by Nous Research" attribution (must stay) | `electron/okvevo-about.ts`, `app/settings/about-settings.tsx` | `okvevo-about.test.ts`, `about-settings.test.ts` |
+| OK9 | About: company line + "Built on Hermes Agent by Nous Research" attribution (the attribution line is removed per PROMPT.md §1 rule 3, see `BASELINE-BRAND-LEAK.md` L36; the About surface and company line stay) | `electron/okvevo-about.ts`, `app/settings/about-settings.tsx` | `okvevo-about.test.ts`, `about-settings.test.ts` |
 | OK10 | Composer disclaimer below the dock | `app/chat/composer/composer-disclaimer.tsx` | `composer-disclaimer.test.tsx` |
 | OK11 | `@okvevo` default mention alias (row reads `@okvevo — OkVevo agent`) | `plugins/hermes-bots/okvevo-mention-alias.ts`, `plugin.tsx`, `data.ts` | packed `packed-mention-menu.spec.ts` |
 | OK12 | Boot-failure recovery ("OkVevo couldn't start": Retry, Repair install, Gateway settings, Open logs) | `components/boot-failure-overlay.tsx` | `boot-failure-overlay.test.tsx` |
@@ -144,7 +144,7 @@ Default tab on public builds is **Billing**, because Model is hidden (`settings-
 - **Browser** (`767-771`): `browser.use_real_profile`, `browser.allow_private_urls`, `browser.auto_local_for_private_urls`.
 - **Memory & Context** (`773-789`): memory, compression and context keys.
 - **Voice** (`797-845`): public shows `tts.edge.voice`, `voice.max_recording_seconds` only. LOCKED: `tts.provider = edge`, `stt.enabled`, `stt.echo_transcripts`, `voice.record_key` (`ctrl+b` Mac, `ctrl+space` Windows) (`settings-ui-policy.ts:269-287, 337`).
-- **Advanced** (`847-868`): toolsets, terminal backends, tool output limits, agent limits, `updates.non_interactive_local_changes`; all HIDDEN (public).
+- **Advanced** (`847-868`): toolsets, terminal backends, tool output limits, agent limits, `updates.non_interactive_local_changes`. Not hidden on public: the S9 tab shows five subsections (see the S9 row and "To confirm"; P1.6 screens `27*`).
 
 **Appearance rows** (`settings-manifest.ts:57-148`, `isAppearanceSettingVisible`): language, theme, UI scale, chat font, interface mode, session density, tab strip, tray, translucency, file browser, composer popout, bubble opacity, text direction, thread timeline, reactions, vibe hearts, tool view, code diffs, reasoning, pet, tips, tours, resume session, model pricing.
 - HIDDEN (always): `appearance.backdrop`, `appearance.embeds`, `appearance.intro-splash` (`settings-ui-policy.ts:52-57`).
@@ -308,7 +308,7 @@ Also card-classified, though not in `TOOL_CARDS`: file edits `edit_file`, `patch
 
 ## Screens to capture (P1.6 "before", P9.6 "after")
 
-Public build, darwin, using the e2e fixtures (`setupMockBackend` / `setupNoProvider` from `e2e/fixtures.ts`):
+Public build, darwin, using the e2e fixtures (`setupMockBackend` / `setupNoProvider` from `e2e/fixtures.ts`). The mock-backend launch sets `OKVEVO_BUILD_CHANNEL=internal` in the test process (see `BASELINE-BRAND-LEAK.md`, P1.6 "Run:"); the renderer stays public. P9.6 "after" screens use the same setting:
 
 1. New chat, empty (R1, A8, C3, C4, C11)
 2. Session with messages, tool cards (TC1–TC9), an approval (AP1) and a clarify (AP3), including Mac and Windows `.hermes` paths
