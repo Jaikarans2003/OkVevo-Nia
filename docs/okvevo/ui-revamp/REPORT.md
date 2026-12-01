@@ -48,6 +48,10 @@ Addendum 3 waives these Hermes shells for the theme-layer path. Later: rebuild a
 
 P6–P8 should prefer the same theme-layer order; add new waiver rows here when a large Hermes shell is intentionally not overridden.
 
+### Other post-launch follow-ups
+
+- Known e2e harness limitation, not an app bug: second send / 8s wait in a mock session crashes the workspace tile. Karan verified the real staging app works (2026-12-02). Post-launch follow-up: investigate the mock-provider path.
+
 ## P9.1 static gates
 
 See `docs/okvevo/ui-revamp/P9.1-STATIC.md`. Overrides / branding / upstream_delta / contrast **pass**. Typecheck/lint match or beat `BASELINE-TESTS.md`. Vitest UI failures that are intentional visual/copy are listed there (classic-skin, OkVevo theme lock, hermes-handle brand, catalog completeness, tool-group theme DOM).

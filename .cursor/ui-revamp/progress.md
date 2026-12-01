@@ -343,12 +343,11 @@ Paths relative to `apps/desktop/src/`. Styling = OkVevo tokens + `okvevo.css`; f
   - Loop 33/160: parallel gates — overrides/branding/contrast/upstream_delta **pass** (PATCHES delta synced: drop 13 CSS-only waiver rows, add 30 OkVevo-new tests). typecheck/lint = baseline-or-better. `test:ui` 163 fail / 13174 pass; intentional list in `P9.1-STATIC.md` + REPORT.
 - [x] P9.2 `e2e/okvevo/ui-parity.spec.ts`: reaches every inventory item; key control visible and enabled.
   - Loop 34/160: new `apps/desktop/e2e/okvevo/ui-parity.spec.ts` — 166 inventory IDs checkpointed; signed-in walk + first-run + boot-failure. Playwright **4/4** with `HERMES_E2E_PYTHON=.venv/bin/python`.
-- [!] P9.3a Park and reproduce: stash P9.3 brand WIP; minimal `e2e/okvevo/repro-workspace-crash.spec.ts` (Hello + 8s; fail on "failed to render" / getSnapshot / Maximum update depth); confirm 3× fail on HEAD; compare on `okvevo/staging` @ `8824f7e7cc` in a temp worktree (pass → revamp regression → P9.3b; fail → log release blocker, mark P9.3a `[!]` and stop).
-  - 2026-12-02: Brand WIP stashed (`stash@{0}: P9.3 brand WIP`). Repro at `apps/desktop/e2e/okvevo/repro-workspace-crash.spec.ts`. HEAD `c18553e2df` **3/3 fail** (workspace crash UI +/or getSnapshot / Maximum update depth). Temp worktree at `8824f7e7cc` (linked same lockfile React/`@assistant-ui` versions): **also fails** (`[error-boundary:contrib:workspace]` / "failed to render"). Pre-existing on staging — **not a revamp regression**. P9.3b–d and P9.3 stopped per Karan rule; do not fix staging bugs on this branch.
-- [ ] P9.3b Bisect: `.cursor/ui-revamp/bisect/run.sh` (gitignored); `git bisect start HEAD 8824f7e7cc --` then `git bisect run`; record first bad commit + diff summary; end on `feat/okvevo-ui-revamp` clean. *(blocked: P9.3a staging fail)*
-- [ ] P9.3c Root-cause fix: React component stack; fix unstable `useSyncExternalStore`/selector snapshot (OkVevo override preferred); commit repro as permanent e2e + unit test; verify repro 3/3 and P9.2 ui-parity including second send. *(blocked: P9.3a staging fail)*
-- [ ] P9.3d Unpark: `git stash pop`, vitest brand leaf files, resume P9.3 as written. *(blocked: P9.3a staging fail)*
-- [ ] P9.3 `e2e/okvevo/no-upstream-brand.spec.ts`: every inventory screen plus a seeded session with tool calls, approvals and outputs containing Mac and Windows `.hermes` paths; no `/hermes|nous/i` in innerText, `title`, `aria-label`, `placeholder`, `alt`, window title or native menu labels; no `.tabler-icon`, `.codicon`, `.lucide`. Reuse existing e2e mocks (`e2e/core/interactive-prompts`, group-approval spec). *(blocked: P9.3a staging fail)*
+- [x] P9.3a Park and reproduce: harness-only; real app verified OK by Karan (2026-12-02). Repro kept as `test.fixme` with issue annotation. Not an app regression / not a release blocker.
+- [x] P9.3b Bisect: N/A: no app regression; staging and HEAD fail the same way only in the harness.
+- [x] P9.3c Root-cause fix: N/A: no app regression; staging and HEAD fail the same way only in the harness. Do not change app code for the harness crash.
+- [!] P9.3d Unpark: `git stash pop` the `P9.3 brand WIP` stash, vitest brand leaf files, then tick. (in progress this turn)
+- [ ] P9.3 `e2e/okvevo/no-upstream-brand.spec.ts`: every inventory screen plus a seeded session with tool calls, approvals and outputs containing Mac and Windows `.hermes` paths; no `/hermes|nous/i` in innerText, `title`, `aria-label`, `placeholder`, `alt`, window title or native menu labels; no `.tabler-icon`, `.codicon`, `.lucide`. Reuse existing e2e mocks (`e2e/core/interactive-prompts`, group-approval spec). One send per NEW session (ui-screens harness pattern).
 - [ ] P9.4 Font check (Addendum 2B) on every inventory screen: each visible element's computed font-family starts with Ubuntu or Ubuntu Mono, and `document.fonts.check` confirms the bundled face loaded.
 - [ ] P9.5 Accessibility: keyboard-only pass through main flows, visible focus (2.4.7) never obscured (2.4.11), targets ≥ 24×24 CSS px (2.5.8), contrast script; `@axe-core/playwright` only if already installed, with `target-size` enabled.
 - [ ] P9.6 Visual contract: regenerate the 6 darwin baselines; check whether `okvevo-ui-visual-baselines.yml` can regenerate win32 baselines in CI (run it after the PR opens, or write exact manual steps for Karan); "after" screenshots of every inventory screen into `screens/after/`.
@@ -389,13 +388,7 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - **Allow root `package-lock.json` for P4.1?** npm workspaces hoist `@phosphor-icons/react` and rewrite the root lockfile, which is outside PROMPT allowed paths (`apps/desktop/**`, `brand/**`, `docs/okvevo/**`, `scripts/okvevo/**`, `.cursor/**`). Guardrail forced a revert. Without the lock entry, `npm ci` will not match `apps/desktop/package.json`. Say yes to re-commit the lockfile lines for this one allowed package, or name another path.
 - Cleared (2026-12-01): P5 end Addendum 2 C blocker — Karan chose **A** with conditions → **Addendum 3** (theme layer first, shell waiver, CB fix).
 - Cleared (2026-12-02): P9.3 A/B/C BLOCKED superseded — Karan chose standard bug path (P9.3a–d: reproduce → bisect → fix → unpark). Circuit cleared + re-armed.
-- **RELEASE BLOCKER (2026-12-02) — workspace getSnapshot / Maximum update depth crash on `okvevo/staging`:** After one chat send ("Hello"), the Bots workspace error boundary fires (`[error-boundary:contrib:workspace]` / "… failed to render") within ~8s; console may also log `Maximum update depth exceeded` or `getSnapshot should be cached`. Reproduced on staging tip `8824f7e7cc` (not unique to the UI revamp PR). **Out of scope for `feat/okvevo-ui-revamp`** — fix on a staging/main bugfix branch, then resume P9.3b–d here.
-  - Repro steps:
-    1. `cd apps/desktop && npm run build`
-    2. `HERMES_E2E_PYTHON=<repo>/.venv/bin/python OKVEVO_BUILD_CHANNEL=internal npx playwright test e2e/okvevo/repro-workspace-crash.spec.ts`
-    3. Spec sends one "Hello workspace crash repro", waits 8s, fails if crash UI or those console strings appear.
-  - Spec path (also on this branch): `apps/desktop/e2e/okvevo/repro-workspace-crash.spec.ts`
-  - Brand WIP for P9.3 remains stashed as `P9.3 brand WIP` until unpark after the staging fix.
+- Known e2e harness limitation, not an app bug: second send / 8s wait in a mock session crashes the workspace tile. Karan verified the real staging app works (2026-12-02). Post-launch follow-up: investigate the mock-provider path.
 
 ## Run log
 
@@ -767,4 +760,9 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 loop 36/160: P9.3 still BLOCKED — no A/B/C from Karan. Did not skip. No commit. Reply A, B, or C (or pause the loop).
 - 2026-12-02: Cleared CIRCUIT OPEN + `.cursor/ui-revamp/cb`; added P9.3a–d; reset P9.3 to `[ ]`; pushed backup of ahead commits; re-armed ACTIVE. Next: P9.3a.
 - 2026-12-02: P9.3a `[!]` — HEAD 3/3 fail; staging `8824f7e7cc` also fails (pre-existing). Logged RELEASE BLOCKER under REQUESTS FOR KARAN. Repro committed. Stopped before P9.3b (do not fix staging on revamp branch). Brand WIP remains stashed.
+- 2026-12-02 loop 1/160: next item P9.3b still BLOCKED on staging RELEASE BLOCKER. Marked P9.3b `[!]`. Did not skip. No commit (idle BLOCKED round).
+- 2026-12-02 loop 2/160: next item P9.3c still BLOCKED on same staging RELEASE BLOCKER. Marked P9.3c `[!]`. Did not skip. No commit (idle BLOCKED round).
+- 2026-12-02 loop 3/160: next item P9.3d still BLOCKED on same staging RELEASE BLOCKER. Marked P9.3d `[!]`. Did not skip. No commit (idle BLOCKED round; 3rd consecutive → expect CIRCUIT OPEN).
+- 2026-12-02: Karan verified real staging app OK — harness-only crash. Cleared CIRCUIT/cb; REQUESTS + REPORT post-launch updated; repro `test.fixme`; ticked P9.3a–c.
+
 
