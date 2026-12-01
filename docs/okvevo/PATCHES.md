@@ -76,6 +76,9 @@ to `apps/desktop/src/`. Empty until Phase 4+ lands real overrides.
 - `app/overlays/overlay-view.tsx` — blob `e11276562d3550177509d9264668bccb5736e55f`
 - `app/overlays/overlay-split-layout.tsx` — blob `8ab6182cea4882a812bcf129e7c32046a08ab370`
 - `app/settings/primitives.tsx` — blob `72edda00a0223378fcd2def7160921fe28ac31c2`
+- `app/shell/titlebar.ts` — blob `cb65abfddf45df2ee4230f670b1731aee698aaf0`
+- `app/shell/titlebar-icon.tsx` — blob `9c2e98495be863a06ceeab5565459e067623f80a`
+- `app/shell/wslg-window-controls.tsx` — blob `afdce85a1e188b3d3f818df3a77913dc40453a17`
 <!-- /okvevo-overrides -->
 
 ## UI/packaging deltas
@@ -430,6 +433,10 @@ corresponding list **exactly**.
 - `apps/desktop/src/okvevo/overrides/app/overlays/overlay-view.tsx` — P5.3 OverlayView
 - `apps/desktop/src/okvevo/overrides/app/overlays/overlay-split-layout.tsx` — P5.3 OverlaySplitLayout
 - `apps/desktop/src/okvevo/overrides/app/settings/primitives.tsx` — P5.3 ListRow + settings primitives
+- `apps/desktop/src/okvevo/overrides/app/shell/titlebar.ts` — P5.4 titlebar geometry + OkVevo chrome classes
+- `apps/desktop/src/okvevo/overrides/app/shell/titlebar.test.ts` — P5.4 Mac 12pt + Windows control smoke
+- `apps/desktop/src/okvevo/overrides/app/shell/titlebar-icon.tsx` — P5.4 TitlebarIcon → Codicon override
+- `apps/desktop/src/okvevo/overrides/app/shell/wslg-window-controls.tsx` — P5.4 Windows/WSLg caption buttons
 - `apps/desktop/e2e/okvevo/brand-detector.ts` — P1.6 runtime brand detector for before-screens
 - `apps/desktop/e2e/okvevo/ui-screens.spec.ts` — P1.6 inventory before-screens Playwright capture
 - `apps/desktop/src/okvevo/fonts/SHA256SUMS` — P3.6 Ubuntu font integrity sums

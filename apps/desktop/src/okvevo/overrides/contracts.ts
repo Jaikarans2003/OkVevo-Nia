@@ -12,6 +12,9 @@ import type * as UpstreamOverlayView from '@/app/overlays/overlay-view'
 import type * as UpstreamPanel from '@/app/overlays/panel'
 import type * as UpstreamCombobox from '@/app/settings/combobox-input'
 import type * as UpstreamPrimitives from '@/app/settings/primitives'
+import type * as UpstreamTitlebar from '@/app/shell/titlebar'
+import type * as UpstreamTitlebarIcon from '@/app/shell/titlebar-icon'
+import type * as UpstreamWslg from '@/app/shell/wslg-window-controls'
 import type * as UpstreamActionStatus from '@/components/ui/action-status'
 import type * as UpstreamActionsMenu from '@/components/ui/actions-menu'
 import type * as UpstreamBadge from '@/components/ui/badge'
@@ -53,6 +56,9 @@ import type * as OverrideOverlayView from './app/overlays/overlay-view'
 import type * as OverridePanel from './app/overlays/panel'
 import type * as OverrideCombobox from './app/settings/combobox-input'
 import type * as OverridePrimitives from './app/settings/primitives'
+import type * as OverrideTitlebar from './app/shell/titlebar'
+import type * as OverrideTitlebarIcon from './app/shell/titlebar-icon'
+import type * as OverrideWslg from './app/shell/wslg-window-controls'
 import type * as OverrideActionStatus from './components/ui/action-status'
 import type * as OverrideActionsMenu from './components/ui/actions-menu'
 import type * as OverrideBadge from './components/ui/badge'
@@ -135,6 +141,9 @@ type _overlaySplit = ExpectTrue<
   AssertOverrideContract<typeof UpstreamOverlaySplit, typeof OverrideOverlaySplit>
 >
 type _primitives = ExpectTrue<AssertOverrideContract<typeof UpstreamPrimitives, typeof OverridePrimitives>>
+type _titlebar = ExpectTrue<AssertOverrideContract<typeof UpstreamTitlebar, typeof OverrideTitlebar>>
+type _titlebarIcon = ExpectTrue<AssertOverrideContract<typeof UpstreamTitlebarIcon, typeof OverrideTitlebarIcon>>
+type _wslg = ExpectTrue<AssertOverrideContract<typeof UpstreamWslg, typeof OverrideWslg>>
 
 /** Keeps this module in the `tsc` graph. */
 export type OverrideContractsReady =
@@ -177,3 +186,6 @@ export type OverrideContractsReady =
   | _overlayView
   | _overlaySplit
   | _primitives
+  | _titlebar
+  | _titlebarIcon
+  | _wslg
