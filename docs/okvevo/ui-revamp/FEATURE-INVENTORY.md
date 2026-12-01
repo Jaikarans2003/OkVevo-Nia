@@ -122,7 +122,7 @@ Default tab on public builds is **Billing**, because Model is hidden (`settings-
 | S6 | Safety | `config:safety` | VISIBLE |
 | S7 | Browser | `config:browser` | VISIBLE |
 | S8 | Voice | `config:voice` | VISIBLE (only `tts.edge.voice`, `voice.max_recording_seconds` shown) |
-| S9 | Advanced | `config:advanced` | VISIBLE tab; every `advanced` config key HIDDEN (public) (`settings-ui-policy.ts:99, 111`); P1.6 screenshot records what it shows |
+| S9 | Advanced | `config:advanced` | VISIBLE tab with five VISIBLE subsections (P1.6 screens `27*`): Desktop & startup, Agent limits, Tool access, Terminal backend, Output limits. The `advanced` keys hidden by `settings-ui-policy.ts:99, 111` are a different set |
 | S10 | Providers (+ `pview:*`) | `providers` | HIDDEN (public) |
 | S11 | Gateway / Connections | `gateway` | HIDDEN (public); remote modes also hidden by `LOCAL_ONLY_V1` (`gateway-settings.tsx:1063-1072, 1483-1484`) |
 | S12 | Web access | `web-access` | HIDDEN (public) |
@@ -327,8 +327,8 @@ Public build, darwin, using the e2e fixtures (`setupMockBackend` / `setupNoProvi
 
 ## To confirm during P1.6 and P9
 
-- What the public Advanced tab (S9) shows when every `advanced` key is hidden.
-- Whether a status bar toggled on survives a restart on public builds (the boot lock clears it).
-- The exact runtime slash-command list (gateway catalog + skills); C8 is checked by opening the menu, not by matching a fixed list.
+- Answered in P1.6: the public Advanced tab (S9) is not empty. It shows Desktop & startup (keep awake, disable F12 DevTools, external links, Quick Entry and its shortcut, run onboarding again), Agent limits (max agent steps, API retries, service tier), Tool access (enabled toolsets `hermes-cli`, tool-use enforcement), Terminal backend (execution backend, command timeout, Docker / Modal / Daytona image `nousresearch/hermes-sandbox:desktop`) and Output limits (terminal output, file page, line length, checkpoint).
+- Answered in P1.6: the status bar is visible on a fresh public dev build (every `screens/before` screen). The boot lock (`settings-ui-policy.ts:336-340`) sets it off, but `$statusbarVisible` is mode-bound (`store/statusbar-prefs.ts:24`), which likely puts it back. Not verified on a packed build.
+- The exact runtime slash-command list (gateway catalog + skills); C8 is checked by opening the menu, not by matching a fixed list. P1.6 screen `05-slash-menu` shows the list on a mock backend.
 - Command Center sub-panels and preview-webview context menus were not walked line by line.
 - Internal-channel-only surfaces (`OKVEVO_BUILD_CHANNEL=internal`) keep their current visibility; the parity spec runs on public.

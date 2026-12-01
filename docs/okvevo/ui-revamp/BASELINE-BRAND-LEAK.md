@@ -87,3 +87,31 @@ rg -n "hermes-agent\.nousresearch|portal\.nousresearch|NousResearch" apps/deskto
 ```
 
 Sources: read-only audit subagent (2026-12-01), then reach checked by the main agent against `FEATURE-INVENTORY.md`, `settings-ui-policy.ts`, `okvevo-defaults.yaml`, `terms-butterbar.tsx` and `boot-failure-overlay.tsx`. Counts marked "about" are line counts from the search above, not de-duplicated by screen.
+
+## Runtime count on the "before" screens (P1.6)
+
+Spec: `apps/desktop/e2e/okvevo/ui-screens.spec.ts`. Detector: `apps/desktop/e2e/okvevo/brand-detector.ts`, matching `/hermes|nous/i` in rendered text, form field values, `title`, `aria-label`, `placeholder`, `alt`, the window title and native menu labels. P9's `no-upstream-brand.spec.ts` reuses the detector. Per-screen hits are in `screens/before/manifest.json`.
+
+Run: local darwin, dev build (`npm run build`) with the mock backend, 1220×800 window at 110% zoom, captured with `webContents.capturePage()`. 40 screens, all reached. Windows variants (list item 14) are not captured here.
+
+Not counted as product hits:
+- Harness names that never ship: the dev app name `HermesE2E-<n>` (native menu, every screen) and the sandbox folder name `hermes-e2e-…`.
+- The test's own prompts on screens 08 and 09 (`E2E_CALL(...)` text that contains `.hermes` paths on purpose): 11 hits.
+
+Product hits: **36 on 9 of 40 screens** in the committed run. The Capabilities catalog loads asynchronously, so its count changed between runs (9, then 20); the other screens were stable.
+
+| Screen | Hits | What the customer sees | Static row |
+|--------|-----:|------------------------|------------|
+| `05-slash-menu` | 4 | `/plan` writes to `.hermes/plans/`; two commands say "your Nous plan" / "your Nous balance"; `/debug [nous\|local]` | new (gateway command catalog) |
+| `08-session-tool-paths` | 1 | tool row `Ran printf … /Users/demo/.hermes/config.yaml 'C:\Users\demo\.hermes\config.yaml'` | L37, L40 |
+| `13-capabilities` | 20 | skill cards: author lines "Hermes Agent" and "Hermes Agent + Teknium" (text and `title`), "…orchestrate Hermes Agent.", `aria-label` `hermes-agent`; an earlier run also showed "Hermes S6 Container Supervision" and "…inference in Hermes." | L5, L8, L9 (skills catalog) |
+| `14-messaging` | 1 | "Run Hermes from Telegram DMs, groups, and topics." | new (messaging catalog) |
+| `19-profiles` | 2 | profile home path ending `…/hermes-home` (text and `title`); a real install shows `~/.hermes` | L37 |
+| `27b-settings-advanced-tool-access` | 1 | Enabled Toolsets field value `hermes-cli` | new (S9) |
+| `27c-settings-advanced-terminal-backend` | 3 | Docker, Modal and Daytona image fields `nousresearch/hermes-sandbox:desktop` | new (S9) |
+| `33-settings-about` | 3 | "Hermes Agent by Nous Research"; "Source + hermes desktop"; dev-only update error naming `.hermes/bin/hermes` | L36; others new |
+| `41-boot-failure` | 1 | "Error invoking remote method 'hermes:connection': …". The `hermes:connection` prefix is Electron's wrapper on any real boot error; the rest ("Failed to connect to Hermes backend") is the fixture's fake error. Same dialog: "OkVevo' background service" is a rewrite slip from "Hermes'" | new (raw IPC error) |
+
+Screens with zero hits include new chat, model / reasoning / @ menus, palette, plain reply, approval, clarify, session-row menu, Bots, Artifacts, every overlay route, Settings Safety / Browser / Voice / Vault / Notifications / Billing / Sessions, Advanced Desktop & startup / Agent limits / Output limits, shell menu and first run.
+
+Gaps: the onboarding solo chat and the install overlay (A6, L38) need a fresh machine without a backend. The sign-in dialog was not opened, because it hands off to the system browser. Bot chat and group chat (B3, B5) need a created bot or room. The status-bar-on screen (list item 13) needs no separate capture: the bar is already visible on every screen (see `FEATURE-INVENTORY.md`, "To confirm").

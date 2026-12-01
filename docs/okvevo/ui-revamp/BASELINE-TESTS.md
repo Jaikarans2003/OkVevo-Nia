@@ -28,6 +28,10 @@ Command (same as CI's `okvevo-ui-visual-baselines.yml`, without `--update-snapsh
 
 The last CI run of this workflow was 2026-11-11 on `feat/okvevo-polish-cleanup` (pass); it has not run on staging since. P9.6 regenerates all six darwin baselines on purpose.
 
+Found in P1.6:
+- `page.screenshot` clips this window on the right, and the stored contract baselines are clipped too (1008×661 of a 1109×727 CSS viewport). `e2e/okvevo/ui-screens.spec.ts` uses `webContents.capturePage()` for the whole 1220×800 window.
+- Upstream dev-build chat specs cannot send a message. On a public build the main-process migration (`okvevo-config-migration.ts`, `enforce`) resets the mock provider to `okvevo`, so every turn fails with "No usable credentials found for provider 'okvevo'". `e2e/sidebar-states.spec.ts` fails all 3 tests locally this way. Setting `OKVEVO_BUILD_CHANNEL=internal` at launch keeps the mock provider; the renderer channel is baked at build time and stays public. CI does not set it.
+
 ### Packed-app end-to-end tests (`e2e/okvevo/`, CI)
 
 Not run locally: a packed build needs the release pack-env secrets (`write-okvevo-pack-env.mjs --require`) and the bundled agent payload. Baseline taken from CI on this exact staging commit, run [45986540366](https://github.com/Jaikarans2003/OkVevo-Nia/actions/runs/45986540366) ("OkVevo desktop pack (pull request)", push to `staging` at `8824f7e7cc`, success):
