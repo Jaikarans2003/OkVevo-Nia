@@ -28,6 +28,16 @@ Root `package-lock.json` may differ from the tag for desktop packaging
 The Active list above is skipped by drift `is_owned`.
 Billing display uses portal `GET /api/billing/summary` (no Firebase client SDK).
 
+## UI overrides (Vite shadow)
+
+Files under `apps/desktop/src/okvevo/overrides/` mirror `apps/desktop/src/`.
+`scripts/okvevo/check_overrides.mjs` (from `check_upstream_delta.sh`) requires
+each mirror’s upstream original blob SHA at the pinned tag. Paths are relative
+to `apps/desktop/src/`. Empty until Phase 4+ lands real overrides.
+
+<!-- okvevo-overrides -->
+<!-- /okvevo-overrides -->
+
 ## UI/packaging deltas
 
 `apps/desktop` and `apps/bootstrap-installer` differ from `v0.23.0`. They are

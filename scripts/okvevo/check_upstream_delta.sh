@@ -150,3 +150,6 @@ if failed:
     raise SystemExit(1)
 print(f"No upstream drift vs {tag} outside OkVevo-owned paths.")
 PY
+
+# Vite override SHA ledger + okvevo import gate (judge check 9, automated half).
+node "$ROOT/scripts/okvevo/check_overrides.mjs" --tag "$TAG"
