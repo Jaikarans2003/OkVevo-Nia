@@ -387,7 +387,8 @@
   color: var(--okvevo-text-primary);
 }
 
-[data-slot='bots-roster'] [data-roster-key] {
+[data-slot='bots-roster'] [data-roster-key],
+[data-slot='bots-roster'] [data-slot='bots-group-row'] {
   min-height: 56px;
   padding-block: 10px;
   padding-inline: 12px;
@@ -441,6 +442,44 @@
   color: var(--okvevo-text-secondary);
   max-width: 28rem;
   margin-inline: auto;
+}
+
+/*
+ * Group chat (P6.5, Addendum 3): structure-only spec — canvas workspace,
+ * 290px member details rail, avatar stack rings, room composer radius.
+ * Rows reuse roster taller chrome via `[data-slot=bots-group-row]`.
+ */
+[data-slot='bots-group-chat'] {
+  background: var(--okvevo-surface-canvas);
+  color: var(--okvevo-text-primary);
+  font-family: var(--okvevo-font-sans-stack);
+}
+
+[data-slot='bots-group-header'] {
+  border-color: var(--okvevo-line-subtle);
+  color: var(--okvevo-text-primary);
+}
+
+[data-slot='bots-group-details'] {
+  width: 290px;
+  background: var(--okvevo-surface-raised);
+  border-color: var(--okvevo-line-subtle);
+  color: var(--okvevo-text-primary);
+}
+
+[data-avatar-stack] > span {
+  --tw-ring-color: var(--okvevo-surface-sunken);
+}
+
+[data-slot='room-composer-surface'] {
+  border-radius: var(--okvevo-radius-lg);
+  --okvevo-shell-radius: var(--okvevo-radius-lg);
+}
+
+[data-slot='group-hold-status'],
+[data-slot='group-chat-message-content'] {
+  color: var(--okvevo-text-primary);
+  font-family: var(--okvevo-font-sans-stack);
 }
 
 /*

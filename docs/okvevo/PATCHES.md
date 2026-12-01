@@ -324,6 +324,12 @@ corresponding list **exactly**.
 - `apps/desktop/src/plugins/hermes-bots/create-dialog.tsx` — P6.3 micro edit: `data-slot=bots-create-dialog` + preview avatar `80` (DESIGN §11.2 / REFERENCE create 72–96); shell waived; `provisionOkvevoProfile` via plugin-sdk (plugin fence)
 - `apps/desktop/src/sdk/index.ts` — P6.3 re-export `provisionOkvevoProfile` so hermes-bots create-dialog stays behind the plugin fence
 - `apps/desktop/src/plugins/hermes-bots/chat-empty.tsx` — P6.4 micro edit: `data-slot=bots-canonical-chat-empty` (was `bot_chat_empty`); empty chrome via CSS; live turns reuse P5 thread/composer
+- `apps/desktop/src/plugins/hermes-bots/canonical-group-workspace.tsx` — P6.5 micro edit: `data-slot=bots-group-chat`
+- `apps/desktop/src/plugins/hermes-bots/group-chat-view.tsx` — P6.5 micro edit: `data-slot=bots-group-chat` on legacy Desktop group view; shell waived
+- `apps/desktop/src/plugins/hermes-bots/group-room-ui.tsx` — P6.5 micro edit: `data-slot=bots-group-header` on RoomHeader; shared AvatarStack/composer chrome via CSS
+- `apps/desktop/src/plugins/hermes-bots/canonical-group-row.tsx` — P6.5 micro edit: `data-slot=bots-group-row` for roster taller-row CSS
+- `apps/desktop/src/plugins/hermes-bots/canonical-group-details.tsx` — P6.5 micro edit: `data-slot=bots-group-details` + CSS width 290
+- `apps/desktop/src/plugins/hermes-bots/canonical-group-header.tsx` — Addendum 3 waived shell: header composed from RoomHeader CSS
 - `apps/desktop/src/components/assistant-ui/tool/fallback-model.test.ts`
 - `apps/desktop/src/components/boot-failure-overlay.test.tsx`
 - `apps/desktop/src/components/boot-failure-overlay.tsx`

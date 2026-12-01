@@ -12,6 +12,7 @@ describe('P6.1 bots roster (Addendum 3 theme layer)', () => {
     const css = readFileSync(join(here, 'okvevo.css'), 'utf8')
     expect(css).toContain("[data-slot='bots-roster-pane']")
     expect(css).toContain("[data-slot='bots-roster'] [data-roster-key]")
+    expect(css).toContain("[data-slot='bots-group-row']")
     expect(css).toContain('min-height: 56px')
     expect(css).toContain('--ui-row-active-background: var(--okvevo-surface-selected)')
     expect(css).toContain('background: var(--okvevo-surface-sunken)')

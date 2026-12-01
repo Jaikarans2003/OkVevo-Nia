@@ -203,6 +203,12 @@ Paths relative to `apps/desktop/src/`. Styling = OkVevo tokens + `okvevo.css`; f
 - `plugins/hermes-bots/profile-config.tsx` — Advanced profile config; theme via CSS `--ui-*` (P6.2)
 - `plugins/hermes-bots/create-dialog.tsx` — Create-bot dialog; `data-slot=bots-create-dialog` + preview 80 micro edit (P6.3)
 - `plugins/hermes-bots/chat-empty.tsx` — Canonical bot chat empty; `data-slot=bots-canonical-chat-empty` + CSS (P6.4)
+- `plugins/hermes-bots/canonical-group-workspace.tsx` — Group workspace; `data-slot=bots-group-chat` (P6.5)
+- `plugins/hermes-bots/group-chat-view.tsx` — Legacy Desktop group view; `data-slot=bots-group-chat` (P6.5)
+- `plugins/hermes-bots/group-room-ui.tsx` — Shared room header/composer/AvatarStack; header slot + CSS (P6.5)
+- `plugins/hermes-bots/canonical-group-row.tsx` — Group roster row; `data-slot=bots-group-row` (P6.5)
+- `plugins/hermes-bots/canonical-group-details.tsx` — Member details rail; `data-slot=bots-group-details` (P6.5)
+- `plugins/hermes-bots/canonical-group-header.tsx` — Group header host; theme via RoomHeader CSS (P6.5)
 <!-- /shell-waiver -->
 
 ## P6 — Bots (Grok-style structure, from `references/bots`)
@@ -215,7 +221,8 @@ Paths relative to `apps/desktop/src/`. Styling = OkVevo tokens + `okvevo.css`; f
   - Loop 3/160: shared picker CSS with `[data-slot=bots-create-dialog]`; preview avatar 56→80; waive create-dialog. Vitest bots-create-dialog.
 - [x] P6.4 Canonical chat.
   - Loop 4/160: theme `[data-slot=bots-canonical-chat-empty]` (Wordmark + type-chat); live turns reuse P5 thread/composer; waive chat-empty. Vitest bots-canonical-chat.
-- [ ] P6.5 Group chat.
+- [x] P6.5 Group chat.
+  - Loop 5/160: bots-group-chat / header / details(290) / group-row slots + avatar-stack + room-composer CSS; waive workspace/view/room-ui/row/details/header. Vitest bots-group-chat.
 - [ ] P6.6 Bot DMs.
 - [ ] P6.7 Screen pane.
 - [ ] P6.8 Skills hub.
@@ -631,5 +638,6 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 loop 2/160: phase-start W locked on feat/okvevo-ui-revamp @ f7c2885aab. P6.2 Bot profile PASS — bots-bot-profile CSS + max-w-md; waived edit-profile/avatar-picker/profile-config. Next: P6.3.
 - 2026-12-01 loop 3/160: P6.3 Create dialog PASS — bots-create-dialog slot + preview 80; shared picker CSS with profile; waived create-dialog. Next: P6.4.
 - 2026-12-01 loop 4/160: P6.4 Canonical chat PASS — bots-canonical-chat-empty CSS; live turns reuse P5; waived chat-empty. Next: P6.5.
+- 2026-12-01 loop 5/160: P6.5 Group chat PASS — bots-group-chat/header/details/row slots + avatar-stack/composer CSS. Next: P6.6.
 
 
