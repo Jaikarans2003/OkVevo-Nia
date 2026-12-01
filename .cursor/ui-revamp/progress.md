@@ -141,7 +141,8 @@ Rule: subagents run in parallel only for independent read-only work or work with
   - Loop 30: CSS `--okvevo-ease-*` / `--okvevo-dur-*` (already from P3) + `src/okvevo/motion.ts`; `MotionConfig reducedMotion="user"` in `main.tsx`; reduced-motion keeps opacity at 120ms (no transform transitions). Vitest motion+css **7/7**.
 - [x] P4.5 New OkVevo thinking, streaming and loading animations (new `Loader`), and OkVevo timing for card-stack/approval choreography.
   - Loop 31: override `components/ui/loader.tsx` (one accent orbit; same `LOADER_TYPES`); override `card-stack.tsx` with `okvevoDur`/`okvevoEase`; surgical `approval.tsx` timing → motion tokens (PATCHES delta). Loader CSS in `okvevo.css`. `check_overrides` 4 ok; vitest loader+card-stack **4/4**; eslint clean.
-- [ ] P4.6 Verify: no `.tabler-icon`, `.codicon` or `.lucide` in the DOM on touched screens; reduced-motion check passes.
+- [x] P4.6 Verify: no `.tabler-icon`, `.codicon` or `.lucide` in the DOM on touched screens; reduced-motion check passes.
+  - Loop 32: `p4-icon-motion-verify.test.tsx` renders Codicon/icons/Loader/lucide-shim — 0 banned classes; reduced-motion CSS + MotionConfig assert. Related P4 vitest **10/10**.
 - [ ] P4 end: judge PASS → commit → push `okvevo`.
 
 ## P5 — Shell and sessions (Claude-style structure, from `references/sessions`)
@@ -556,5 +557,6 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 loop 29/160: P4.3 done — Codicon→Phosphor override + lucide-react Vite shim. Next: P4.4.
 - 2026-12-01 loop 30/160: P4.4 done — motion tokens + MotionConfig user + reduced-motion CSS. Next: P4.5.
 - 2026-12-01 loop 31/160: P4.5 done — OkVevo Loader + card-stack/approval OkVevo timing. Next: P4.6.
+- 2026-12-01 loop 32/160: P4.6 done — DOM banned-icon check + reduced-motion verify (10/10). Next: P4 end (judge).
 
 
