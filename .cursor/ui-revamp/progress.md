@@ -1,0 +1,207 @@
+# OkVevo UI revamp — progress
+
+- Worktree (W): `/Users/karan/Documents/ManarthaVarsityProjects/OkVevo/Tech/Nia/.worktrees/okvevo-ui-revamp`
+- Branch: `feat/okvevo-ui-revamp`, cut from `okvevo/staging` at `8824f7e7cc`. Push only `okvevo`. PR into `staging` only at P10.
+- Inputs: `docs/okvevo/ui-revamp/PROMPT.md` (Addendum 2 wins, then Addendum 1), `.cursor/plans/okvevo-ui-revamp.plan.md`, this file.
+- Package manager: **npm** (npm 12, Node 26). Every `pnpm` in PROMPT.md means npm here.
+
+## Keep the second Cursor window open until P10
+
+The worktree folder W must stay open in a second Cursor window from arming until P10 is finished. An open window is one of the protections against Cursor's automatic worktree cleanup (`cursor.worktreeMaxCount`); `git worktree lock` alone does not stop it. Do not close that window until the P10 cleanup is done.
+
+## Repo rules that apply (read once in P0; not repeated in the per-round message)
+
+From W/.cursor/rules (`okvevo-remote`, `okvevo-fork-deltas`, `okvevo-upstream`), W/apps/desktop/AGENTS.md and W/apps/desktop/DESIGN.md:
+- Push only `okvevo` (`Jaikarans2003/OkVevo-Nia`); never `origin` (Nous). Never push to or merge into `staging` / `main` / `production`; no force-push, no `--no-verify`, no `gh pr merge`.
+- Brand edits go in `brand/` (`brand/nia.json`, `brand/assets/`, `brand/locales/`); no replacement icon blobs or catalog wording on upstream paths. If an OkVevo delta changes, update its ledger (`docs/okvevo/PATCHES.md`, `UI-CONTRACT.md`) in the same commit.
+- Run `python3 scripts/okvevo/check_branding.py` before commits touching user-facing copy or identity files.
+- Keep `LICENSE` / NOTICE / copyright attribution in the bundle. Keep internal ids: `~/.hermes`, `hermes` CLI, `hermes://`, `HERMES_*`, CSS variable names, file names.
+- Do not edit upstream Python. First-run values stay in `okvevo/config/okvevo-defaults.yaml`, never copied into TypeScript.
+- UI contract: design tokens (no hard-coded colors/fonts), overrides over edits, element rows in `UI-CONTRACT.md`, per-OS baselines updated in the same PR.
+- Icon/BrandMark pack clash rule: `before-build.mjs`, `after-pack.mjs`, `set-exe-identity.mjs`, `electron-builder.config.cjs`, `brand-mark.tsx` keep the OkVevo one-line hook (`okvevo-brand-paths.mjs`, `overlayBrandAssets`).
+- Renderer owns presentation only; never reach Node/Electron directly; state lives with its authority. Never navigate, move focus or open a pane because of a background event. Loading/empty/reconnecting/error states each get honest copy and a way out.
+- DESIGN.md invariants to keep in the OkVevo versions: one primitive per concern; tokens not literals; style lives in the primitive; `Esc` closes every dismissable overlay (install/onboarding excluded); one cancel gesture does one thing; no native `title=` on buttons (`no-native-title.test.ts`); keyboard focus always visible; hover paints instantly and only the return eases; named transitions, no `transition-all` on hot paths; reduced motion respected; z-index from the `styles.css` ladder; every user string through `useI18n()` and all locales updated together.
+- Git: the root `.gitignore` ignores `.cursor/` (line 163). Files already tracked there commit normally; a **new** file under `.cursor/` (e.g. `.cursor/rules/okvevo-ui.mdc` in P10) needs `git add -f <named file>`, the way the existing `.cursor/rules/*` were added. Do not edit `.gitignore` (outside the allowed paths).
+- Trap: `--radius-scalar` scales every Tailwind `rounded-*`. Use raw CSS variables for radius-sensitive surfaces (composer, bubbles, HUD).
+
+## Parallel work
+
+Rule: subagents run in parallel only for independent read-only work or work with separate outputs.
+- All Task calls for a step go out in one message, and the main agent waits for all of them before continuing.
+- Subagents share this worktree, so code edits and commits stay with the main loop agent, one at a time. Parallel editors can overwrite each other, and git can't take parallel commits.
+- Every subagent prompt that explores code includes the graphify-first rule (`graphify query "<question>"` from W before Read/Grep/Glob), the worktree's absolute path W, and the git rules (push only `okvevo`, never staging/main/production, no force, no `--no-verify`).
+
+- **P1, in parallel:** (a) readonly subagent drafts the feature inventory; (b) readonly subagent runs the brand-leak baseline audit; (c) non-readonly subagent runs the merge drill in its own temporary worktree. Then the main agent writes the docs and takes the "before" screenshots.
+- **P2, in parallel:** (a) ui-reference-analyst on Claude; (b) ui-reference-analyst on Grok Bot; (c) readonly subagent extracts OkVevo-Web tokens and reads the design skills. Then the main agent reads only the two `REFERENCE-SPEC-*.md` files (never `references/evidence/`), `BRIEF-DRAFT.md`, Karan's images and the token report, and writes `DESIGN-OKVEVO.md` and the contrast script.
+- **P3 to P8:** sequential, main agent only. No code-writing subagents.
+- **Judge:** `ui-revamp-judge` stays readonly and runs before each phase commit.
+- **P9:** static gates in parallel (typecheck, lint, vitest, `check_overrides.mjs`, `check_branding.py`, `check_upstream_delta.sh`, contrast script); then sequentially, because each launches or builds the app: Electron e2e (parity and brand leak), the font check, visual baselines, the packaged build and packed e2e.
+
+## Decisions and assumptions (for Karan's review)
+
+- No `BRIEF.md`: `references/BRIEF-DRAFT.md` describes the 9 images, marked "needs Karan's review". It is gitignored by the addendum's own `references/.gitignore` (`*`, `!.gitignore`, `!BRIEF.md`), so it stays local.
+- `sessions/12.14.18` is a Codex-style app, not Claude; `sessions/12.37.19` and `bots/12.37.36` are the same "premium concept" image; `bots/12.22.05` and `bots/12.22.24` look identical. Structure is read accordingly.
+- PROMPT.md says pnpm and `origin/staging`; this fork uses npm 12 and `okvevo/staging`. Upstream Hermes tags are fetched from `origin` (fetch only).
+- Hooks live only in `Nia/.cursor/hooks.json` (Karan's decision); the worktree has no `hooks.json`. Repo rules in W/.cursor/rules may not auto-load in the Nia window, so they are summarised above and enforced by PROMPT.md and the judge.
+- REFERENCE-SPEC is split into `REFERENCE-SPEC-sessions.md` (Claude) and `REFERENCE-SPEC-bots.md` (Grok Bot) so the two analysts never write the same file.
+- Fonts (Addendum 2B): Ubuntu and Ubuntu Mono are bundled; after Ubuntu only glyph-coverage fallbacks remain (color emoji, CJK) so non-Latin text and emoji don't render as empty boxes. Decision for Karan's review.
+- The serif greeting face in Karan's Claude reference is not adopted (Ubuntu only).
+
+## P0 — Pre-flight and loop setup
+
+- [x] Fetch `okvevo`, create worktree W on `feat/okvevo-ui-revamp` from `okvevo/staging`, push target `okvevo` only.
+- [x] `npm ci` (Node 26.13.0, npm 12.0.2); graphify update in W; old `hermes-agent/` folder untouched. rerere already enabled.
+- [x] `references/.gitignore` first; copy `sessions/` and `bots/` into W; porcelain shows no image; `git check-ignore` matches one image per folder.
+- [x] Save PROMPT.md: original, Addendum 1, Addendum 2 (each verbatim), precedence note.
+- [x] Read repo rules, AGENTS.md, DESIGN.md once; summary above.
+- [x] Write `references/BRIEF-DRAFT.md` (needs Karan's review).
+- [x] Loop files: hook scripts, judge (checks 8 and 9), ui-reference-analyst, `.cursor/ui-revamp/.gitignore`, plan file, this progress file.
+- [x] Budget: count `- [ ]` items, write `.cursor/ui-revamp/budget`, log N / loop_limit / BUDGET.
+- [x] Register hooks in `Nia/.cursor/hooks.json` (back up and merge if it already exists); symlink the two agents into `Nia/.cursor/agents`.
+- [x] Hook self-test (loop: unarmed / matching / other id / budget edge; guard: deny cases, `git status`, other id); harmless `git status` not blocked in Cursor; `ACTIVE` removed after.
+- [ ] Commit P0 (no images), `git worktree lock`, push `feat/okvevo-ui-revamp` to `okvevo`.
+- [ ] Karan confirms W is open in a second Cursor window; arm (`ACTIVE` empty); loop-1 follow-up arrives in this chat and `ACTIVE` holds this chat's id.
+- [ ] Loop 1: subagent id check. Launch one tiny shell subagent that runs `git -C W status`; compare its id in `.cursor/ui-revamp/guard.log` with `ACTIVE`. If they differ, add a `subagentStart` entry to `Nia/.cursor/hooks.json` that appends `subagent_id` to `.cursor/ui-revamp/children` when `parent_conversation_id` equals `ACTIVE`; re-test; log the result.
+
+## P1 — Baseline and inventory (no UI changes)
+
+- [ ] P1.1 Build and static baseline in `apps/desktop`: `npm run build`, `npm run typecheck`, `npm run lint`, vitest (`npm test` or the script the package defines). Record pass/fail counts here.
+- [ ] P1.2 E2E baseline: `e2e/okvevo-ui-contract.spec.ts` and the packed e2e in `e2e/okvevo/` (per `docs/okvevo/TESTING.md`). Record pass/fail.
+- [ ] P1.3 Parallel subagents (one message, wait for all): (a) readonly feature-inventory draft — routes (`src/app/routes.ts`), sidebar/nav, every plugin surface (Bots and the rest), settings tabs and controls with policy-hidden flags (`settings-ui-policy.ts`, `okvevo-locked-prefs.ts`, `OKVEVO_BUILD_CHANNEL`, `LOCAL_ONLY_V1`), dialogs and overlays, palette commands, context menus, shortcuts, statusbar, every `TOOL_CARDS` entry, approval and prompt types, sign-in, billing/credits, onboarding/intro, empty/loading/error states; (b) readonly brand-leak baseline — every user-visible Hermes/Nous occurrence (rendered text, attributes, window and menu titles) with file:line and a count; (c) non-readonly merge drill — throwaway worktree of this branch, `git fetch origin --tags`, `git -c rerere.enabled=true merge --no-commit <latest upstream tag>`, record conflicted files and count, `git merge --abort`, `git worktree remove`.
+- [ ] P1.4 Write `docs/okvevo/ui-revamp/FEATURE-INVENTORY.md` from (a), `DESKTOP-PARITY.md` and `FORK-INVENTORY.md`.
+- [ ] P1.5 Write `docs/okvevo/ui-revamp/BASELINE-BRAND-LEAK.md` from (b) and `docs/okvevo/ui-revamp/BASELINE-MERGE-DRILL.md` from (c).
+- [ ] P1.6 "Before" screenshots of every inventory screen with Playwright Electron (`_electron.launch`), reusing existing e2e fixtures/mocks, into `docs/okvevo/ui-revamp/screens/before/`.
+- [ ] P1 end: judge PASS → commit → push `okvevo`.
+
+## P2 — Design spec (clean-room)
+
+- [ ] P2.1 Parallel subagents (one message, wait for all): (a) `ui-reference-analyst`, target Claude → `REFERENCE-SPEC-sessions.md`; (b) `ui-reference-analyst`, target Grok Bot → `REFERENCE-SPEC-bots.md`; (c) readonly OkVevo-Web token extraction from `Nia/OkVevo-Web` (colors, fonts, radii, shadows, spacing, motion, each with file:line) plus a read of every design skill listed in `Nia/OkVevo-Web/skills-lock.json`.
+- [ ] P2.2 Check: `~/rea-work/okvevo-refs/` is gone; `git status --porcelain` shows no evidence or image file; both specs contain no copied strings, class names, colors or font names.
+- [ ] P2.3 Write `docs/okvevo/DESIGN-OKVEVO.md` (dark-only contract): color roles, type scale (Ubuntu / Ubuntu Mono only), radius, elevation, motion durations and easings, icon rules, component recipes, tool-call and approval recipes, scrollbars, tooltips. Inputs: the two specs, BRIEF-DRAFT, Karan's images, the token report only. Screens with no reference: derived from the website and skills, marked "needs Karan's review". Where the website and `brand/nia.json` differ, the website wins.
+- [ ] P2.4 `scripts/okvevo/check_contrast.mjs` (no new dependencies): WCAG 2.2 AA — text 4.5:1, large text 3:1, UI components and focus indicators 3:1 against adjacent colors. Passes.
+- [ ] P2 end: judge PASS → commit → push `okvevo`.
+
+## P3 — Foundation
+
+- [ ] P3.1 Check for an existing source-override mechanism (`assetOverlay.root` in `brand/nia.json`, `vite.config.ts`); reuse it if it can shadow modules. Otherwise add the fork-owned Vite plugin (`enforce: 'pre'`, `resolveId` with `this.resolve(source, importer, { skipSelf: true })`) mapping `src/<path>` → `src/okvevo/overrides/<path>` when the file exists, a reserved `@upstream/` prefix that bypasses the swap, and **skip the plugin when `process.env.VITEST` is set**. Register with a one-line change in `vite.config.ts`. Small test for the plugin.
+- [ ] P3.2 Type-level contract check: each override exports the same names with compatible prop types; `tsc` fails if upstream changes those exports.
+- [ ] P3.3 `scripts/okvevo/check_overrides.mjs`, wired into `check_upstream_delta.sh`: (1) fails when an overridden original's git blob SHA differs from the one recorded in `PATCHES.md`; (2) import gate (judge check 9, automated half) — files under `src/okvevo/` may import from `@upstream/` only non-visual modules (stores, hooks, lib, i18n, types; no `.tsx` components), and any import of an upstream visual path must resolve to an OkVevo override.
+- [ ] P3.4 `src/okvevo/okvevo.css`, loaded after `styles.css`, overriding variables and classes. `styles.css` is not rewritten.
+- [ ] P3.5 Preset (`src/themes/presets.ts`) and `brand/nia.json` set from the OkVevo-Web tokens together; list every change; `presets.test.ts` passes.
+- [ ] P3.6 Fonts: bundle Ubuntu (400/500/700, plus italics as used) and Ubuntu Mono (400/700) as local woff2 under `apps/desktop/src/okvevo/fonts/` with the Ubuntu Font Licence text. Source: the official Ubuntu font release or the google/fonts `ufl/` folder. No new package, no network loading.
+- [ ] P3.7 Remove Collapse, JetBrains Mono and the system stack from every rendered family via `okvevo.css` and preset font values (mono stack `styles.css:481-488`, CJK stacks `:1876-1884`, Collapse uses `:96-100`, `:2023`). Keep only glyph-coverage fallbacks after Ubuntu (color emoji, CJK).
+- [ ] P3.8 Verify: app builds, every screen renders with only colors and fonts changed; vitest and contract spec pass apart from expected screenshot diffs; override SHA check passes.
+- [ ] P3 end: judge PASS → commit → push `okvevo`.
+
+## P4 — Icons and motion
+
+- [ ] P4.1 Choose the icon set: OkVevo-Web's library unless it is Tabler, Codicons or Lucide; otherwise Phosphor (`@phosphor-icons/react`, MIT). Install with npm (the only allowed new package besides font files).
+- [ ] P4.2 Override `src/lib/icons.ts` keeping every alias name and the `iconSize` scale.
+- [ ] P4.3 Replace visible Codicon (`components/ui/codicon.tsx`, `codiconIcon()`) and Lucide uses through overrides.
+- [ ] P4.4 Motion tokens, `<MotionConfig reducedMotion="user">`, `prefers-reduced-motion` CSS.
+- [ ] P4.5 New OkVevo thinking, streaming and loading animations (new `Loader`), and OkVevo timing for card-stack/approval choreography.
+- [ ] P4.6 Verify: no `.tabler-icon`, `.codicon` or `.lucide` in the DOM on touched screens; reduced-motion check passes.
+- [ ] P4 end: judge PASS → commit → push `okvevo`.
+
+## P5 — Shell and sessions (Claude-style structure, from `references/sessions`)
+
+Every visible presentation component from P3 to P8 is a new OkVevo component under `src/okvevo/overrides/`, including OkVevo versions of the styled `components/ui/*` pieces. Headless Radix is allowed for accessibility behaviour. No Hermes component is restyled or wrapped (this supersedes the original rule 4 line that kept shadcn styled primitives).
+
+- [ ] P5.1 OkVevo primitives, part 1: Button (every variant and size in DESIGN.md), Badge, form controls (`control.ts`, Input, Textarea, Select, Switch, SegmentedControl, SearchField, ComboboxInput).
+- [ ] P5.2 OkVevo primitives, part 2: Dialog, ConfirmDialog, DropdownMenu / Popover / `menu.ts` / Command, Tip / Tooltip (same timing contract), CardStack.
+- [ ] P5.3 OkVevo primitives, part 3: Loader, ErrorState, EmptyState, PanelEmpty, LogView, ListRow, overlay layout (`OverlayView`, `OverlaySplitLayout`).
+- [ ] P5.4 App frame and title bar: Mac traffic lights (12-point inset) and Windows title-bar controls; panel titlebars.
+- [ ] P5.5 Sidebar, session list and new chat.
+- [ ] P5.6 Composer (radius via raw CSS variables).
+- [ ] P5.7 Message list and bubbles.
+- [ ] P5.8 Intro / empty state.
+- [ ] P5.9 Model menu.
+- [ ] P5.10 Statusbar.
+- [ ] P5.11 Verify: every P5 screen renders, its inventory items stay reachable, contract spec diffs are only the intended ones, `check_overrides.mjs` passes.
+- [ ] P5 end: judge PASS → commit → push `okvevo`.
+
+## P6 — Bots (Grok-style structure, from `references/bots`)
+
+- [ ] P6.1 Roster.
+- [ ] P6.2 Bot profile.
+- [ ] P6.3 Create dialog.
+- [ ] P6.4 Canonical chat.
+- [ ] P6.5 Group chat.
+- [ ] P6.6 Bot DMs.
+- [ ] P6.7 Screen pane.
+- [ ] P6.8 Skills hub.
+- [ ] P6.9 Mentions.
+- [ ] P6.10 Verify: every Bots surface renders and stays reachable; `check_overrides.mjs` passes.
+- [ ] P6 end: judge PASS → commit → push `okvevo`.
+
+## P7 — Everything else (every surface in Addendum 2A)
+
+- [ ] P7.1 Capabilities: skills, connectors, MCP, plugins, toolsets.
+- [ ] P7.2 Settings, including billing/credits and account (policy-hidden items stay hidden).
+- [ ] P7.3 Sign-in.
+- [ ] P7.4 Boot / loading screen and onboarding / intro splash.
+- [ ] P7.5 Boot-failure screen (`lib/boot-failure.ts` currently uses Collapse).
+- [ ] P7.6 Command palette.
+- [ ] P7.7 Context menus and toasts.
+- [ ] P7.8 Scrollbars and tooltips.
+- [ ] P7.9 The other plugin surfaces in the inventory.
+- [ ] P7.10 Empty / loading / error states sweep across all screens.
+- [ ] P7.11 Verify: every P7 screen renders and stays reachable; `check_overrides.mjs` passes.
+- [ ] P7 end: judge PASS → commit → push `okvevo`.
+
+## P8 — Tool calls, approvals, prompts and the display sanitizer (PROMPT §5)
+
+- [ ] P8.1 Tool-call row: OkVevo icon, human verb phrase from the existing view-model, status (Running / Done / Failed / Waiting for your approval / Denied), duration; collapsed by default, expands to input and output; red only for real failures.
+- [ ] P8.2 Grouping of consecutive calls into one collapsible summary (reuse `ToolGroupSlot` behaviour); `TOOL_CARDS` entries.
+- [ ] P8.3 Approval card: plain-language headline, exact command/target in Ubuntu Mono, upstream risk signal, buttons mapped 1:1 (Allow once / Allow for this session / Always allow / Deny with reason); same handlers, IDs, shortcuts, queue order.
+- [ ] P8.4 Sudo, secret and vault dialogs (`prompt-overlays.tsx`) and the approval-mode menu, restyled only; never display or log secret values.
+- [ ] P8.5 Terminal output (`components/chat/terminal-output.tsx` and siblings).
+- [ ] P8.6 Display sanitizer `src/okvevo/display-text.ts`: real data-folder paths (derive actual Mac and Windows locations from the code) → "OkVevo data"; internal tool names → friendly labels; stray Hermes/Nous → OkVevo. Unit tests with Mac and Windows path samples.
+- [ ] P8.7 Apply the sanitizer at render time in tool rows and output, approvals and statuses, errors (reuse `user-facing-error.ts`), assistant text. Stored messages, IPC payloads, approval responses stay byte-identical; copy-to-clipboard copies the original.
+- [ ] P8.8 Polished status lines identical on every Bots surface (default bot, user bots, group chats, bot-to-bot DMs).
+- [ ] P8.9 Verify: sanitizer tests pass; approvals round-trip with identical payloads (existing e2e approval specs).
+- [ ] P8 end: judge PASS → commit → push `okvevo`.
+
+## P9 — Verification gate (everything must pass)
+
+- [ ] P9.1 Static gates in parallel: typecheck, lint, vitest, `check_overrides.mjs`, `check_branding.py`, `check_upstream_delta.sh`, `check_contrast.mjs`. Upstream test failures allowed only for intentional visual/copy changes, each listed.
+- [ ] P9.2 `e2e/okvevo/ui-parity.spec.ts`: reaches every inventory item; key control visible and enabled.
+- [ ] P9.3 `e2e/okvevo/no-upstream-brand.spec.ts`: every inventory screen plus a seeded session with tool calls, approvals and outputs containing Mac and Windows `.hermes` paths; no `/hermes|nous/i` in innerText, `title`, `aria-label`, `placeholder`, `alt`, window title or native menu labels; no `.tabler-icon`, `.codicon`, `.lucide`. Reuse existing e2e mocks (`e2e/core/interactive-prompts`, group-approval spec).
+- [ ] P9.4 Font check (Addendum 2B) on every inventory screen: each visible element's computed font-family starts with Ubuntu or Ubuntu Mono, and `document.fonts.check` confirms the bundled face loaded.
+- [ ] P9.5 Accessibility: keyboard-only pass through main flows, visible focus (2.4.7) never obscured (2.4.11), targets ≥ 24×24 CSS px (2.5.8), contrast script; `@axe-core/playwright` only if already installed, with `target-size` enabled.
+- [ ] P9.6 Visual contract: regenerate the 6 darwin baselines; check whether `okvevo-ui-visual-baselines.yml` can regenerate win32 baselines in CI (run it after the PR opens, or write exact manual steps for Karan); "after" screenshots of every inventory screen into `screens/after/`.
+- [ ] P9.7 Packaged Mac build on the public channel (per `docs/okvevo/TESTING.md`) and packed e2e; inspect computed styles in the packaged app.
+- [ ] P9.8 Merge drill again (same method as P1.3c): conflicts no more than the baseline and only in ledgered files; list them.
+- [ ] P9.9 Backend frozen: `git diff --name-only okvevo/staging...HEAD` has nothing outside the allowed paths and no `.py` outside `scripts/okvevo/`.
+- [ ] P9 end: judge PASS → commit → push `okvevo`.
+
+## P10 — Future-sync wiring and handover
+
+- [ ] P10.1 Update `docs/okvevo/UI-CONTRACT.md`: token sources, override mechanism, new e2e gates, removed attribution line.
+- [ ] P10.2 Update `docs/okvevo/SYNC.md`: run the override SHA check and port upstream changes into overrides; new upstream UI is skinned through tokens/overrides before it merges; rerere is enabled.
+- [ ] P10.3 Update `docs/okvevo/PATCHES.md` so the ledger matches the real diff (if the upstream-owned edit count is already over its cap on staging, report it; don't change it).
+- [ ] P10.4 Add `.cursor/rules/okvevo-ui.mdc` (globs `apps/desktop/**`, under 500 lines), or update an existing rule that already covers Hermes-vs-OkVevo differences.
+- [ ] P10.5 P10 cleanup (below), in a single turn.
+
+### P10 cleanup (single turn)
+
+1. Write `docs/okvevo/ui-revamp/REPORT.md` (PROMPT §8, plain language, every abbreviation spelled out). Append `ALL_PHASES_DONE` to the run log and tick P10.5.
+2. `git rm` the loop machinery in one final commit: `.cursor/hooks/ui-revamp-*.mjs`, `.cursor/ui-revamp/`, `.cursor/agents/ui-revamp-judge.md`, `.cursor/agents/ui-reference-analyst.md`. The PR then carries only product changes plus `docs/okvevo/ui-revamp/`.
+3. Push `feat/okvevo-ui-revamp` to `okvevo` and open the PR into `staging`, with the report summary as the body.
+4. In `Nia/.cursor/`: remove only our `stop`, `beforeShellExecution` (and `subagentStart`, if added) entries from `hooks.json`, keeping every other hook; delete the file only if nothing else is left. Delete the two agent symlinks and `ACTIVE`.
+5. Leave the worktree locked. Tell Karan he may now close the second Cursor window, and give him the post-merge commands:
+   - `git -C /Users/karan/Documents/ManarthaVarsityProjects/OkVevo/Tech/Nia/hermes-agent worktree unlock /Users/karan/Documents/ManarthaVarsityProjects/OkVevo/Tech/Nia/.worktrees/okvevo-ui-revamp`
+   - `git -C /Users/karan/Documents/ManarthaVarsityProjects/OkVevo/Tech/Nia/hermes-agent worktree remove /Users/karan/Documents/ManarthaVarsityProjects/OkVevo/Tech/Nia/.worktrees/okvevo-ui-revamp`
+
+## REQUESTS FOR KARAN
+
+The loop adds to this list and keeps going; it never stops to ask. Format: what — which screen — why.
+
+- Review `references/BRIEF-DRAFT.md` (local only) and, if you like, replace it with a real `references/BRIEF.md` — all screens — the draft is written from the images alone.
+
+## Run log
+
+- 2026-12-01 P0: references ignored and copied; PROMPT.md saved (3 parts verified byte-for-byte against the chat); repo rules read; BRIEF-DRAFT written; loop files written.
+- 2026-12-01 P0 budget: N = 94 unchecked items; loop_limit = max(120, 2×94+10) = 198 (in `Nia/.cursor/hooks.json`); BUDGET = 188 (in `.cursor/ui-revamp/budget`).
+- 2026-12-01 P0 hooks: `Nia/.cursor/hooks.json` did not exist, so it was created (no backup needed) with our `stop` (loop_limit 198, timeout 30) and `beforeShellExecution` (matcher `git|gh `, timeout 10) entries. Agent symlinks created in `Nia/.cursor/agents/`.
+- 2026-12-01 P0 self-test: loop — unarmed `{}`, matching id follow-up, other id `{}`, aborted `{}`, n = budget normal follow-up, n > budget wrap-up, empty ACTIVE binds the id. Guard (ACTIVE = test id) — deny for force-push, `--force-with-lease` via `git -C`, push staging, push origin, `gh pr merge`, `reset --hard`, `clean -fd`, `--no-verify`; `{}` for `git status`, `git push okvevo feat/okvevo-ui-revamp`, other id; child id from `children` denied; unarmed `{}`. ACTIVE, children, guard.log removed. Live `git status` in Cursor after registration: not blocked.
