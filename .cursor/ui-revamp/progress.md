@@ -95,9 +95,12 @@ Rule: subagents run in parallel only for independent read-only work or work with
 ## P2 — Design spec (clean-room)
 
 - [ ] P2.1 Parallel subagents (one message, wait for all): (a) `ui-reference-analyst`, target Claude → `REFERENCE-SPEC-sessions.md`; (b) `ui-reference-analyst`, target Grok Bot → `REFERENCE-SPEC-bots.md`; (c) readonly OkVevo-Web token extraction from `Nia/OkVevo-Web` (colors, fonts, radii, shadows, spacing, motion, each with file:line) plus a read of every design skill listed in `Nia/OkVevo-Web/skills-lock.json`.
+  - IN FLIGHT (launched loop 10, background, one message): Claude analyst `1168d533-66a5-4a88-a8d4-73a0141249a4`, Grok Bot analyst `07802de1-6e40-4e57-baea-31728270d37b`, token/skills extractor `fd4cf82b-29f1-4d73-93d3-4141cd4f02fe`. Next round: do NOT relaunch. Wait for all three results (they arrive in this chat), save the token report to `.cursor/ui-revamp/p2-raw/c-token-report.md`, then tick. Never open `references/evidence/`.
 - [ ] P2.2 Check: `~/rea-work/okvevo-refs/` is gone; `git status --porcelain` shows no evidence or image file; both specs contain no copied strings, class names, colors or font names.
 - [ ] P2.3 Write `docs/okvevo/DESIGN-OKVEVO.md` (dark-only contract): color roles, type scale (Ubuntu / Ubuntu Mono only), radius, elevation, motion durations and easings, icon rules, component recipes, tool-call and approval recipes, scrollbars, tooltips. Inputs: the two specs, BRIEF-DRAFT, Karan's images, the token report only. Screens with no reference: derived from the website and skills, marked "needs Karan's review". Where the website and `brand/nia.json` differ, the website wins.
+  - Partial (loop 16, while P2.1 ran): foundations §1–10 drafted in `docs/okvevo/DESIGN-OKVEVO.md` from the token report only (colors from the website `.dark` set, accent #ff6d1f, derived state/tertiary/control-line colors marked review, Ubuntu type scale, radius, elevation, motion, icons, focus/scrollbars/tooltips, toasts). 34/34 contrast pairs pass. §11–13 (layout, components, tool/approval recipes) wait for the two specs.
 - [ ] P2.4 `scripts/okvevo/check_contrast.mjs` (no new dependencies): WCAG 2.2 AA — text 4.5:1, large text 3:1, UI components and focus indicators 3:1 against adjacent colors. Passes.
+  - Script written early (loop 13, while P2.1 ran): reads the fenced `contrast` block in DESIGN-OKVEVO.md (`<fg> <bg> text|large|ui <label>`), `--self-test` passes. Tick after P2.3 when it passes on the real doc.
 - [ ] P2 end: judge PASS → commit → push `okvevo`.
 
 ## P3 — Foundation
@@ -214,6 +217,8 @@ Every visible presentation component from P3 to P8 is a new OkVevo component und
 
 ## REQUESTS FOR KARAN
 
+- FYI (loop 14): while background subagents run (P2.1 analysts now, P9 later), every round that only waits still counts against the loop budget (188; the hook forces wrap-up + PR when it runs out). Cursor will not let the agent sleep on subagents. Rounds 11–14 were spent waiting. If many more are lost, consider raising `W/.cursor/ui-revamp/budget` and `loop_limit` in `Nia/.cursor/hooks.json` by the number of idle rounds; the agent will not change either itself.
+
 The loop adds to this list and keeps going; it never stops to ask. Format: what — which screen — why.
 
 - FYI, not blocking: `okvevo/staging` is already red on typecheck, lint and 156 unit tests before any revamp change (`docs/okvevo/ui-revamp/BASELINE-TESTS.md`) — whole app — the revamp only promises not to add failures; fixing staging is out of scope here.
@@ -241,3 +246,12 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 loop 8 verification: final capture run `npx playwright test e2e/okvevo/ui-screens.spec.ts` 3/3 passed, 40/40 screens reached; eslint clean on both new files; `tsc -p tsconfig.e2e.json` shows only the pre-existing `packed-quit-relaunch.spec.ts(194,18)` error; pre-commit hooks passed on 10a83712cf.
 - 2026-12-01 loop 9: P1 end. Worktree present and locked. Judge round 1 FAIL on doc consistency only (OK9 "must stay" vs §1 rule 3; stale "all HIDDEN" Advanced line; prompt-hit count 11→8; manifest total 44 not explained; 157 vs 156 failing tests); internal-channel effects documented in BRAND-LEAK and INVENTORY. Fixed all five.
 - 2026-12-01 loop 9: judge round 2 PASS; committed the fixes and pushed `feat/okvevo-ui-revamp` to `okvevo` (P1 backup push).
+- 2026-12-01 loop 10: P2 phase-start check OK (W present, locked, HEAD 27d755d6e7); no new files in okvevo-ui-references/other. P2.1 launched 3 background subagents in one message (Claude 1168d533, Grok 07802de1, tokens fd4cf82b); waiting for all three.
+- 2026-12-01 loop 11: P2.1 still in flight (3 background subagents running, no results yet); waited, nothing relaunched.
+- 2026-12-01 loop 12: P2.1 still in flight; waited.
+- 2026-12-01 loop 13: P2.1 still in flight. Used the wait for independent P2.4 groundwork: `scripts/okvevo/check_contrast.mjs` written, self-test ok, fail case exits 1. Not ticked (needs DESIGN-OKVEVO.md).
+- 2026-12-01 loop 14: P2.1 still in flight; no independent item left before P2.1 lands (P2.2–P2.4 need its output; P3 starts after P2 end). Logged the idle-round budget FYI under REQUESTS FOR KARAN.
+- 2026-12-01 loop 14 (notification): token extractor fd4cf82b done; report saved to `p2-raw/c-token-report.md` (348 lines). Key inputs for P2.3: website accent #ff6d1f (globals/shadcn) vs #ff6f20 (landing, nia.json) — PROMPT §3 says website wins with #ff6d1f; site is light-default with a `.dark` HSL set; Ubuntu sans, no loaded mono; icons lucide-react (banned by P4.1, so Phosphor); motion easing cubic-bezier(0.16,1,0.3,1); 37/197 locked skills installed, 22 UI ones read. Waiting on the Claude and Grok analysts.
+- 2026-12-01 loop 15: P2.1 waiting on Claude and Grok analysts; nothing relaunched.
+- 2026-12-01 loop 16: P2.1 still waiting on the two analysts. Drafted DESIGN-OKVEVO.md foundations (§1–10) from the token report; `check_contrast.mjs` 34/34 pass. Not ticked.
+- 2026-12-01 loop 17: P2.1 still waiting on the two analysts. WIP commit of the DESIGN-OKVEVO.md foundations and check_contrast.mjs (not ticked; no push until P2 end).
