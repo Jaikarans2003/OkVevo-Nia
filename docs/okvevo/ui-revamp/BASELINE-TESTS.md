@@ -1,4 +1,4 @@
-# Baseline: build, typecheck, lint and unit tests (P1.1)
+# Baseline: build, typecheck, lint, unit and end-to-end tests (P1.1, P1.2)
 
 Captured 2026-12-01 on `feat/okvevo-ui-revamp` at `bcae135a06` (product code identical to `okvevo/staging` `8824f7e7cc`; only loop files and docs added). Node 26.13.0, npm 12.0.2, in `apps/desktop`.
 
@@ -10,6 +10,36 @@ Every failure below already exists on staging, before any UI change. P9 compares
 | `npm run typecheck` | **fail**. The script chains four `tsc` stages with `&&`, so it stops at the first. Each stage run separately: `tsc -p .` 25 errors; `tsc -p tsconfig.electron.json` 2 errors; `tsc -p tsconfig.e2e.json` 1 error; `electron-builder.config.cjs` check passes |
 | `npm run lint` (`eslint src/ electron/`) | **fail**, 447 problems (19 errors, 428 warnings) |
 | `npm test` (`vitest run`, ~13 min) | **fail**: test files 72 failed, 1942 passed, 11 skipped (2025); tests 156 failed, 17282 passed, 71 skipped (17509) |
+
+## End-to-end baseline (P1.2)
+
+### UI contract spec (`e2e/okvevo-ui-contract.spec.ts`, local, darwin)
+
+Command (same as CI's `okvevo-ui-visual-baselines.yml`, without `--update-snapshots`): from `apps/desktop`, `HERMES_E2E_PYTHON=<W>/.venv/bin/python OPENROUTER_API_KEY= OPENAI_API_KEY= NOUS_API_KEY= npm run test:e2e:ui-contract`. The interpreter comes from `uv sync --locked --extra all --python 3.14` in the worktree (`.venv` is gitignored). Without `HERMES_E2E_PYTHON` the app has no backend and every screen fails (first run: chat timed out on "OkVevo couldn't start", sign-in sat on "Set up OkVevo Desktop", 4 did not run).
+
+| Screen | Result |
+|---|---|
+| chat | pass |
+| bots | pass |
+| model menu | pass |
+| settings | pass |
+| about | pass |
+| sign-in | **fail**: size and content mismatch (expected 931×613, received 1008×661, 95% of pixels differ). The stored `contract-sign-in-darwin.png` is stale: it shows the light signed-in shell, not a sign-in screen; the run captured a blank dark window. |
+
+The last CI run of this workflow was 2026-11-11 on `feat/okvevo-polish-cleanup` (pass); it has not run on staging since. P9.6 regenerates all six darwin baselines on purpose.
+
+### Packed-app end-to-end tests (`e2e/okvevo/`, CI)
+
+Not run locally: a packed build needs the release pack-env secrets (`write-okvevo-pack-env.mjs --require`) and the bundled agent payload. Baseline taken from CI on this exact staging commit, run [45986540366](https://github.com/Jaikarans2003/OkVevo-Nia/actions/runs/45986540366) ("OkVevo desktop pack (pull request)", push to `staging` at `8824f7e7cc`, success):
+
+| Job | Packed tests |
+|---|---|
+| macOS arm64 zip+dmg (public pack) | 3 passed, 2 skipped (of 5) |
+| Windows x64 NSIS (public pack) | 1 passed, 4 skipped (of 5) |
+| macOS sign-in E2E pack | sign-in chat 1 passed; mention menu 1 passed; quit/relaunch 2 passed |
+| Windows sign-in E2E pack | sign-in chat 1 passed; mention menu 1 passed |
+
+P9.7 compares against this: the packed build of the revamp branch must show the same passes and no new failures (the PR's own pack run produces it).
 
 ## Typecheck errors (25 + 2 + 1)
 
