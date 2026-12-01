@@ -108,8 +108,8 @@ Rule: subagents run in parallel only for independent read-only work or work with
 
 ## P3 — Foundation
 
-- [ ] P3.1 Check for an existing source-override mechanism (`assetOverlay.root` in `brand/nia.json`, `vite.config.ts`); reuse it if it can shadow modules. Otherwise add the fork-owned Vite plugin (`enforce: 'pre'`, `resolveId` with `this.resolve(source, importer, { skipSelf: true })`) mapping `src/<path>` → `src/okvevo/overrides/<path>` when the file exists, a reserved `@upstream/` prefix that bypasses the swap, and **skip the plugin when `process.env.VITEST` is set**. Register with a one-line change in `vite.config.ts`. Small test for the plugin.
-  - Finding (loop 20, read-only, while P2.1 ran): no reusable mechanism. `assetOverlay` (`brand/nia.json:13-22`, `scripts/overlay-brand-assets.mjs`) runs only in electron-builder `before-build.mjs:35` and copies blobs over tracked upstream paths: absent in `vite dev`, plain builds and vitest, and copying source would dirty upstream files and conflict on every sync. `vite.config.ts` has only static aliases (`:244-263`) and plugins `react, cachedCompilerPass, tailwindcss, emojibaseAssets` (`:163`). So P3.1 adds the fork-owned Vite plugin as written; register in the `plugins` array at `:163`.
+- [x] P3.1 Check for an existing source-override mechanism (`assetOverlay.root` in `brand/nia.json`, `vite.config.ts`); reuse it if it can shadow modules. Otherwise add the fork-owned Vite plugin (`enforce: 'pre'`, `resolveId` with `this.resolve(source, importer, { skipSelf: true })`) mapping `src/<path>` → `src/okvevo/overrides/<path>` when the file exists, a reserved `@upstream/` prefix that bypasses the swap, and **skip the plugin when `process.env.VITEST` is set**. Register with a one-line change in `vite.config.ts`. Small test for the plugin.
+  - Finding confirmed: no reusable module-shadow mechanism (`assetOverlay` is pack-time blobs only). Added `apps/desktop/scripts/okvevo-overrides-plugin.mjs`, registered first in `vite.config.ts` plugins, empty `src/okvevo/overrides/`. Loop 18: vitest `okvevo-overrides-plugin.test.mjs` → **5/5** pass.
 - [ ] P3.2 Type-level contract check: each override exports the same names with compatible prop types; `tsc` fails if upstream changes those exports.
 - [ ] P3.3 `scripts/okvevo/check_overrides.mjs`, wired into `check_upstream_delta.sh`: (1) fails when an overridden original's git blob SHA differs from the one recorded in `PATCHES.md`; (2) import gate (judge check 9, automated half) — files under `src/okvevo/` may import from `@upstream/` only non-visual modules (stores, hooks, lib, i18n, types; no `.tsx` components), and any import of an upstream visual path must resolve to an OkVevo override.
 - [ ] P3.4 `src/okvevo/okvevo.css`, loaded after `styles.css`, overriding variables and classes. `styles.css` is not rewritten.
@@ -526,5 +526,6 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 loop 15/160: P2.3 done — DESIGN-OKVEVO.md §11–13 written from both specs + tokens; contrast 34/34. Did not start P2.4.
 - 2026-12-01 loop 16/160: P2.4 PASS — check_contrast self-test + 34/34 on DESIGN-OKVEVO.md. Next: P2 end (judge).
 - 2026-12-01 loop 17/160: P2 end PASS (after FAIL fixes: bots clean-room string; delete stale REPORT.md). Worktree locked. Next: P3.1.
+- 2026-12-01 loop 18/160: P3.1 done — Vite okvevo overrides plugin + @upstream bypass + VITEST skip; 5/5 tests. Next: P3.2.
 
 

@@ -165,6 +165,8 @@ corresponding list **exactly**.
 - `apps/desktop/scripts/okvevo-brand-paths.mjs` — brand icon path helpers for pack hooks
 - `apps/desktop/scripts/okvevo-feed-urls.mjs`
 - `apps/desktop/scripts/okvevo-feed-urls.test.mjs`
+- `apps/desktop/scripts/okvevo-overrides-plugin.mjs` — Vite `src/` → `src/okvevo/overrides/` shadow + `@upstream/` bypass (skipped under VITEST)
+- `apps/desktop/scripts/okvevo-overrides-plugin.test.mjs`
 - `apps/desktop/scripts/overlay-brand-assets.mjs` — brand/assets → tree overlay (CLI root = hermes-agent)
 - `apps/desktop/scripts/overlay-brand-assets.test.mjs` — overlay + brand≠Hermes hash guard
 - `apps/desktop/scripts/prepare-app-icon.mjs`
@@ -340,8 +342,9 @@ corresponding list **exactly**.
 - `apps/desktop/src/themes/request.test.tsx`
 - `apps/desktop/src/themes/skin.ts`
 - `apps/desktop/src/vite-env.d.ts`
-- `apps/desktop/vite.config.ts`
+- `apps/desktop/vite.config.ts` — registers `okvevoOverridesPlugin()` (pre) for UI shadow overrides
 - `apps/desktop/vitest.config.ts`
+- `apps/desktop/src/okvevo/overrides/.gitkeep` — override mirror root (empty until later phases)
 - `apps/desktop/src/components/model-picker.tsx`
 - `apps/desktop/src/components/model-visibility-dialog.tsx`
 - `apps/desktop/src/lib/model-options.ts`
