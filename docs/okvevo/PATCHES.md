@@ -354,6 +354,7 @@ corresponding list **exactly**.
 - `apps/desktop/src/components/onboarding/index.tsx` — P7.4 micro edit: `data-slot=onboarding-overlay`; shell waived
 - `apps/desktop/src/lib/boot-failure.ts` — P7.5: early notice loads Ubuntu Bold from `okvevo/fonts/` (not Collapse); `data-slot=boot-failure-notice`; button radius-md
 - `apps/desktop/src/components/boot-failure-overlay.tsx` — P7.5 micro edit: `data-slot=boot-failure`; shell waived
+- `apps/desktop/src/app/command-palette/index.tsx` — P7.6 micro edit: `data-slot=command-palette` on HUD content; shell waived
 
 
 

@@ -230,6 +230,7 @@ Paths relative to `apps/desktop/src/`. Styling = OkVevo tokens + `okvevo.css`; f
 - `components/desktop-install-overlay.tsx` — First-run install overlay; `install-overlay` (P7.4)
 - `components/onboarding/index.tsx` — Provider onboarding overlay; `onboarding-overlay` (P7.4)
 - `components/boot-failure-overlay.tsx` — Boot-failure recovery UI; `boot-failure` (P7.5)
+- `app/command-palette/index.tsx` — Command palette HUD shell; `command-palette` (P7.6)
 <!-- /shell-waiver -->
 
 ## P6 — Bots (Grok-style structure, from `references/bots`)
@@ -272,7 +273,8 @@ Paths relative to `apps/desktop/src/`. Styling = OkVevo tokens + `okvevo.css`; f
   - Loop 14/160: `boot-connecting` / `install-overlay` / `onboarding-overlay` + intro-copy CSS; intro splash kept from P5.8; waive connecting/install/onboarding shells. Vitest boot-onboarding.
 - [x] P7.5 Boot-failure screen (`lib/boot-failure.ts` currently uses Collapse).
   - Loop 15/160: early notice loads Ubuntu Bold (not Collapse); overlay `boot-failure` slot + type-title/radius-lg CSS; waive overlay shell. Vitest boot-failure + lib/boot-failure.
-- [ ] P7.6 Command palette.
+- [x] P7.6 Command palette.
+  - Loop 16/160: `command-palette` slot + overlay/radius-lg/type-ui row CSS; reuses P5.2 Command override; waive palette index. Vitest command-palette.
 - [ ] P7.7 Context menus and toasts.
 - [ ] P7.8 Scrollbars and tooltips.
 - [ ] P7.9 The other plugin surfaces in the inventory.
@@ -685,6 +687,7 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 loop 14/160: P7.3 Sign-in PASS — dialog/titlebar/notice theme hooks. Next: P7.4.
 - 2026-12-01 loop 14/160: P7.4 Boot/onboarding/intro PASS — connecting/install/onboarding slots + intro-copy; splash from P5.8. Next: P7.5.
 - 2026-12-01 loop 15/160: P7.5 Boot-failure PASS — Ubuntu Bold notice + overlay theme slot. Next: P7.6.
+- 2026-12-01 loop 16/160: P7.6 Command palette PASS — HUD slot + Command override theme. Next: P7.7.
 
 
 

@@ -775,6 +775,52 @@
 }
 
 /*
+ * Command palette (P7.6, Addendum 3). HUD shell + Command override (P5.2).
+ * Menu/popover recipe: surface-overlay, elevation 2, raw radius-lg; rows
+ * type-ui / min-height 32; group kickers keep accent via --theme-primary.
+ */
+[data-slot='command-palette'] {
+  border-radius: var(--okvevo-radius-lg);
+  border-color: var(--okvevo-line-subtle);
+  background: var(--okvevo-surface-overlay);
+  box-shadow: var(--okvevo-shadow-overlay);
+  color: var(--okvevo-text-primary);
+  font-family: var(--okvevo-font-sans-stack);
+}
+
+[data-slot='command-palette'] [data-slot='command'] {
+  background: transparent;
+  color: var(--okvevo-text-primary);
+  font-family: var(--okvevo-font-sans-stack);
+}
+
+[data-slot='command-palette'] [data-slot='command-input-wrapper'] {
+  border-color: var(--okvevo-line-subtle);
+}
+
+[data-slot='command-palette'] [data-slot='command-input'] {
+  font-size: 0.8125rem; /* type-ui 13 */
+  line-height: 1.3846; /* 18 */
+  color: var(--okvevo-text-primary);
+}
+
+[data-slot='command-palette'] [data-slot='command-item'] {
+  min-height: 32px;
+  border-radius: var(--okvevo-radius-xs);
+  font-size: 0.8125rem;
+  line-height: 1.3846;
+}
+
+[data-slot='command-palette'] [data-slot='command-item'][data-selected='true'] {
+  background: var(--okvevo-surface-hover);
+  color: var(--okvevo-text-primary);
+}
+
+[data-slot='command-palette'] [data-slot='command-empty'] {
+  color: var(--okvevo-text-tertiary);
+}
+
+/*
  * Settings (P7.2, Addendum 3): category rail width lives on OverlaySplitLayout
  * override (220px, DESIGN §11.3). Page slot themes nav rows 36, list rows,
  * billing/account chrome; show/hide policy untouched.
