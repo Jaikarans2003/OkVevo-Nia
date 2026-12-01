@@ -253,6 +253,9 @@ Paths relative to `apps/desktop/src/`. Styling = OkVevo tokens + `okvevo.css`; f
 - `components/assistant-ui/tool/approval.tsx` — Approval stack/card; headline+mono+risk theme (P8.3)
 - `components/prompt-overlays.tsx` — Sudo/secret/vault dialogs; `data-prompt-overlay` theme (P8.4)
 - `app/shell/approval-mode-menu.tsx` — Approval-mode statusbar menu; OkVevo menu class (P8.4)
+- `components/chat/terminal-output.tsx` — Chat terminal viewer; `terminal-output` slot (P8.5)
+- `components/assistant-ui/ansi-text.tsx` — ANSI span host; `ansi-text` slot (P8.5)
+- `lib/ansi.ts` — ANSI fg → OkVevo `ansi-fg-*` classes (P8.5)
 <!-- /shell-waiver -->
 
 ## P6 — Bots (Grok-style structure, from `references/bots`)
@@ -320,7 +323,8 @@ Paths relative to `apps/desktop/src/`. Styling = OkVevo tokens + `okvevo.css`; f
   - Loop 25/160: DESIGN §13.2 structure — description headline + mono command; `data-approval-risk` for Smart DENY; Phosphor Terminal; drop `shadow-nous`/`stroke-nous`; action labels unchanged (DESIGN “labels as today”); handlers/`data-approval-*` intact. Waive approval. Vitest approval-card + approval.test 19/19.
 - [x] P8.4 Sudo, secret and vault dialogs (`prompt-overlays.tsx`) and the approval-mode menu, restyled only; never display or log secret values.
   - Loop 26/160: `data-prompt-overlay` slots (sudo/secret/vault-*); password inputs stay masked; sudo command Ubuntu Mono; approval-mode menu class + slot; no console secret logging. Waive overlays + menu. Vitest prompts-approval-mode + prompt-overlays + approval-mode-menu 10/10.
-- [ ] P8.5 Terminal output (`components/chat/terminal-output.tsx` and siblings).
+- [x] P8.5 Terminal output (`components/chat/terminal-output.tsx` and siblings).
+  - Loop 27/160: `terminal-output` / `terminal-transcript` / `ansi-text` slots; Ubuntu Mono + sunken; ANSI palette remapped from Tailwind emerald/red → `ansi-fg-*` OkVevo colors; tool-block pre sunken. Vitest terminal-output + ansi 15/15.
 - [ ] P8.6 Display sanitizer `src/okvevo/display-text.ts`: real data-folder paths (derive actual Mac and Windows locations from the code) → "OkVevo data"; internal tool names → friendly labels; stray Hermes/Nous → OkVevo. Unit tests with Mac and Windows path samples.
 - [ ] P8.7 Apply the sanitizer at render time in tool rows and output, approvals and statuses, errors (reuse `user-facing-error.ts`), assistant text. Stored messages, IPC payloads, approval responses stay byte-identical; copy-to-clipboard copies the original.
 - [ ] P8.8 Polished status lines identical on every Bots surface (default bot, user bots, group chats, bot-to-bot DMs).
@@ -730,6 +734,7 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 loop 24/160: P8.2 Tool grouping + TOOL_CARDS PASS — header/ticker slots; TC1–TC7 data-tool-card; state-token remint. Next: P8.3.
 - 2026-12-01 loop 25/160: P8.3 Approval card PASS — headline/mono/risk theme; Phosphor; no Nous chrome. Next: P8.4.
 - 2026-12-01 loop 26/160: P8.4 Prompt overlays + approval-mode menu PASS — theme slots; secrets stay masked. Next: P8.5.
+- 2026-12-01 loop 27/160: P8.5 Terminal output + ANSI PASS — mono/sunken + OkVevo ansi-fg palette. Next: P8.6.
 
 
 

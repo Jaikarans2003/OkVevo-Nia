@@ -15,11 +15,15 @@ export const AnsiText = memo(({ className, text }: AnsiTextProps) => {
   const segments = useMemo(() => (hasAnsiCodes(text) ? parseAnsi(text) : null), [text])
 
   if (!segments) {
-    return <span className={className}>{text}</span>
+    return (
+      <span className={className} data-slot="ansi-text">
+        {text}
+      </span>
+    )
   }
 
   return (
-    <span className={className}>
+    <span className={className} data-slot="ansi-text">
       {segments.map((segment, index) => (
         <span
           className={cn(segment.bold && 'font-semibold', segment.fg && ansiColorClass(segment.fg))}

@@ -973,6 +973,12 @@
   font-family: var(--okvevo-font-mono-stack);
 }
 
+[data-slot='tool-block'] pre {
+  font: var(--okvevo-type-mono);
+  background: var(--okvevo-surface-sunken);
+  border-radius: var(--okvevo-radius-sm);
+}
+
 [data-slot='tool-block'][data-tool-status='error'] {
   /* Failure ink only — never tint success/running rows red. */
   --conversation-scaffold-text: var(--okvevo-state-danger);
@@ -1151,6 +1157,91 @@
 .okvevo-approval-mode-menu [role='menuitemradio'] {
   min-height: 36px;
   border-radius: var(--okvevo-radius-xs);
+}
+
+/*
+ * Terminal output + ANSI (P8.5, DESIGN §12 code/terminal). Ubuntu Mono on
+ * sunken; copy keeps original bytes. ANSI fg classes from lib/ansi.ts.
+ */
+[data-slot='terminal-output'] {
+  font-family: var(--okvevo-font-mono-stack);
+  border-radius: var(--okvevo-radius-sm);
+  background: var(--okvevo-surface-sunken);
+  color: var(--okvevo-text-secondary);
+  --muted-foreground: var(--okvevo-text-tertiary);
+}
+
+[data-slot='terminal-output'] pre {
+  font: var(--okvevo-type-mono);
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--okvevo-text-secondary);
+}
+
+[data-slot='terminal-transcript'] {
+  font: var(--okvevo-type-mono);
+  background: var(--okvevo-surface-sunken);
+  border-color: var(--okvevo-line-subtle);
+  border-radius: var(--okvevo-radius-sm);
+  color: var(--okvevo-text-secondary);
+  --ui-bg-quinary: var(--okvevo-surface-sunken);
+  --ui-bg-tertiary: var(--okvevo-surface-raised);
+  --ui-stroke-tertiary: var(--okvevo-line-subtle);
+  --ui-accent-secondary: var(--okvevo-accent);
+}
+
+[data-slot='ansi-text'] {
+  font-family: var(--okvevo-font-mono-stack);
+}
+
+/* Readable on OkVevo sunken; avoid pure black/white washout. */
+.ansi-fg-black {
+  color: #8a827b;
+}
+.ansi-fg-red {
+  color: var(--okvevo-state-danger);
+}
+.ansi-fg-green {
+  color: var(--okvevo-state-success);
+}
+.ansi-fg-yellow {
+  color: var(--okvevo-state-warning);
+}
+.ansi-fg-blue {
+  color: #7aa2d4;
+}
+.ansi-fg-magenta {
+  color: #c49bc8;
+}
+.ansi-fg-cyan {
+  color: var(--okvevo-state-info);
+}
+.ansi-fg-white {
+  color: var(--okvevo-text-primary);
+}
+.ansi-fg-bright-black {
+  color: var(--okvevo-text-muted);
+}
+.ansi-fg-bright-red {
+  color: #f5a08c;
+}
+.ansi-fg-bright-green {
+  color: #a8c492;
+}
+.ansi-fg-bright-yellow {
+  color: #e0b85c;
+}
+.ansi-fg-bright-blue {
+  color: #9bb8e0;
+}
+.ansi-fg-bright-magenta {
+  color: #d4b0d8;
+}
+.ansi-fg-bright-cyan {
+  color: #8fc4bc;
+}
+.ansi-fg-bright-white {
+  color: var(--okvevo-text-bright);
 }
 
 /*

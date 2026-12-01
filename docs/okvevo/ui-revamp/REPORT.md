@@ -43,5 +43,6 @@ Addendum 3 waives these Hermes shells for the theme-layer path. Later: rebuild a
 | Approval card | `components/assistant-ui/tool/approval.tsx` | CardStack + choice menu host; rewrite if approval IA must leave Hermes queue/swipe |
 | Prompt overlays | `components/prompt-overlays.tsx` | Sudo/secret/vault dialogs; rewrite if prompt IA must leave Dialog host |
 | Approval-mode menu | `app/shell/approval-mode-menu.tsx` | Statusbar mode chip; rewrite if mode picker must leave statusbar menu |
+| Terminal / ANSI | `components/chat/terminal-output.tsx`, `assistant-ui/ansi-text.tsx`, `lib/ansi.ts` | Chat stdout viewer + ANSI; rewrite if live xterm pane needs a separate recipe |
 
 P6–P8 should prefer the same theme-layer order; add new waiver rows here when a large Hermes shell is intentionally not overridden.

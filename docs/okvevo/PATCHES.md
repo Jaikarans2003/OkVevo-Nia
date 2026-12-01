@@ -381,6 +381,10 @@ corresponding list **exactly**.
 - `apps/desktop/src/components/assistant-ui/tool/approval.tsx` — P8.3: headline + mono command + Smart DENY risk attr; Phosphor Terminal; drop Nous shadow/stroke; shell waived
 - `apps/desktop/src/components/prompt-overlays.tsx` — P8.4: `data-prompt-overlay` on sudo/secret/vault dialogs; password autocomplete; shell waived
 - `apps/desktop/src/app/shell/approval-mode-menu.tsx` — P8.4: `okvevo-approval-mode-menu` + `approval-mode-menu` slot; shell waived
+- `apps/desktop/src/components/chat/terminal-output.tsx` — P8.5: `data-slot=terminal-output`
+- `apps/desktop/src/components/assistant-ui/ansi-text.tsx` — P8.5: `data-slot=ansi-text`
+- `apps/desktop/src/lib/ansi.ts` — P8.5: ANSI fg classes → `ansi-fg-*` (colors in okvevo.css)
+- `apps/desktop/src/components/assistant-ui/tool/fallback.tsx` — P8.5: `data-slot=terminal-transcript`
 
 
 

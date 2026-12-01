@@ -55,6 +55,7 @@ export function TerminalOutput({ className, text }: TerminalOutputProps) {
     <div
       className={cn('max-h-16 overflow-auto overscroll-x-contain overscroll-y-auto', className)}
       data-selectable-text="true"
+      data-slot="terminal-output"
       ref={ref}
     >
       <pre className="w-max min-w-full font-mono text-[0.5625rem] leading-[0.85rem] whitespace-pre text-muted-foreground/70">
