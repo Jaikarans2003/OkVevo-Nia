@@ -293,7 +293,8 @@ Paths relative to `apps/desktop/src/`. Styling = OkVevo tokens + `okvevo.css`; f
   - Loop 20/160: E1–E5 sidebar slots + corrupt OkVevo copy (no Hermes CLI/Nous URL); PanelEmpty/PageLoader slots; aui_error-card token bridge; reuse P5.3 Empty/Error + P6/P7 boot/bot empties. Vitest empty-loading-error + storage-corrupt.
 - [x] P7.11 Verify: every P7 screen renders and stays reachable; `check_overrides.mjs` passes.
   - Loop 21/160: `check_overrides` 47 overrides / 59 waived ok; contrast 34/34; branding ok; P7 vitest **46/46** (12 files) + `p7-verify` **2/2**; okvevo suite **94/94** (39 files); `npm run build` ok; inventory P7 slots present in src+`okvevo.css`. UI contract screenshot regen deferred to P9.
-- [ ] P7 end: judge PASS → commit → push `okvevo`.
+- [x] P7 end: judge PASS → commit → push `okvevo`.
+  - Loop 22/160: judge `b8e4a1c0` PASS (checks 1–9 under Addendum 3; first round FAIL on boot-failure `system-ui` → fixed `OKVEVO_SANS`). Pushed `feat/okvevo-ui-revamp` to `okvevo`.
 
 ## P8 — Tool calls, approvals, prompts and the display sanitizer (PROMPT §5)
 
@@ -706,6 +707,7 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 loop 19/160: P7.9 Other plugins PASS — Kanban + routines/MCP theme slots. Next: P7.10.
 - 2026-12-01 loop 20/160: P7.10 Empty/loading/error PASS — sidebar + PanelEmpty/loader + error-card theme; corrupt copy OkVevo. Next: P7.11.
 - 2026-12-01 loop 21/160: P7.11 Verify PASS — overrides/contrast/P7+okvevo vitest/build/inventory slots. Next: P7 end (judge).
+- 2026-12-01 loop 22/160: P7 end PASS (judge `b8e4a1c0`; boot-failure Ubuntu-only stack). Phase push. Next: P8.1.
 
 
 

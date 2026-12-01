@@ -107,7 +107,10 @@ it('shows a decorative wordmark above the accessible heading without app CSS', (
   expect(wordmark.nextElementSibling).toBe(alert)
   expect(alert.contains(heading)).toBe(true)
   expect(within(root).getByRole('main').getAttribute('lang')).toBe('en')
-  expect(wordmark.style.fontFamily).toBe('Ubuntu, system-ui, sans-serif')
+  expect(wordmark.style.fontFamily).toMatch(/^"Ubuntu"/)
+  expect(wordmark.style.fontFamily).toContain('Noto Sans CJK')
+  expect(wordmark.style.fontFamily).not.toContain('system-ui')
+  expect(wordmark.style.fontFamily).not.toMatch(/(?<! )sans-serif/)
   expect(wordmark.style.fontWeight).toBe('700')
   expect(wordmark.style.letterSpacing).toBe('0.08em')
   expect(wordmark.style.lineHeight).toBe('0.9')
@@ -215,7 +218,8 @@ it.each(['FontFace', 'document.fonts'])('shows recovery when %s is unavailable',
   expect(() => showBootFailure(new Error('CSS failed'), vi.fn())).not.toThrow()
   expect(FontFace).not.toHaveBeenCalled()
   expect(add).not.toHaveBeenCalled()
-  expect(within(root).getByText('OKVEVO').style.fontFamily).toContain('system-ui')
+  expect(within(root).getByText('OKVEVO').style.fontFamily).toMatch(/^"Ubuntu"/)
+  expect(within(root).getByText('OKVEVO').style.fontFamily).not.toContain('system-ui')
 })
 
 it.each(['constructor', 'load', 'rejection'])('keeps recovery usable after a font %s failure', async failure => {

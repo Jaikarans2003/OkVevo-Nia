@@ -4,6 +4,11 @@ import { isTransparentWindow } from './transparent-windows'
 
 type BootPalette = Record<'accent' | 'accentForeground' | 'background' | 'foreground', string>
 
+// Addendum 2 B / P3.7: Ubuntu only, then CJK + color-emoji glyph fallbacks.
+// Mirrors DEFAULT_TYPOGRAPHY.fontSans without importing the themes graph.
+const OKVEVO_SANS =
+  '"Ubuntu", "Noto Sans CJK SC", "Noto Sans CJK TC", "Noto Sans CJK JP", "PingFang SC", "Hiragino Sans", "Microsoft YaHei", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", emoji'
+
 /** The theme's snapshot that themes/boot-palette.ts writes, or null. Kept here rather than
  *  imported, so the renderer entry never needs another chunk before it can show this notice. */
 export function readBootPalette(): BootPalette | null {
@@ -69,7 +74,7 @@ export function showBootFailure(error: unknown, reload: () => void = () => locat
     colorScheme: 'inherit',
     display: 'flex',
     flexDirection: 'column',
-    font: '16px/1.5 Ubuntu, system-ui, sans-serif',
+    font: `16px/1.5 ${OKVEVO_SANS}`,
     justifyContent: 'center',
     minHeight: '100vh',
     padding: '24px',
@@ -81,7 +86,7 @@ export function showBootFailure(error: unknown, reload: () => void = () => locat
   wordmark.setAttribute('aria-hidden', 'true')
   Object.assign(wordmark.style, {
     color: palette?.accent ?? 'currentColor',
-    fontFamily: 'Ubuntu, system-ui, sans-serif',
+    fontFamily: OKVEVO_SANS,
     fontSize: 'clamp(2.5rem, 9vw, 6rem)',
     fontWeight: '700',
     letterSpacing: '0.08em',
@@ -103,7 +108,7 @@ export function showBootFailure(error: unknown, reload: () => void = () => locat
   button.type = 'button'
   button.textContent = 'Reload'
   Object.assign(button.style, {
-    font: '500 0.875rem/1.25rem Ubuntu, system-ui, sans-serif',
+    font: `500 0.875rem/1.25rem ${OKVEVO_SANS}`,
     color: palette?.accentForeground ?? 'inherit',
     background: palette?.accent ?? 'transparent',
     border: palette ? 'none' : '1px solid currentColor',
