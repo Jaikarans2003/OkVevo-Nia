@@ -103,7 +103,8 @@ Rule: subagents run in parallel only for independent read-only work or work with
   - Loop 15: §11–13 filled from both REFERENCE-SPEC files (sessions rail 280, bots roster 300, composer/tool/approval recipes on OkVevo tokens). Group/DM/mention + settings IA marked review. Contrast still 34/34.
 - [x] P2.4 `scripts/okvevo/check_contrast.mjs` (no new dependencies): WCAG 2.2 AA — text 4.5:1, large text 3:1, UI components and focus indicators 3:1 against adjacent colors. Passes.
   - Loop 16: `--self-test` ok; `node scripts/okvevo/check_contrast.mjs` → **34/34** on completed `DESIGN-OKVEVO.md`.
-- [ ] P2 end: judge PASS → commit → push `okvevo`.
+- [x] P2 end: judge PASS → commit → push `okvevo`.
+  - Loop 17: round-1 FAIL (bots spec “Grok Bot”; stale REPORT.md Claude/Grok + wrong blocked state). Fixed: `reference-app` wording; removed premature REPORT.md (real REPORT at P10). Round-2 PASS.
 
 ## P3 — Foundation
 
@@ -524,5 +525,6 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 loop 14/160: P2.2 PASS — rea-work gone, porcelain clean of evidence/images, clean-room scan clean after dropping Ubuntu names from bots builder note. Did not start P2.3.
 - 2026-12-01 loop 15/160: P2.3 done — DESIGN-OKVEVO.md §11–13 written from both specs + tokens; contrast 34/34. Did not start P2.4.
 - 2026-12-01 loop 16/160: P2.4 PASS — check_contrast self-test + 34/34 on DESIGN-OKVEVO.md. Next: P2 end (judge).
+- 2026-12-01 loop 17/160: P2 end PASS (after FAIL fixes: bots clean-room string; delete stale REPORT.md). Worktree locked. Next: P3.1.
 
 

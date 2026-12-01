@@ -276,4 +276,4 @@ Prefer `prefers-reduced-motion`: skip scale; keep fade ≤ **100 ms** or cut.
 | Bot DMs | No (inferred from roster) | Indirect | Skipped |
 | Mentions | No | Indirect | Skipped |
 
-**Runtime skip reasons:** existing Grok Bot process left untouched; `EnableNodeCliInspectArguments` disabled on work-copy fuses; REA MCP discovery hung — finish-from-references ordered.
+**Runtime skip reasons:** existing reference-app process left untouched; `EnableNodeCliInspectArguments` disabled on work-copy fuses; REA MCP discovery hung — finish-from-references ordered.
