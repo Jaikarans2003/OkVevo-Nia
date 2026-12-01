@@ -95,8 +95,8 @@ Rule: subagents run in parallel only for independent read-only work or work with
 ## P2 — Design spec (clean-room)
 
 - [ ] P2.1 Parallel subagents (one message, wait for all): (a) `ui-reference-analyst`, target Claude → `REFERENCE-SPEC-sessions.md`; (b) `ui-reference-analyst`, target Grok Bot → `REFERENCE-SPEC-bots.md`; (c) readonly OkVevo-Web token extraction from `Nia/OkVevo-Web` (colors, fonts, radii, shadows, spacing, motion, each with file:line) plus a read of every design skill listed in `Nia/OkVevo-Web/skills-lock.json`.
-  - Token extractor `fd4cf82b` DONE (report in `p2-raw/c-token-report.md`).
-  - [!] BLOCKED (both analysts): Claude `1168d533-66a5-4a88-a8d4-73a0141249a4` and Grok Bot `07802de1-6e40-4e57-baea-31728270d37b` both failed with "Other Models usage limit reached / Switched to Auto". No `REFERENCE-SPEC-sessions.md` or `REFERENCE-SPEC-bots.md`. Need Karan to clear or wait out the Other Models usage limit, then say yes to relaunch both `ui-reference-analyst` runs (same prompts as loop 10). Do not relaunch until he says yes. Never open `references/evidence/`.
+  - Token extractor `fd4cf82b` DONE (report in `p2-raw/c-token-report.md`); will refresh in parallel on restart.
+  - Prior run BLOCKED on Other Models pool (cleared 2026-12-01 restart): relaunching both analysts with `model: inherit` on Auto. Never open `references/evidence/`.
 - [ ] P2.2 Check: `~/rea-work/okvevo-refs/` is gone; `git status --porcelain` shows no evidence or image file; both specs contain no copied strings, class names, colors or font names.
 - [ ] P2.3 Write `docs/okvevo/DESIGN-OKVEVO.md` (dark-only contract): color roles, type scale (Ubuntu / Ubuntu Mono only), radius, elevation, motion durations and easings, icon rules, component recipes, tool-call and approval recipes, scrollbars, tooltips. Inputs: the two specs, BRIEF-DRAFT, Karan's images, the token report only. Screens with no reference: derived from the website and skills, marked "needs Karan's review". Where the website and `brand/nia.json` differ, the website wins.
   - Partial (loop 16, while P2.1 ran): foundations §1–10 drafted in `docs/okvevo/DESIGN-OKVEVO.md` from the token report only (colors from the website `.dark` set, accent #ff6d1f, derived state/tertiary/control-line colors marked review, Ubuntu type scale, radius, elevation, motion, icons, focus/scrollbars/tooltips, toasts). 34/34 contrast pairs pass. §11–13 (layout, components, tool/approval recipes) wait for the two specs.
@@ -220,8 +220,8 @@ Every visible presentation component from P3 to P8 is a new OkVevo component und
 
 ## REQUESTS FOR KARAN
 
-- [!] BLOCKED P2.1 both analysts (loop 65 notifications): Other Models usage limit reached. Claude 1168d533 and Grok Bot 07802de1 both failed; no REFERENCE-SPEC files. Clear/wait the limit, then reply yes to relaunch both ui-reference-analysts.
-- FYI (loop 14): while background subagents run (P2.1 analysts now, P9 later), every round that only waits still counts against the loop budget (188; the hook forces wrap-up + PR when it runs out). Cursor will not let the agent sleep on subagents. Rounds 11–14 were spent waiting. If many more are lost, consider raising `W/.cursor/ui-revamp/budget` and `loop_limit` in `Nia/.cursor/hooks.json` by the number of idle rounds; the agent will not change either itself.
+- Cleared (2026-12-01 restart): prior Other Models BLOCKED on P2.1 — this chat runs Auto with `model: inherit` for every subagent; circuit breaker stops idle burn after 3 no-commit stops.
+- FYI (loop 14, still true): while background subagents run, wait rounds count against the loop budget. Circuit breaker + mandatory progress.md commits per round prevent a silent burn. Budget wrap-up no longer opens or readies a PR.
 
 The loop adds to this list and keeps going; it never stops to ask. Format: what — which screen — why.
 
@@ -498,4 +498,10 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 loop 187: P2.1 still BLOCKED (Other Models usage limit). Did not relaunch. Waiting for Karan yes.
 - 2026-12-01 loop 188: P2.1 still BLOCKED (Other Models usage limit). Did not relaunch. Waiting for Karan yes. Budget exhausted (188/188) — stop loop; relaunch analysts only after Karan yes when Other Models limit clears.
 - 2026-12-01 loop 189 (budget 188 reached): wrote docs/okvevo/ui-revamp/REPORT.md; running P10 cleanup (remove loop machinery, push, PR into staging).
-- ALL_PHASES_DONE (budget wrap-up; P2–P9 and P10.1–P10.4 incomplete — see REPORT.md).
+- ERRONEOUS (budget wrap-up): prior line claimed ALL_PHASES_DONE — P2–P9 and P10.1–P10.4 were incomplete. Ignored on restart; real ALL_PHASES_DONE only when every checklist item is [x].
+- 2026-12-01 restart: PR #103 converted to draft; reverted cleanup `3626ca0f23`; restored loop/guard/agents/progress; deleted stale `ui-revamp-children.mjs`; re-registered `Nia/.cursor/hooks.json` (bak created) and agent symlinks (`model: inherit` confirmed).
+- 2026-12-01 restart circuit breaker: `.cursor/ui-revamp/cb` (gitignored); 3 consecutive same-HEAD stops → CIRCUIT OPEN + `{}` (no P10/REPORT/PR); budget wrap-up logs remaining work, pushes branch, `{}` only; follow-up requires every round to commit progress.md tick + run-log line (check-only rounds included) and `model: inherit` for all Tasks.
+- 2026-12-01 restart self-test: unarmed `{}`; armed follow-up mentions inherit + progress commit; other id `{}`; aborted `{}`; 3 same-HEAD stops → CIRCUIT OPEN `{}`; simulated commit / check-only tick resets streak to 0; budget wrap `{}`; guard deny force-push and subagent `git clean`, allow `git status` and other chats.
+- 2026-12-01 restart budget: N = 80 unchecked; loop_limit = max(120, 2×80+10) = 170 (`Nia/.cursor/hooks.json`); BUDGET = 160 (`.cursor/ui-revamp/budget`).
+
+
