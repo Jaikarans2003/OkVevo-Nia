@@ -120,7 +120,7 @@ function SudoDialog({ sessionId }: { sessionId: string | null }) {
 
   return (
     <Dialog onOpenChange={onOpenChange} open>
-      <DialogContent blurBackdrop={false} showCloseButton={false}>
+      <DialogContent blurBackdrop={false} data-prompt-overlay="sudo" showCloseButton={false}>
         <DialogHeader>
           <DialogTitle icon={Lock}>{copy.sudoTitle}</DialogTitle>
           <DialogDescription>{request.description ?? copy.sudoDesc}</DialogDescription>
@@ -131,6 +131,7 @@ function SudoDialog({ sessionId }: { sessionId: string | null }) {
             <LogView
               aria-label={t.assistant.approval.command}
               className="max-h-48 text-xs text-foreground"
+              data-prompt-command=""
               role="region"
               tabIndex={0}
             >
@@ -145,6 +146,7 @@ function SudoDialog({ sessionId }: { sessionId: string | null }) {
 
         <form className="grid gap-3" onSubmit={onSubmit}>
           <Input
+            autoComplete="current-password"
             autoFocus
             disabled={submitting}
             onChange={event => setPassword(event.target.value)}
@@ -235,7 +237,7 @@ function SecretDialog({ sessionId }: { sessionId: string | null }) {
 
   return (
     <Dialog onOpenChange={onOpenChange} open>
-      <DialogContent showCloseButton={false}>
+      <DialogContent data-prompt-overlay="secret" showCloseButton={false}>
         <DialogHeader>
           <DialogTitle icon={KeyRound}>{request.envVar || copy.secretTitle}</DialogTitle>
           <DialogDescription>{request.prompt || copy.secretDesc}</DialogDescription>
@@ -243,6 +245,7 @@ function SecretDialog({ sessionId }: { sessionId: string | null }) {
 
         <form className="grid gap-3" onSubmit={onSubmit}>
           <Input
+            autoComplete="off"
             autoFocus
             disabled={submitting}
             onChange={event => setValue(event.target.value)}
@@ -323,7 +326,7 @@ function VaultUnlockDialog({ sessionId }: { sessionId: string | null }) {
 
   return (
     <Dialog onOpenChange={open => !open && !submitting && void send('')} open>
-      <DialogContent showCloseButton={false}>
+      <DialogContent data-prompt-overlay="vault-unlock" showCloseButton={false}>
         <DialogHeader>
           <DialogTitle icon={ShieldLock}>{copy.vaultUnlockTitle(request.displayName)}</DialogTitle>
           <DialogDescription>{copy.vaultUnlockDesc(request.displayName)}</DialogDescription>
@@ -421,7 +424,7 @@ function VaultSaveLoginDialog({ sessionId }: { sessionId: string | null }) {
 
   return (
     <Dialog onOpenChange={open => !open && !submitting && void send('')} open>
-      <DialogContent showCloseButton={false}>
+      <DialogContent data-prompt-overlay="vault-save" showCloseButton={false}>
         <DialogHeader>
           <DialogTitle icon={ShieldLock}>{copy.vaultSaveTitle(request.site)}</DialogTitle>
           <DialogDescription>{copy.vaultSaveDesc(request.origin)}</DialogDescription>
@@ -532,7 +535,7 @@ function VaultCodeDialog({ sessionId }: { sessionId: string | null }) {
 
   return (
     <Dialog onOpenChange={open => !open && !submitting && void send('')} open>
-      <DialogContent showCloseButton={false}>
+      <DialogContent data-prompt-overlay="vault-code" showCloseButton={false}>
         <DialogHeader>
           <DialogTitle icon={ShieldLock}>{copy.vaultCodeTitle(request.site)}</DialogTitle>
           <DialogDescription>{copy.vaultCodeDesc(request.site)}</DialogDescription>

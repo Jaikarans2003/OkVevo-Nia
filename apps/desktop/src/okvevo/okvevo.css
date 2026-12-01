@@ -1092,6 +1092,68 @@
 }
 
 /*
+ * Prompt overlays + approval-mode menu (P8.4). Restyle only; password fields
+ * stay type=password; never log secret values.
+ */
+[data-slot='dialog-content'][data-prompt-overlay] {
+  font-family: var(--okvevo-font-sans-stack);
+  border-radius: var(--okvevo-radius-lg);
+  background: var(--okvevo-surface-overlay);
+  color: var(--okvevo-text-primary);
+  --ui-text-primary: var(--okvevo-text-primary);
+  --ui-text-secondary: var(--okvevo-text-secondary);
+  --ui-text-tertiary: var(--okvevo-text-tertiary);
+  --muted-foreground: var(--okvevo-text-tertiary);
+  box-shadow: var(--okvevo-shadow-dialog);
+  max-width: 28rem;
+}
+
+[data-slot='dialog-content'][data-prompt-overlay] [data-slot='dialog-title'] {
+  font: 500 17px/22px var(--okvevo-font-sans-stack); /* type-title */
+  color: var(--okvevo-text-primary);
+}
+
+[data-slot='dialog-content'][data-prompt-overlay] [data-slot='dialog-description'] {
+  font: var(--okvevo-type-ui);
+  color: var(--okvevo-text-secondary);
+}
+
+[data-slot='dialog-content'][data-prompt-overlay='sudo'] [data-slot='log-view'],
+[data-slot='dialog-content'][data-prompt-overlay='sudo'] [data-prompt-command] {
+  font: var(--okvevo-type-mono);
+  background: var(--okvevo-surface-sunken);
+  border-radius: var(--okvevo-radius-xs);
+  color: var(--okvevo-text-primary);
+}
+
+[data-slot='dialog-content'][data-prompt-overlay] input[type='password'] {
+  font-family: var(--okvevo-font-sans-stack);
+  border-radius: var(--okvevo-radius-sm);
+  background: var(--okvevo-surface-sunken);
+  border-color: var(--okvevo-line-subtle);
+  color: var(--okvevo-text-primary);
+  min-height: 36px;
+}
+
+[data-slot='dialog-content'][data-prompt-overlay] .text-muted-foreground {
+  color: var(--okvevo-text-tertiary);
+}
+
+.okvevo-approval-mode-menu,
+[data-slot='approval-mode-menu'] {
+  font-family: var(--okvevo-font-sans-stack);
+  --ui-text-tertiary: var(--okvevo-text-tertiary);
+  --chrome-action-hover: var(--okvevo-surface-hover);
+  border-radius: var(--okvevo-radius-md);
+}
+
+.okvevo-approval-mode-menu [data-slot='dropdown-menu-radio-item'],
+.okvevo-approval-mode-menu [role='menuitemradio'] {
+  min-height: 36px;
+  border-radius: var(--okvevo-radius-xs);
+}
+
+/*
  * Other plugin surfaces (P7.9, Addendum 3): Kanban board (K1–K4) + Bots
  * routines (B4) + MCP setup leaf (B7). Pet (B11) stays locked off. Theme via
  * page/pane slots; large Hermes shells waived.

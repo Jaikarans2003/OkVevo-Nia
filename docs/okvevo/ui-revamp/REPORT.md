@@ -41,5 +41,7 @@ Addendum 3 waives these Hermes shells for the theme-layer path. Later: rebuild a
 | Tool-run group / ticker | `components/assistant-ui/tool/fallback.tsx`, `tool/run-ticker.tsx` | Grouping behaviour reused; rewrite if summary/ticker IA must leave Hermes ToolRun |
 | TOOL_CARDS (TC1–TC7) | `clarify/core/shell.tsx`, `tool/delegate.tsx`, `catalog-install-tool.tsx`, `mcp-setup-tool.tsx`, `connector-tool.tsx`, `theme-picker/theme-tool.tsx`, `setup-beat/*`, `thread/message-parts.tsx` | Widget shells themed via slots; rewrite if cards must leave WIDGET_SHELL / Hermes offer IA |
 | Approval card | `components/assistant-ui/tool/approval.tsx` | CardStack + choice menu host; rewrite if approval IA must leave Hermes queue/swipe |
+| Prompt overlays | `components/prompt-overlays.tsx` | Sudo/secret/vault dialogs; rewrite if prompt IA must leave Dialog host |
+| Approval-mode menu | `app/shell/approval-mode-menu.tsx` | Statusbar mode chip; rewrite if mode picker must leave statusbar menu |
 
 P6–P8 should prefer the same theme-layer order; add new waiver rows here when a large Hermes shell is intentionally not overridden.

@@ -379,6 +379,8 @@ corresponding list **exactly**.
 - `apps/desktop/src/components/assistant-ui/connector-tool.tsx` — P8.2: `data-tool-card=manage_connections`
 - `apps/desktop/src/components/assistant-ui/thread/message-parts.tsx` — P8.2: image_generate `tool-card` wrap
 - `apps/desktop/src/components/assistant-ui/tool/approval.tsx` — P8.3: headline + mono command + Smart DENY risk attr; Phosphor Terminal; drop Nous shadow/stroke; shell waived
+- `apps/desktop/src/components/prompt-overlays.tsx` — P8.4: `data-prompt-overlay` on sudo/secret/vault dialogs; password autocomplete; shell waived
+- `apps/desktop/src/app/shell/approval-mode-menu.tsx` — P8.4: `okvevo-approval-mode-menu` + `approval-mode-menu` slot; shell waived
 
 
 
