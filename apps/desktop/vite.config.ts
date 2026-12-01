@@ -247,6 +247,8 @@ export default defineConfig(({ command }) => ({
     alias: {
       '@/debug/dev-only': debugEntry(command, process.env as Record<string, string>),
       '@': path.resolve(__dirname, './src'),
+      // Banned Lucide: only Puzzle was imported; shim re-exports Phosphor PuzzlePiece.
+      'lucide-react': path.resolve(__dirname, './src/okvevo/shims/lucide-react.ts'),
       '@hermes/plugin-sdk': path.resolve(__dirname, './src/sdk/index.ts'),
       '@hermes/shared/billing': path.resolve(__dirname, '../shared/src/billing-types.ts'),
       '@hermes/shared/color': path.resolve(__dirname, '../shared/src/color.ts'),

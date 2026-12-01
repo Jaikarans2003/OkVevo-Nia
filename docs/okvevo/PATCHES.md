@@ -37,6 +37,7 @@ to `apps/desktop/src/`. Empty until Phase 4+ lands real overrides.
 
 <!-- okvevo-overrides -->
 - `lib/icons.ts` — blob `0dd5627e6b0c6bf7bffa33db6333af71eb027de6`
+- `components/ui/codicon.tsx` — blob `59eadaf733baf8c11eb2c1bca851ff80056a1233`
 <!-- /okvevo-overrides -->
 
 ## UI/packaging deltas
@@ -353,7 +354,7 @@ corresponding list **exactly**.
 - `apps/desktop/src/themes/request.test.tsx`
 - `apps/desktop/src/themes/skin.ts`
 - `apps/desktop/src/vite-env.d.ts`
-- `apps/desktop/vite.config.ts` — registers `okvevoOverridesPlugin()` (pre) for UI shadow overrides
+- `apps/desktop/vite.config.ts` — registers `okvevoOverridesPlugin()` (pre) for UI shadow overrides; aliases `lucide-react` → `src/okvevo/shims/lucide-react.ts` (Phosphor PuzzlePiece)
 - `apps/desktop/vitest.config.ts`
 - `apps/desktop/src/okvevo/fonts/` — Ubuntu + Ubuntu Mono woff2, UFL.txt, SHA256SUMS (local only)
 - `apps/desktop/src/okvevo/fonts-integrity.test.ts`
