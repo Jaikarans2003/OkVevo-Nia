@@ -195,7 +195,7 @@ Paths relative to `apps/desktop/src/`. Styling = OkVevo tokens + `okvevo.css`; f
 - `components/model-picker.tsx` — large dialog logic; theme via CSS + Dialog/Command overrides
 - `app/shell/statusbar-controls.tsx` — item/controller logic; `[data-slot=statusbar]` CSS bridge
 - `app/shell/system-resources-statusbar.tsx` — meters; accent via CSS `--ui-accent` remap
-- `plugins/hermes-bots/bot-row.tsx` — Bots roster rows; theme via `[data-slot=bots-roster]` CSS (P6.1)
+- `plugins/hermes-bots/bot-row.tsx` — Bots roster rows; theme via `[data-slot=bots-roster]` CSS (P6.1); DM preview flag `data-bot-dm` (P6.6)
 - `plugins/hermes-bots/roster-pane.tsx` — Bots roster host; `data-slot=bots-roster-pane` + CSS sunken (P6.1)
 - `plugins/hermes-bots/roster-pane-toolbar.tsx` — Bots roster toolbar; theme via CSS `--ui-*` (P6.1)
 - `plugins/hermes-bots/edit-profile-dialog.tsx` — Bot profile dialog; `data-slot=bots-bot-profile` + max-w-md micro edit (P6.2)
@@ -223,7 +223,8 @@ Paths relative to `apps/desktop/src/`. Styling = OkVevo tokens + `okvevo.css`; f
   - Loop 4/160: theme `[data-slot=bots-canonical-chat-empty]` (Wordmark + type-chat); live turns reuse P5 thread/composer; waive chat-empty. Vitest bots-canonical-chat.
 - [x] P6.5 Group chat.
   - Loop 5/160: bots-group-chat / header / details(290) / group-row slots + avatar-stack + room-composer CSS; waive workspace/view/room-ui/row/details/header. Vitest bots-group-chat.
-- [ ] P6.6 Bot DMs.
+- [x] P6.6 Bot DMs.
+  - Loop 6/160: structure-only — same roster+canonical chat; `data-bot-dm` / preview CSS on bot-to-bot rows. Vitest bots-dms.
 - [ ] P6.7 Screen pane.
 - [ ] P6.8 Skills hub.
 - [ ] P6.9 Mentions.
@@ -639,5 +640,6 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 loop 3/160: P6.3 Create dialog PASS — bots-create-dialog slot + preview 80; shared picker CSS with profile; waived create-dialog. Next: P6.4.
 - 2026-12-01 loop 4/160: P6.4 Canonical chat PASS — bots-canonical-chat-empty CSS; live turns reuse P5; waived chat-empty. Next: P6.5.
 - 2026-12-01 loop 5/160: P6.5 Group chat PASS — bots-group-chat/header/details/row slots + avatar-stack/composer CSS. Next: P6.6.
+- 2026-12-01 loop 6/160: P6.6 Bot DMs PASS — data-bot-dm preview CSS; layout reuses P6.1/P6.4. Next: P6.7.
 
 

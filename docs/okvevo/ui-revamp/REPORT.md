@@ -19,5 +19,6 @@ Addendum 3 waives these Hermes shells for the theme-layer path. Later: rebuild a
 | Create bot | `plugins/hermes-bots/create-dialog.tsx` (shares `avatar-picker.tsx`) | Large create/advanced host; rewrite if create flow structure must diverge from Hermes |
 | Canonical bot chat | `plugins/hermes-bots/chat-empty.tsx` | Empty splash only; rewrite if bots need a distinct identity-pill header vs Sessions chrome |
 | Group chat | `plugins/hermes-bots/canonical-group-workspace.tsx`, `group-chat-view.tsx`, `group-room-ui.tsx`, `canonical-group-row.tsx`, `canonical-group-details.tsx`, `canonical-group-header.tsx` | Structure-only in refs; rewrite if member braid / header pill must diverge further |
+| Bot DMs | `plugins/hermes-bots/bot-row.tsx` (flag only; chat = canonical) | Spec: data distinction not a layout; rewrite only if DMs need a dedicated surface |
 
 P6–P8 should prefer the same theme-layer order; add new waiver rows here when a large Hermes shell is intentionally not overridden.

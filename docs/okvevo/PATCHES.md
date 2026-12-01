@@ -316,7 +316,7 @@ corresponding list **exactly**.
 - `apps/desktop/src/app/shell/system-resources-statusbar.tsx` — Addendum 3 waived shell: accent via CSS `--ui-accent` remap
 - `apps/desktop/src/plugins/hermes-bots/plugin.tsx` — P6.1 roster column width `260px`→`300px` (DESIGN §11.2 / REFERENCE-SPEC-bots)
 - `apps/desktop/src/plugins/hermes-bots/roster-pane.tsx` — P6.1 micro edit: `data-slot=bots-roster-pane` for sunken CSS chrome
-- `apps/desktop/src/plugins/hermes-bots/bot-row.tsx` — Addendum 3 waived shell: row chrome via `[data-slot=bots-roster] [data-roster-key]` CSS
+- `apps/desktop/src/plugins/hermes-bots/bot-row.tsx` — Addendum 3 waived shell: row chrome via `[data-slot=bots-roster] [data-roster-key]` CSS; P6.6 micro edit: `data-bot-dm` / `data-bot-dm-preview` when preview is bot-to-bot (same layout as 1:1)
 - `apps/desktop/src/plugins/hermes-bots/roster-pane-toolbar.tsx` — Addendum 3 waived shell: toolbar via CSS `--ui-*` remap
 - `apps/desktop/src/plugins/hermes-bots/edit-profile-dialog.tsx` — P6.2 micro edit: `data-slot=bots-bot-profile` + basic width `max-w-md` (DESIGN §11.2); advanced config waived via CSS
 - `apps/desktop/src/plugins/hermes-bots/avatar-picker.tsx` — Addendum 3 waived shell: shape/swatch chrome via `[data-slot=bots-bot-profile]` / `[data-slot=bots-create-dialog]` CSS

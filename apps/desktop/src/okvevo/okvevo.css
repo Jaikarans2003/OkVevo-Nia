@@ -483,6 +483,17 @@
 }
 
 /*
+ * Bot DMs (P6.6, Addendum 3): structure-only — same shell as roster +
+ * canonical chat. DM is a data flag on the row (bot-to-bot preview), not a
+ * separate layout. Unread dots stay SessionStatusDot; open path is P6.4.
+ */
+[data-roster-key][data-bot-dm] [data-bot-dm-preview] {
+  font: var(--okvevo-type-caption);
+  font-style: italic;
+  color: var(--okvevo-text-secondary);
+}
+
+/*
  * Session rail (P5.5): bridge shadcn sidebar-* + upstream --ui-sidebar-* into
  * DESIGN-OKVEVO surfaces so unreshadowed shell chrome still reads OkVevo.
  */
