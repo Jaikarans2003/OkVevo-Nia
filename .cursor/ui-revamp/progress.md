@@ -122,7 +122,8 @@ Rule: subagents run in parallel only for independent read-only work or work with
   - Loop 23: copied prepared woff2 + UFL + SHA256SUMS into `apps/desktop/src/okvevo/fonts/`; SHA256 **8/8** ok; `@font-face` + `--okvevo-font-sans/mono` in `okvevo.css`. Vitest fonts-integrity + okvevo-css.
 - [x] P3.7 Remove Collapse, JetBrains Mono and the system stack from every rendered family via `okvevo.css` and preset font values (mono stack `styles.css:481-488`, CJK stacks `:1876-1884`, Collapse uses `:96-100`, `:2023`). Keep only glyph-coverage fallbacks after Ubuntu (color emoji, CJK).
   - Loop 24: `DEFAULT_TYPOGRAPHY` → Ubuntu / Ubuntu Mono + CJK + emoji only; `okvevo.css` overrides `--dt-font-*`, `.wordmark`, CJK composer, intro splash. `styles.css` untouched. Boot-failure Collapse left for P7.5. Vitest presets+okvevo-css **36/36**.
-- [ ] P3.8 Verify: app builds, every screen renders with only colors and fonts changed; vitest and contract spec pass apart from expected screenshot diffs; override SHA check passes.
+- [x] P3.8 Verify: app builds, every screen renders with only colors and fonts changed; vitest and contract spec pass apart from expected screenshot diffs; override SHA check passes.
+  - Loop 25: `npm run build` ok (Ubuntu woff2 + `#ff6d1f` + `--okvevo-font-sans` in dist CSS; no layout overrides yet). `check_overrides` ok (0 overrides). Contrast 34/34. P3 vitest presets+okvevo+boot-palette **48/48**. UI contract **5 pass / 1 fail** — sign-in screenshot only (same stale darwin baseline as P1; expected until P9 regenerate). Full `src/themes/` vitest still carries pre-existing mode/profile failures (staging baseline 156); not introduced by P3.
 - [ ] P3 end: judge PASS → commit → push `okvevo`.
 
 ## P4 — Icons and motion
@@ -538,5 +539,6 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 loop 22/160: P3.5 done — brand+preset synced to OkVevo-Web (#ff6d1f etc.); presets.test 34/34. Next: P3.6.
 - 2026-12-01 loop 23/160: P3.6 done — Ubuntu/Ubuntu Mono woff2 + UFL under src/okvevo/fonts; @font-face in okvevo.css. Next: P3.7.
 - 2026-12-01 loop 24/160: P3.7 done — rendered stacks Ubuntu-only (+ CJK/emoji); CSS overrides for wordmark/CJK/dt-font. Next: P3.8.
+- 2026-12-01 loop 25/160: P3.8 PASS — build + check_overrides + contrast + P3 vitest 48/48; contract 5/1 (sign-in screenshot expected). Next: P3 end (judge).
 
 
