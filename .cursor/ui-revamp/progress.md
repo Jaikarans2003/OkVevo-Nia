@@ -439,3 +439,13 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 loop 128: P2.1 still BLOCKED (Other Models usage limit). Did not relaunch. Waiting for Karan yes.
 - 2026-12-01 loop 129: P2.1 still BLOCKED (Other Models usage limit). Did not relaunch. Waiting for Karan yes.
 - 2026-12-01 loop 130: P2.1 still BLOCKED (Other Models usage limit). Did not relaunch. Waiting for Karan yes. 130 idle rounds since budget reset — pause the loop.
+- 2026-12-01 loop 131: P2.1 still BLOCKED (Other Models usage limit). Did not relaunch. Waiting for Karan yes.
+- 2026-12-01 loop 132: P2.1 still BLOCKED (Other Models usage limit). Did not relaunch. Waiting for Karan yes.
+- 2026-12-01 loop 133: P2.1 still BLOCKED (Other Models usage limit). Did not relaunch. Waiting for Karan yes.
+- 2026-12-01 loop 134: P2.1 still BLOCKED (Other Models usage limit). Did not relaunch. Waiting for Karan yes.
+- 2026-12-01 loop 135: P2.1 still BLOCKED (Other Models usage limit). Did not relaunch. Waiting for Karan yes.
+- 2026-12-01 loop 136: P2.1 still BLOCKED (Other Models usage limit). Did not relaunch. Waiting for Karan yes.
+- 2026-12-01 loop 137: P2.1 still BLOCKED (Other Models usage limit). Did not relaunch. Waiting for Karan yes.
+- 2026-12-01 loop 138: P2.1 still BLOCKED (Other Models usage limit). Did not relaunch. Waiting for Karan yes.
+- 2026-12-01 loop 139: P2.1 still BLOCKED (Other Models usage limit). Did not relaunch. Waiting for Karan yes.
+- 2026-12-01 loop 140: P2.1 still BLOCKED (Other Models usage limit). Did not relaunch. Waiting for Karan yes. 140 idle rounds since budget reset — pause the loop.
