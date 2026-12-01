@@ -75,6 +75,7 @@
   --okvevo-text-primary: #e4ddd8;
   --okvevo-text-secondary: #bcb2a9;
   --okvevo-text-tertiary: #a8a09a;
+  --okvevo-text-muted: #8a827b;
   --okvevo-text-on-accent: #2b2b2b;
 
   /* —— Accent / lines (website orange #ff6d1f wins over #ff6f20) —— */
@@ -166,6 +167,11 @@
   --conversation-scaffold-text: var(--okvevo-text-secondary);
   --conversation-scaffold-meta: var(--okvevo-text-muted);
   --tool-row-gap: 0.375rem;
+
+  /* TOOL_CARDS widget fill (P8.2) — rounded-3xl shells read this. */
+  --ui-widget-surface-background: var(--okvevo-surface-raised);
+  --ui-bg-editor: var(--okvevo-surface-canvas);
+  --ui-bg-quaternary: var(--okvevo-surface-sunken);
 }
 
 /* Selection: orange fill, charcoal text (DESIGN §8). */
@@ -974,6 +980,57 @@
 
 [data-slot='tool-block'][data-tool-pending] .shimmer {
   color: var(--okvevo-text-muted);
+}
+
+/*
+ * Tool-run groups + TOOL_CARDS (P8.2, DESIGN §13.1). Consecutive activity
+ * collapses under ToolRunHeader; cards keep WIDGET_SHELL radius via tokens.
+ */
+[data-slot='tool-block'][data-tool-group] {
+  --conversation-scaffold-text: var(--okvevo-text-secondary);
+  --conversation-scaffold-meta: var(--okvevo-text-muted);
+}
+
+[data-slot='tool-run-header'] {
+  font-family: var(--okvevo-font-sans-stack);
+  color: var(--okvevo-text-secondary);
+  min-height: 28px;
+}
+
+[data-slot='tool-run-header'] .shimmer {
+  color: var(--okvevo-text-muted);
+}
+
+[data-slot='tool-ticker'] {
+  font-family: var(--okvevo-font-sans-stack);
+  color: var(--okvevo-text-secondary);
+}
+
+[data-slot='tool-card'],
+[data-slot='clarify-inline'],
+[data-tool-card] {
+  font-family: var(--okvevo-font-sans-stack);
+  --ui-text-primary: var(--okvevo-text-primary);
+  --ui-text-secondary: var(--okvevo-text-secondary);
+  --ui-text-tertiary: var(--okvevo-text-tertiary);
+  --ui-widget-surface-background: var(--okvevo-surface-raised);
+  --ui-bg-quaternary: var(--okvevo-surface-sunken);
+  --ui-stroke-tertiary: var(--okvevo-line-subtle);
+}
+
+[data-slot='tool-card'],
+[data-slot='clarify-inline'],
+[data-slot='connector-card'] {
+  border-radius: var(--okvevo-radius-lg);
+}
+
+[data-tool-card='delegate_task'] {
+  --conversation-scaffold-text: var(--okvevo-text-secondary);
+}
+
+[data-tool-card='image_generate'] {
+  border-radius: var(--okvevo-radius-md);
+  overflow: hidden;
 }
 
 /*

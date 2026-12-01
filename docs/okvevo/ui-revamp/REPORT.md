@@ -38,5 +38,7 @@ Addendum 3 waives these Hermes shells for the theme-layer path. Later: rebuild a
 | Sidebar empty/error | `app/chat/sidebar/section-states.tsx` | Hermes list chrome; rewrite if empties must leave sidebar row geometry |
 | Page loader | `components/page-loader.tsx` | Centered Loader host; rewrite if loading must leave rose-curve |
 | Tool-call row | `components/assistant-ui/tool/fallback.tsx` | Large tool/IO host; rewrite if row chrome must leave Scaffold/Disclosure geometry |
+| Tool-run group / ticker | `components/assistant-ui/tool/fallback.tsx`, `tool/run-ticker.tsx` | Grouping behaviour reused; rewrite if summary/ticker IA must leave Hermes ToolRun |
+| TOOL_CARDS (TC1–TC7) | `clarify/core/shell.tsx`, `tool/delegate.tsx`, `catalog-install-tool.tsx`, `mcp-setup-tool.tsx`, `connector-tool.tsx`, `theme-picker/theme-tool.tsx`, `setup-beat/*`, `thread/message-parts.tsx` | Widget shells themed via slots; rewrite if cards must leave WIDGET_SHELL / Hermes offer IA |
 
 P6–P8 should prefer the same theme-layer order; add new waiver rows here when a large Hermes shell is intentionally not overridden.

@@ -890,7 +890,7 @@ function ToolRunHeader({
   summary: string
 }) {
   return (
-    <div data-conversation-scaffold="" data-tool-summary="">
+    <div data-conversation-scaffold="" data-slot="tool-run-header" data-tool-summary="">
       <ScaffoldRow
         onToggle={onToggle}
         open={open}
@@ -1048,6 +1048,7 @@ const ToolRun: FC<PropsWithChildren<{ endIndex: number; startIndex: number }>> =
         className="grid min-w-0 max-w-full gap-(--tool-row-gap) overflow-hidden"
         data-slot="tool-block"
         data-tool-group=""
+        data-tool-live={live ? '' : undefined}
         inert={collapsed}
         initial={currentTurn && approvalActivity && messageRunning && !reduced ? { height: 0 } : false}
         ref={enterRef}

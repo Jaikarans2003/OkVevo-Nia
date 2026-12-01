@@ -368,6 +368,16 @@ corresponding list **exactly**.
 - `apps/desktop/src/okvevo/overrides/app/overlays/panel.tsx` — P7.10: `data-slot=panel-empty`
 - `apps/desktop/src/i18n/en.ts` (+ de/fr/es storageCorrupt) — P7.10: OkVevo copy for damaged session store
 - `apps/desktop/src/components/assistant-ui/tool/fallback.tsx` — P8.1: `data-tool-status`/`pending`; OkVevo state token status/diff/exit colors; shell waived
+- `apps/desktop/src/components/assistant-ui/tool/fallback.tsx` — P8.2: `tool-run-header` slot + `data-tool-live` on group host
+- `apps/desktop/src/components/assistant-ui/tool/run-ticker.tsx` — P8.2: `data-slot=tool-ticker`
+- `apps/desktop/src/components/assistant-ui/tool/delegate.tsx` — P8.2: OkVevo state tokens + `data-tool-card=delegate_task`
+- `apps/desktop/src/components/assistant-ui/catalog-install-tool.tsx` — P8.2: state tokens + `tool-card` / manage_catalog
+- `apps/desktop/src/components/assistant-ui/clarify/core/shell.tsx` — P8.2: `data-tool-card=clarify`
+- `apps/desktop/src/components/assistant-ui/theme-picker/theme-tool.tsx` — P8.2: `tool-card` / set_theme
+- `apps/desktop/src/components/assistant-ui/setup-beat/setup-beat-tool.tsx` (+ receipt) — P8.2: `tool-card` / setup_beat
+- `apps/desktop/src/components/assistant-ui/mcp-setup-tool.tsx` — P8.2: `data-tool-card=manage_connections`
+- `apps/desktop/src/components/assistant-ui/connector-tool.tsx` — P8.2: `data-tool-card=manage_connections`
+- `apps/desktop/src/components/assistant-ui/thread/message-parts.tsx` — P8.2: image_generate `tool-card` wrap
 
 
 
