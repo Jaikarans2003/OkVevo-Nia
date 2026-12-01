@@ -422,6 +422,28 @@
 }
 
 /*
+ * Canonical bot chat (P6.4, Addendum 3): empty state before first turn —
+ * bot face + Wordmark + type-chat hint on canvas. Live turns reuse P5
+ * thread/composer/bubble theme on `[data-slot=aui_thread-viewport]`.
+ */
+[data-slot='bots-canonical-chat-empty'] {
+  color: var(--okvevo-text-tertiary);
+  font-family: var(--okvevo-font-sans-stack);
+}
+
+[data-slot='bots-canonical-chat-empty'] .wordmark {
+  color: var(--okvevo-text-primary);
+  font-family: var(--okvevo-font-sans-stack);
+}
+
+[data-slot='bots-canonical-chat-empty'] p {
+  font: var(--okvevo-type-chat);
+  color: var(--okvevo-text-secondary);
+  max-width: 28rem;
+  margin-inline: auto;
+}
+
+/*
  * Session rail (P5.5): bridge shadcn sidebar-* + upstream --ui-sidebar-* into
  * DESIGN-OKVEVO surfaces so unreshadowed shell chrome still reads OkVevo.
  */

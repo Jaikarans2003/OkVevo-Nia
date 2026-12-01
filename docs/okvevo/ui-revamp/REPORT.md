@@ -17,5 +17,6 @@ Addendum 3 waives these Hermes shells for the theme-layer path. Later: rebuild a
 | Bots roster | `plugins/hermes-bots/bot-row.tsx`, `roster-pane.tsx`, `roster-pane-toolbar.tsx` | Grok-style rail already themed via CSS; rewrite if row structure must diverge from Hermes |
 | Bot profile | `plugins/hermes-bots/edit-profile-dialog.tsx`, `avatar-picker.tsx`, `profile-config.tsx` | OkVevo uses dialog (not Grok right rail); rewrite if structure must become a docked profile panel |
 | Create bot | `plugins/hermes-bots/create-dialog.tsx` (shares `avatar-picker.tsx`) | Large create/advanced host; rewrite if create flow structure must diverge from Hermes |
+| Canonical bot chat | `plugins/hermes-bots/chat-empty.tsx` | Empty splash only; rewrite if bots need a distinct identity-pill header vs Sessions chrome |
 
 P6–P8 should prefer the same theme-layer order; add new waiver rows here when a large Hermes shell is intentionally not overridden.

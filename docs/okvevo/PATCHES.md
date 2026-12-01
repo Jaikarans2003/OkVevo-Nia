@@ -323,6 +323,7 @@ corresponding list **exactly**.
 - `apps/desktop/src/plugins/hermes-bots/profile-config.tsx` — Addendum 3 waived shell: advanced profile fields via CSS `--ui-*` remap
 - `apps/desktop/src/plugins/hermes-bots/create-dialog.tsx` — P6.3 micro edit: `data-slot=bots-create-dialog` + preview avatar `80` (DESIGN §11.2 / REFERENCE create 72–96); shell waived; `provisionOkvevoProfile` via plugin-sdk (plugin fence)
 - `apps/desktop/src/sdk/index.ts` — P6.3 re-export `provisionOkvevoProfile` so hermes-bots create-dialog stays behind the plugin fence
+- `apps/desktop/src/plugins/hermes-bots/chat-empty.tsx` — P6.4 micro edit: `data-slot=bots-canonical-chat-empty` (was `bot_chat_empty`); empty chrome via CSS; live turns reuse P5 thread/composer
 - `apps/desktop/src/components/assistant-ui/tool/fallback-model.test.ts`
 - `apps/desktop/src/components/boot-failure-overlay.test.tsx`
 - `apps/desktop/src/components/boot-failure-overlay.tsx`
