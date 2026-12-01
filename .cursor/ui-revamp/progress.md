@@ -95,8 +95,8 @@ Rule: subagents run in parallel only for independent read-only work or work with
 ## P2 — Design spec (clean-room)
 
 - [ ] P2.1 Parallel subagents (one message, wait for all): (a) `ui-reference-analyst`, target Claude → `REFERENCE-SPEC-sessions.md`; (b) `ui-reference-analyst`, target Grok Bot → `REFERENCE-SPEC-bots.md`; (c) readonly OkVevo-Web token extraction from `Nia/OkVevo-Web` (colors, fonts, radii, shadows, spacing, motion, each with file:line) plus a read of every design skill listed in `Nia/OkVevo-Web/skills-lock.json`.
-  - Token extractor `fd4cf82b` DONE (report in `p2-raw/c-token-report.md`); will refresh in parallel on restart.
-  - Prior run BLOCKED on Other Models pool (cleared 2026-12-01 restart): relaunching both analysts with `model: inherit` on Auto. Never open `references/evidence/`.
+  - Token extractor DONE (refreshed by `2026c3a2-48e9-4af5-97c6-a37f4a1ce7bb`): report in `p2-raw/c-token-report.md` — colors 98, fonts 6, radii 10, shadows 9, spacing 12, motion 18; 27 skills read.
+  - Analysts still running (`model: inherit`): Claude `89718674-6cb4-4541-918c-998d3c3661cc`, Grok Bot `3a32b595-0125-46fc-a7f6-efe02655bafc`. No REFERENCE-SPEC files yet. Never open `references/evidence/`.
 - [ ] P2.2 Check: `~/rea-work/okvevo-refs/` is gone; `git status --porcelain` shows no evidence or image file; both specs contain no copied strings, class names, colors or font names.
 - [ ] P2.3 Write `docs/okvevo/DESIGN-OKVEVO.md` (dark-only contract): color roles, type scale (Ubuntu / Ubuntu Mono only), radius, elevation, motion durations and easings, icon rules, component recipes, tool-call and approval recipes, scrollbars, tooltips. Inputs: the two specs, BRIEF-DRAFT, Karan's images, the token report only. Screens with no reference: derived from the website and skills, marked "needs Karan's review". Where the website and `brand/nia.json` differ, the website wins.
   - Partial (loop 16, while P2.1 ran): foundations §1–10 drafted in `docs/okvevo/DESIGN-OKVEVO.md` from the token report only (colors from the website `.dark` set, accent #ff6d1f, derived state/tertiary/control-line colors marked review, Ubuntu type scale, radius, elevation, motion, icons, focus/scrollbars/tooltips, toasts). 34/34 contrast pairs pass. §11–13 (layout, components, tool/approval recipes) wait for the two specs.
@@ -505,5 +505,6 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 restart budget: N = 80 unchecked; loop_limit = max(120, 2×80+10) = 170 (`Nia/.cursor/hooks.json`); BUDGET = 160 (`.cursor/ui-revamp/budget`).
 - 2026-12-01 restart arm: empty `.cursor/ui-revamp/ACTIVE` created; phase-start check OK (W locked on `feat/okvevo-ui-revamp`); `okvevo-ui-references/other/` absent.
 - 2026-12-01 restart P2.1: relaunched three parallel inherit Tasks — Claude analyst `89718674-6cb4-4541-918c-998d3c3661cc` → REFERENCE-SPEC-sessions.md; Grok Bot analyst `3a32b595-0125-46fc-a7f6-efe02655bafc` → REFERENCE-SPEC-bots.md; OkVevo-Web tokens `2026c3a2-48e9-4af5-97c6-a37f4a1ce7bb`. Waiting for all three. Never open `references/evidence/`.
+- 2026-12-01 restart: P2.1c tokens complete (`2026c3a2`); still waiting on both REFERENCE-SPEC analysts. Did not start P2.2.
 
 
