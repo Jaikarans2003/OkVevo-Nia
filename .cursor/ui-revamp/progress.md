@@ -506,5 +506,6 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 restart arm: empty `.cursor/ui-revamp/ACTIVE` created; phase-start check OK (W locked on `feat/okvevo-ui-revamp`); `okvevo-ui-references/other/` absent.
 - 2026-12-01 restart P2.1: relaunched three parallel inherit Tasks — Claude analyst `89718674-6cb4-4541-918c-998d3c3661cc` → REFERENCE-SPEC-sessions.md; Grok Bot analyst `3a32b595-0125-46fc-a7f6-efe02655bafc` → REFERENCE-SPEC-bots.md; OkVevo-Web tokens `2026c3a2-48e9-4af5-97c6-a37f4a1ce7bb`. Waiting for all three. Never open `references/evidence/`.
 - 2026-12-01 restart: P2.1c tokens complete (`2026c3a2`); still waiting on both REFERENCE-SPEC analysts. Did not start P2.2.
+- 2026-12-01 loop 1/160: next item P2.1 still in flight — Claude `89718674` and Grok Bot `3a32b595` mid-tool (no REFERENCE-SPEC files yet; tokens already done). W locked; `other/` absent. Did not relaunch. Did not start P2.2.
 
 
