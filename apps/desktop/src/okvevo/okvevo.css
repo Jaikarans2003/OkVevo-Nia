@@ -494,6 +494,38 @@
 }
 
 /*
+ * Screen pane (P6.7, Addendum 3): remote-desktop chrome — raised toolbar,
+ * hero/portal cards on OkVevo borders/radii; pixel canvas stays black.
+ * State chips keep semantic hues via --okvevo-state-* remaps below.
+ */
+[data-slot='bots-screen-pane'] {
+  background: var(--okvevo-surface-canvas);
+  color: var(--okvevo-text-primary);
+  font-family: var(--okvevo-font-sans-stack);
+}
+
+[data-slot='bots-screen-toolbar'] {
+  border-color: var(--okvevo-line-subtle);
+  background: var(--okvevo-surface-raised);
+  color: var(--okvevo-text-secondary);
+}
+
+[data-slot='bots-screen-toolbar'] .font-medium {
+  color: var(--okvevo-text-primary);
+}
+
+[data-slot='bots-screen-hero'] {
+  border-radius: var(--okvevo-radius-lg);
+  border-color: var(--okvevo-line-subtle);
+}
+
+[data-slot='bots-screen-portal'] {
+  border-radius: var(--okvevo-radius-sm);
+  border-color: var(--okvevo-line-subtle);
+  color: var(--okvevo-text-primary);
+}
+
+/*
  * Session rail (P5.5): bridge shadcn sidebar-* + upstream --ui-sidebar-* into
  * DESIGN-OKVEVO surfaces so unreshadowed shell chrome still reads OkVevo.
  */

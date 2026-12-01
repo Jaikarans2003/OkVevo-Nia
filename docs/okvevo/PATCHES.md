@@ -330,6 +330,9 @@ corresponding list **exactly**.
 - `apps/desktop/src/plugins/hermes-bots/canonical-group-row.tsx` — P6.5 micro edit: `data-slot=bots-group-row` for roster taller-row CSS
 - `apps/desktop/src/plugins/hermes-bots/canonical-group-details.tsx` — P6.5 micro edit: `data-slot=bots-group-details` + CSS width 290
 - `apps/desktop/src/plugins/hermes-bots/canonical-group-header.tsx` — Addendum 3 waived shell: header composed from RoomHeader CSS
+- `apps/desktop/src/plugins/hermes-bots/screen-pane.tsx` — P6.7 micro edit: `data-slot=bots-screen-pane` / `bots-screen-toolbar`; canvas stays black; shell waived
+- `apps/desktop/src/plugins/hermes-bots/screen-hero.tsx` — P6.7 micro edit: `data-slot=bots-screen-hero`; shell waived
+- `apps/desktop/src/plugins/hermes-bots/screen-portal.tsx` — P6.7 micro edit: `data-slot=bots-screen-portal`; shell waived
 - `apps/desktop/src/components/assistant-ui/tool/fallback-model.test.ts`
 - `apps/desktop/src/components/boot-failure-overlay.test.tsx`
 - `apps/desktop/src/components/boot-failure-overlay.tsx`

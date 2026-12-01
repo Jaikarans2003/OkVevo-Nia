@@ -209,6 +209,9 @@ Paths relative to `apps/desktop/src/`. Styling = OkVevo tokens + `okvevo.css`; f
 - `plugins/hermes-bots/canonical-group-row.tsx` — Group roster row; `data-slot=bots-group-row` (P6.5)
 - `plugins/hermes-bots/canonical-group-details.tsx` — Member details rail; `data-slot=bots-group-details` (P6.5)
 - `plugins/hermes-bots/canonical-group-header.tsx` — Group header host; theme via RoomHeader CSS (P6.5)
+- `plugins/hermes-bots/screen-pane.tsx` — Bot screen viewer; `bots-screen-pane` / toolbar slots (P6.7)
+- `plugins/hermes-bots/screen-hero.tsx` — Screen hero card; `bots-screen-hero` (P6.7)
+- `plugins/hermes-bots/screen-portal.tsx` — Screen portal chip; `bots-screen-portal` (P6.7)
 <!-- /shell-waiver -->
 
 ## P6 — Bots (Grok-style structure, from `references/bots`)
@@ -225,7 +228,8 @@ Paths relative to `apps/desktop/src/`. Styling = OkVevo tokens + `okvevo.css`; f
   - Loop 5/160: bots-group-chat / header / details(290) / group-row slots + avatar-stack + room-composer CSS; waive workspace/view/room-ui/row/details/header. Vitest bots-group-chat.
 - [x] P6.6 Bot DMs.
   - Loop 6/160: structure-only — same roster+canonical chat; `data-bot-dm` / preview CSS on bot-to-bot rows. Vitest bots-dms.
-- [ ] P6.7 Screen pane.
+- [x] P6.7 Screen pane.
+  - Loop 7/160: bots-screen-pane/toolbar/hero/portal slots + raised toolbar / radius CSS; canvas stays black; waive screen-pane/hero/portal. Vitest bots-screen-pane.
 - [ ] P6.8 Skills hub.
 - [ ] P6.9 Mentions.
 - [ ] P6.10 Verify: every Bots surface renders and stays reachable; `check_overrides.mjs` passes.
@@ -641,5 +645,6 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 loop 4/160: P6.4 Canonical chat PASS — bots-canonical-chat-empty CSS; live turns reuse P5; waived chat-empty. Next: P6.5.
 - 2026-12-01 loop 5/160: P6.5 Group chat PASS — bots-group-chat/header/details/row slots + avatar-stack/composer CSS. Next: P6.6.
 - 2026-12-01 loop 6/160: P6.6 Bot DMs PASS — data-bot-dm preview CSS; layout reuses P6.1/P6.4. Next: P6.7.
+- 2026-12-01 loop 7/160: P6.7 Screen pane PASS — bots-screen-* slots + toolbar/hero/portal CSS. Next: P6.8.
 
 
