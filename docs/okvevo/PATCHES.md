@@ -298,7 +298,7 @@ corresponding list **exactly**.
 - `apps/desktop/src/lib/sibling-ws-url.ts`
 - `apps/desktop/src/lib/user-facing-error.ts`
 - `apps/desktop/src/lib/yolo-session.ts`
-- `apps/desktop/src/main.tsx`
+- `apps/desktop/src/main.tsx` — imports `okvevo/okvevo.css` immediately after `styles.css`
 - `apps/desktop/src/plugins/hermes-bots/canonical-chat.ts`
 - `apps/desktop/src/plugins/hermes-bots/canonical-group-locales.ts` — group-chat error copy names OkVevo in every locale
 - `apps/desktop/src/plugins/hermes-bots/canonical-group-send.ts`
@@ -354,6 +354,8 @@ corresponding list **exactly**.
 - `apps/desktop/src/vite-env.d.ts`
 - `apps/desktop/vite.config.ts` — registers `okvevoOverridesPlugin()` (pre) for UI shadow overrides
 - `apps/desktop/vitest.config.ts`
+- `apps/desktop/src/okvevo/okvevo.css` — global OkVevo tokens/bridges loaded after styles.css
+- `apps/desktop/src/okvevo/okvevo-css.test.ts`
 - `apps/desktop/src/okvevo/override-contract.ts` — type-level AssertOverrideContract / ExpectTrue helpers
 - `apps/desktop/src/okvevo/override-contract.test.ts`
 - `apps/desktop/src/okvevo/overrides/.gitkeep` — override mirror root (empty until later phases)

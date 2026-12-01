@@ -1,5 +1,7 @@
 // Loaded by src/entry.ts once the machine's shared UI preferences hydrated.
 import './styles.css'
+// OkVevo skin after upstream styles (tokens + bridges). Do not edit styles.css.
+import './okvevo/okvevo.css'
 // Install the loopback browser host before any store/App modules evaluate.
 // Electron preload remains authoritative when its bridge already exists.
 import './lib/browser-desktop-bridge-install'

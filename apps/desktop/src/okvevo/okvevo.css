@@ -1,0 +1,116 @@
+/*
+ * OkVevo global skin — loaded after styles.css (see main.tsx).
+ * Do not edit upstream styles.css; put forks here.
+ *
+ * Token source: docs/okvevo/DESIGN-OKVEVO.md (website wins over brand/nia.json).
+ * Fonts (Ubuntu) land in P3.6–P3.7; preset hex sync in P3.5.
+ */
+
+:root {
+  /* —— Surfaces —— */
+  --okvevo-surface-sunken: #262626;
+  --okvevo-surface-canvas: #2b2b2b;
+  --okvevo-surface-raised: #333333;
+  --okvevo-surface-overlay: #383838;
+  --okvevo-surface-hover: #3d3d3d;
+  --okvevo-surface-selected: #424242;
+  --okvevo-scrim: rgb(0 0 0 / 60%);
+
+  /* —— Text —— */
+  --okvevo-text-primary: #e4ddd8;
+  --okvevo-text-secondary: #bcb2a9;
+  --okvevo-text-tertiary: #a8a09a;
+  --okvevo-text-on-accent: #2b2b2b;
+
+  /* —— Accent / lines (website orange #ff6d1f wins over #ff6f20) —— */
+  --okvevo-accent: #ff6d1f;
+  --okvevo-accent-hover: #ff8a4a;
+  --okvevo-accent-subtle: color-mix(in srgb, #ff6d1f 14%, transparent);
+  --okvevo-focus-ring: #ff6d1f;
+  --okvevo-line-subtle: #474747;
+  --okvevo-line-control: #878079;
+
+  /* —— States —— */
+  --okvevo-state-success: #8fb07a;
+  --okvevo-state-warning: #d6a645;
+  --okvevo-state-danger: #f08a72;
+  --okvevo-state-info: #6fb0a6;
+
+  /* —— Radius (raw px — bypass --radius-scalar for composer/bubbles/HUD) —— */
+  --okvevo-radius-xs: 6px;
+  --okvevo-radius-sm: 10px;
+  --okvevo-radius-md: 12px;
+  --okvevo-radius-lg: 16px;
+  --okvevo-radius-pill: 999px;
+
+  /* —— Elevation —— */
+  --okvevo-shadow-overlay: 0 8px 24px rgb(0 0 0 / 35%);
+  --okvevo-shadow-dialog: 0 20px 60px rgb(0 0 0 / 45%);
+
+  /* —— Motion —— */
+  --okvevo-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --okvevo-ease-move: cubic-bezier(0.3, 0.7, 0.2, 1);
+  --okvevo-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --okvevo-dur-instant: 0ms;
+  --okvevo-dur-fast: 120ms;
+  --okvevo-dur-base: 180ms;
+  --okvevo-dur-slow: 240ms;
+  --okvevo-dur-page: 320ms;
+
+  /* —— Type scale (family wired in P3.6/P3.7) —— */
+  --okvevo-type-caption: 500 11px/14px var(--okvevo-font-sans, ui-sans-serif, system-ui, sans-serif);
+  --okvevo-type-ui: 400 13px/18px var(--okvevo-font-sans, ui-sans-serif, system-ui, sans-serif);
+  --okvevo-type-chat: 400 15px/24px var(--okvevo-font-sans, ui-sans-serif, system-ui, sans-serif);
+  --okvevo-type-mono: 400 13px/20px var(--okvevo-font-mono, ui-monospace, monospace);
+
+  /*
+   * Bridge into upstream theme seeds so CSS that reads --theme-primary /
+   * --dt-* picks up OkVevo accent before the React theme context paints.
+   * Full surface remap stays in presets.ts (P3.5).
+   */
+  --theme-primary: var(--okvevo-accent);
+  --theme-ring: var(--okvevo-focus-ring);
+}
+
+/* Selection: orange fill, charcoal text (DESIGN §8). */
+::selection {
+  background: var(--okvevo-accent);
+  color: var(--okvevo-text-on-accent);
+}
+
+/* Keyboard focus: 2px ring, 2px offset (DESIGN §8). */
+:focus-visible {
+  outline: 2px solid var(--okvevo-focus-ring);
+  outline-offset: 2px;
+}
+
+/*
+ * Radius-sensitive shells: set unscaled radii so --radius-scalar cannot
+ * shrink composer / bubbles / overlays away from DESIGN §3.
+ */
+[data-slot='composer'],
+[data-okvevo-radius='composer'] {
+  --okvevo-shell-radius: var(--okvevo-radius-lg);
+  border-radius: var(--okvevo-shell-radius);
+}
+
+[data-slot='aui_user-message'],
+[data-slot='aui_assistant-message'],
+[data-okvevo-radius='bubble'] {
+  --okvevo-shell-radius: var(--okvevo-radius-md);
+}
+
+[data-okvevo-radius='overlay'] {
+  border-radius: var(--okvevo-radius-lg);
+  box-shadow: var(--okvevo-shadow-overlay);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --okvevo-dur-instant: 0ms;
+    --okvevo-dur-fast: 0ms;
+    --okvevo-dur-base: 0ms;
+    --okvevo-dur-slow: 0ms;
+    --okvevo-dur-page: 0ms;
+  }
+}

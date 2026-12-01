@@ -114,7 +114,8 @@ Rule: subagents run in parallel only for independent read-only work or work with
   - Loop 19: `override-contract.ts` + `overrides/contracts.ts` registry; `@upstream/*` in tsconfig; vitest expectTypeOf **4/4**; no new `tsc` errors under `src/okvevo/`.
 - [x] P3.3 `scripts/okvevo/check_overrides.mjs`, wired into `check_upstream_delta.sh`: (1) fails when an overridden original's git blob SHA differs from the one recorded in `PATCHES.md`; (2) import gate (judge check 9, automated half) — files under `src/okvevo/` may import from `@upstream/` only non-visual modules (stores, hooks, lib, i18n, types; no `.tsx` components), and any import of an upstream visual path must resolve to an OkVevo override.
   - Loop 20: empty `<!-- okvevo-overrides -->` ledger; `--self-test` ok; live check **0 overrides** pass; hooked at end of `check_upstream_delta.sh`.
-- [ ] P3.4 `src/okvevo/okvevo.css`, loaded after `styles.css`, overriding variables and classes. `styles.css` is not rewritten.
+- [x] P3.4 `src/okvevo/okvevo.css`, loaded after `styles.css`, overriding variables and classes. `styles.css` is not rewritten.
+  - Loop 21: DESIGN tokens as `--okvevo-*`, accent/selection/focus bridges, raw radius hooks; `main.tsx` import after `styles.css`; vitest **2/2**.
 - [ ] P3.5 Preset (`src/themes/presets.ts`) and `brand/nia.json` set from the OkVevo-Web tokens together; list every change; `presets.test.ts` passes.
 - [ ] P3.6 Fonts: bundle Ubuntu (400/500/700, plus italics as used) and Ubuntu Mono (400/700) as local woff2 under `apps/desktop/src/okvevo/fonts/` with the Ubuntu Font Licence text. Source: the official Ubuntu font release or the google/fonts `ufl/` folder. No new package, no network loading.
   - Prepared early (loop 19, while P2.1 ran): 7 woff2 files (Ubuntu 400, 400i, 500, 700, 700i; Ubuntu Mono 400, 700) plus `UFL.txt` and `SHA256SUMS`, staged in gitignored `.cursor/ui-revamp/p3-fonts/`. Source: google/fonts `ufl/ubuntu` and `ufl/ubuntumono` TTFs, converted with fonttools in a throwaway /tmp venv (deleted; nothing added to the app). Read back: names and weight classes correct. At P3.6: move to `apps/desktop/src/okvevo/fonts/`, add @font-face, verify, commit.
@@ -531,5 +532,6 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 loop 18/160: P3.1 done — Vite okvevo overrides plugin + @upstream bypass + VITEST skip; 5/5 tests. Next: P3.2.
 - 2026-12-01 loop 19/160: P3.2 done — AssertOverrideContract helpers, contracts registry, @upstream tsconfig path; 4/4 type tests. Next: P3.3.
 - 2026-12-01 loop 20/160: P3.3 done — check_overrides.mjs (SHA ledger + import gate) wired into check_upstream_delta.sh; self-test + live ok. Next: P3.4.
+- 2026-12-01 loop 21/160: P3.4 done — okvevo.css after styles.css with DESIGN tokens + bridges; 2/2 tests. Next: P3.5.
 
 
