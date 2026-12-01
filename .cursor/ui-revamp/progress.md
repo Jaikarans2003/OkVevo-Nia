@@ -346,7 +346,7 @@ Paths relative to `apps/desktop/src/`. Styling = OkVevo tokens + `okvevo.css`; f
 - [x] P9.3a Park and reproduce: harness-only; real app verified OK by Karan (2026-12-02). Repro kept as `test.fixme` with issue annotation. Not an app regression / not a release blocker.
 - [x] P9.3b Bisect: N/A: no app regression; staging and HEAD fail the same way only in the harness.
 - [x] P9.3c Root-cause fix: N/A: no app regression; staging and HEAD fail the same way only in the harness. Do not change app code for the harness crash.
-- [!] P9.3d Unpark: `git stash pop` the `P9.3 brand WIP` stash, vitest brand leaf files, then tick. (in progress this turn)
+- [x] P9.3d Unpark: `git stash pop` `P9.3 brand WIP`; vitest about + boot-failure + okvevo-catalog **23/23**. About credits company-only; docs URL → www.okvevo.com; version-details + displayText on catalog/messaging/profiles/boot-failure; en_catalog tier blurbs OkVevo.
 - [ ] P9.3 `e2e/okvevo/no-upstream-brand.spec.ts`: every inventory screen plus a seeded session with tool calls, approvals and outputs containing Mac and Windows `.hermes` paths; no `/hermes|nous/i` in innerText, `title`, `aria-label`, `placeholder`, `alt`, window title or native menu labels; no `.tabler-icon`, `.codicon`, `.lucide`. Reuse existing e2e mocks (`e2e/core/interactive-prompts`, group-approval spec). One send per NEW session (ui-screens harness pattern).
 - [ ] P9.4 Font check (Addendum 2B) on every inventory screen: each visible element's computed font-family starts with Ubuntu or Ubuntu Mono, and `document.fonts.check` confirms the bundled face loaded.
 - [ ] P9.5 Accessibility: keyboard-only pass through main flows, visible focus (2.4.7) never obscured (2.4.11), targets ≥ 24×24 CSS px (2.5.8), contrast script; `@axe-core/playwright` only if already installed, with `target-size` enabled.
@@ -764,5 +764,6 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-02 loop 2/160: next item P9.3c still BLOCKED on same staging RELEASE BLOCKER. Marked P9.3c `[!]`. Did not skip. No commit (idle BLOCKED round).
 - 2026-12-02 loop 3/160: next item P9.3d still BLOCKED on same staging RELEASE BLOCKER. Marked P9.3d `[!]`. Did not skip. No commit (idle BLOCKED round; 3rd consecutive → expect CIRCUIT OPEN).
 - 2026-12-02: Karan verified real staging app OK — harness-only crash. Cleared CIRCUIT/cb; REQUESTS + REPORT post-launch updated; repro `test.fixme`; ticked P9.3a–c.
+- 2026-12-02: P9.3d unpark brand WIP; vitest 23/23 on leaf tests.
 
 
