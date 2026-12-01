@@ -546,6 +546,43 @@
 }
 
 /*
+ * Mentions (P6.9, Addendum 3): typeahead above composer — max-height 240,
+ * radius-md (12), rows 40–44 (REFERENCE-SPEC-bots §7). Inline chips in group
+ * transcripts: accent-subtle pad + radius-xs (6–8).
+ */
+[data-slot='composer-completion-drawer'][data-composer-trigger='@'] {
+  max-height: 240px;
+  border-radius: var(--okvevo-radius-md);
+}
+
+[data-slot='bots-mention-typeahead'] {
+  max-height: 240px;
+  border-radius: var(--okvevo-radius-md);
+  border-color: var(--okvevo-line-subtle);
+  background: var(--okvevo-surface-overlay);
+  color: var(--okvevo-text-primary);
+  box-shadow: var(--okvevo-shadow-overlay);
+  font-family: var(--okvevo-font-sans-stack);
+}
+
+[data-slot='bots-mention-typeahead'] [data-slot='bots-mention-option'],
+[data-slot='composer-completion-drawer'][data-composer-trigger='@'] [role='option'],
+[data-slot='composer-completion-drawer'][data-composer-trigger='@'] button {
+  min-height: 40px;
+  padding-block: 8px;
+  border-radius: var(--okvevo-radius-xs);
+}
+
+[data-slot='bots-mention-chip'] {
+  display: inline;
+  padding: 1px 6px;
+  border-radius: var(--okvevo-radius-xs);
+  background: var(--okvevo-accent-subtle);
+  color: var(--okvevo-text-primary);
+  font-weight: 500;
+}
+
+/*
  * Session rail (P5.5): bridge shadcn sidebar-* + upstream --ui-sidebar-* into
  * DESIGN-OKVEVO surfaces so unreshadowed shell chrome still reads OkVevo.
  */

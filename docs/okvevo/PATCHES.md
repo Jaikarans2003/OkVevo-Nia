@@ -334,6 +334,9 @@ corresponding list **exactly**.
 - `apps/desktop/src/plugins/hermes-bots/screen-hero.tsx` — P6.7 micro edit: `data-slot=bots-screen-hero`; shell waived
 - `apps/desktop/src/plugins/hermes-bots/screen-portal.tsx` — P6.7 micro edit: `data-slot=bots-screen-portal`; shell waived
 - `apps/desktop/src/plugins/hermes-bots/skills-hub.tsx` — P6.8 micro edit: `data-slot=bots-skills-hub` / `bots-skills-hub-frame`; radius via CSS (dropped inline 8px); OkVevo hub origin already; shell waived
+- `apps/desktop/src/plugins/hermes-bots/group-chat-parts.tsx` — P6.9 micro edit: `data-slot=bots-mention-typeahead` / `bots-mention-option`; max-h via CSS (dropped `max-h-48`); shell waived
+- `apps/desktop/src/plugins/hermes-bots/group-mention-text.tsx` — P6.9 micro edit: `data-slot=bots-mention-chip`; shell waived
+- `apps/desktop/src/app/chat/composer/completion-drawer.tsx` — P6.9 micro edit: `data-composer-trigger={char}` so `@` drawer gets max-h 240 / radius-md via CSS; shell waived
 - `apps/desktop/src/components/assistant-ui/tool/fallback-model.test.ts`
 - `apps/desktop/src/components/boot-failure-overlay.test.tsx`
 - `apps/desktop/src/components/boot-failure-overlay.tsx`

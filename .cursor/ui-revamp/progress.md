@@ -213,6 +213,9 @@ Paths relative to `apps/desktop/src/`. Styling = OkVevo tokens + `okvevo.css`; f
 - `plugins/hermes-bots/screen-hero.tsx` — Screen hero card; `bots-screen-hero` (P6.7)
 - `plugins/hermes-bots/screen-portal.tsx` — Screen portal chip; `bots-screen-portal` (P6.7)
 - `plugins/hermes-bots/skills-hub.tsx` — Skills hub picker; `bots-skills-hub` / frame slots (P6.8)
+- `plugins/hermes-bots/group-chat-parts.tsx` — Group mention typeahead; `bots-mention-typeahead` / option slots (P6.9)
+- `plugins/hermes-bots/group-mention-text.tsx` — Inline mention chips; `bots-mention-chip` (P6.9)
+- `app/chat/composer/completion-drawer.tsx` — Composer @ drawer; `data-composer-trigger` micro attr (P6.9)
 <!-- /shell-waiver -->
 
 ## P6 — Bots (Grok-style structure, from `references/bots`)
@@ -233,7 +236,8 @@ Paths relative to `apps/desktop/src/`. Styling = OkVevo tokens + `okvevo.css`; f
   - Loop 7/160: bots-screen-pane/toolbar/hero/portal slots + raised toolbar / radius CSS; canvas stays black; waive screen-pane/hero/portal. Vitest bots-screen-pane.
 - [x] P6.8 Skills hub.
   - Loop 8/160: bots-skills-hub / frame slots; radius via CSS; OkVevo hub origin asserted; waive skills-hub. Vitest bots-skills-hub.
-- [ ] P6.9 Mentions.
+- [x] P6.9 Mentions.
+  - Loop 9/160: typeahead `bots-mention-typeahead` + composer `@` drawer (`data-composer-trigger`) max-h 240 / radius-md / rows 40; chips `bots-mention-chip`; waive group-chat-parts / group-mention-text / completion-drawer. Vitest bots-mentions.
 - [ ] P6.10 Verify: every Bots surface renders and stays reachable; `check_overrides.mjs` passes.
 - [ ] P6 end: judge PASS → commit → push `okvevo`.
 
@@ -649,5 +653,7 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 loop 6/160: P6.6 Bot DMs PASS — data-bot-dm preview CSS; layout reuses P6.1/P6.4. Next: P6.7.
 - 2026-12-01 loop 7/160: P6.7 Screen pane PASS — bots-screen-* slots + toolbar/hero/portal CSS. Next: P6.8.
 - 2026-12-01 loop 8/160: P6.8 Skills hub PASS — bots-skills-hub slots + frame radius CSS; OkVevo origin. Next: P6.9.
+- 2026-12-01 loop 9/160: P6.9 Mentions PASS — typeahead/chips/@ drawer theme layer. Next: P6.10.
+
 
 
