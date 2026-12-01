@@ -74,17 +74,18 @@ describe('okvevo locked theme', () => {
 
   it('carries the locked palette, dark-only', () => {
     expect(okvevoTheme.colors.background).toBe('#2b2b2b')
-    expect(okvevoTheme.colors.foreground).toBe('#e3dcd6')
-    expect(okvevoTheme.colors.primary).toBe('#ff6f20')
+    expect(okvevoTheme.colors.foreground).toBe('#e4ddd8')
+    expect(okvevoTheme.colors.primary).toBe('#ff6d1f')
+    expect(okvevoTheme.colors.sidebarBackground).toBe('#262626')
     expect(okvevoTheme.darkColors).toEqual(okvevoTheme.colors)
   })
 
-  it('matches brand/nia.json palette.orange (single SoT)', () => {
+  it('matches brand/nia.json palette.orange (single SoT, website wins)', () => {
     const brand = JSON.parse(readFileSync(resolve(import.meta.dirname, '../../../../brand/nia.json'), 'utf8')) as {
       palette: { orange: string }
     }
 
-    expect(brand.palette.orange).toBe('#ff6f20')
+    expect(brand.palette.orange).toBe('#ff6d1f')
     expect(okvevoTheme.colors.primary).toBe(brand.palette.orange)
     expect(okvevoTheme.colors.ring).toBe(brand.palette.orange)
     expect(okvevoTheme.colors.midground).toBe(brand.palette.orange)

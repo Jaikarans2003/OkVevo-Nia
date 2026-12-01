@@ -414,7 +414,7 @@ corresponding list **exactly**.
 - `apps/desktop/e2e/okvevo/packed-mention-menu.spec.ts` — packed @ menu Mac+Win gate
 - `apps/desktop/scripts/okvevo-dmg-layout.mjs` — DMG layout SoT reader for electron-builder
 - `apps/desktop/scripts/ci-assert-dmg-layout.mjs` — CI assert dmg-layout.json ↔ builder + PNG sizes
-- `apps/desktop/src/themes/presets.ts` — brand orange `#ff6f20` from brand/nia.json SoT
+- `apps/desktop/src/themes/presets.ts` — brand orange `#ff6d1f` from brand/nia.json SoT (OkVevo-Web)
 <!-- /okvevo-delta:apps/desktop -->
 
 ## Retired

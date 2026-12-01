@@ -9,7 +9,7 @@ and live in git; update only with an explicit `--update-snapshots` commit.
 | Token class | Owner |
 |-------------|--------|
 | Colors, theme CSS variables | `apps/desktop/src/themes/presets.ts` (+ shared palettes) |
-| Brand palette orange | `brand/nia.json` `palette.orange` = `#ff6f20` — desktop presets must match (no second orange) |
+| Brand palette orange | `brand/nia.json` `palette.orange` = `#ff6d1f` (OkVevo-Web accent; was `#ff6f20`) — desktop presets must match (no second orange) |
 | Product / agent names | `okvevo/config/identity.json` |
 | Logo / icon paths | `brand/` asset overlay (`brand/assets/…`, `brand/nia.json`) |
 | User-facing copy overrides | `brand/locales/desktop/okvevo-overrides.ts` (merged in `apps/desktop/src/i18n/catalog.ts`) |
@@ -43,7 +43,7 @@ with a reason (KEEP-PATCH cap still applies).
 | Hidden settings | `settings-ui-policy.ts` | `settings-ui-policy.test.ts`; TESTING.md step 3 |
 | Icons / BrandMark | Hooks: `before-build` → `overlayBrandAssets`; `after-pack` `restoreLegacyMacIcon` + `set-exe-identity` via `okvevo-brand-paths.mjs`; `electron-builder` mac/dmg/win/nsis → `brand/assets/…`; `brand-mark.tsx` imports brand `okvevo.png`; bootstrap DMG volume → `brand/.../packaging/dmg-volume.icns` | `asset_spec.py --check`; `overlay-brand-assets.test.mjs`; `after-pack.test.mjs`; `ci-assert-packaged-icons.mjs` after Mac+Windows pack |
 | DMG Finder window | `dmg-layout.json` → `okvevo-dmg-layout.mjs` → electron-builder `dmg`; watercolor 1x+2x under `brand/.../packaging/` | `ci-assert-dmg-layout.mjs`; TESTING.md DMG light+dark mount |
-| Brand orange | `brand/nia.json` `palette.orange` = `#ff6f20`; desktop presets match | `presets.test.ts` ↔ brand palette assert |
+| Brand orange | `brand/nia.json` `palette.orange` = `#ff6d1f`; desktop presets match | `presets.test.ts` ↔ brand palette assert |
 
 Cross-links: `DESKTOP-PARITY.md`, `TESTING.md`, `SYNC.md`.
 
