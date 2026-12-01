@@ -4,6 +4,7 @@
 - Branch: `feat/okvevo-ui-revamp`, cut from `okvevo/staging` at `8824f7e7cc`. Push only `okvevo`. PR into `staging` only at P10.
 - Inputs: `docs/okvevo/ui-revamp/PROMPT.md` (Addendum 2 wins, then Addendum 1), `.cursor/plans/okvevo-ui-revamp.plan.md`, this file.
 - Package manager: **npm** (npm 12, Node 26). Every `pnpm` in PROMPT.md means npm here.
+- Node: the agent shell defaults to Node 22 / npm 10. Prefix every npm/node/tsc command with `export PATH=$HOME/.nvm/versions/node/v26.13.0/bin:$PATH;` (root `engines`: node >= 26). `tsc` lives at `W/node_modules/.bin/tsc`.
 
 ## Worktree protection (Karan's decision, 2026-12-01)
 
@@ -75,7 +76,8 @@ Rule: subagents run in parallel only for independent read-only work or work with
 
 ## P1 — Baseline and inventory (no UI changes)
 
-- [ ] P1.1 Build and static baseline in `apps/desktop`: `npm run build`, `npm run typecheck`, `npm run lint`, vitest (`npm test` or the script the package defines). Record pass/fail counts here.
+- [x] P1.1 Build and static baseline in `apps/desktop`: `npm run build`, `npm run typecheck`, `npm run lint`, vitest (`npm test` or the script the package defines). Record pass/fail counts here.
+  - Result (staging is already red; full lists in `docs/okvevo/ui-revamp/BASELINE-TESTS.md`): build pass; typecheck fail (25 + 2 + 1 errors across the `tsc -p .`, electron and e2e stages; builder config passes); lint fail (19 errors, 428 warnings); vitest fail (156 of 17,509 tests in 72 of 2,025 files; ~13 min).
 - [ ] P1.2 E2E baseline: `e2e/okvevo-ui-contract.spec.ts` and the packed e2e in `e2e/okvevo/` (per `docs/okvevo/TESTING.md`). Record pass/fail.
 - [ ] P1.3 Parallel subagents (one message, wait for all): (a) readonly feature-inventory draft — routes (`src/app/routes.ts`), sidebar/nav, every plugin surface (Bots and the rest), settings tabs and controls with policy-hidden flags (`settings-ui-policy.ts`, `okvevo-locked-prefs.ts`, `OKVEVO_BUILD_CHANNEL`, `LOCAL_ONLY_V1`), dialogs and overlays, palette commands, context menus, shortcuts, statusbar, every `TOOL_CARDS` entry, approval and prompt types, sign-in, billing/credits, onboarding/intro, empty/loading/error states; (b) readonly brand-leak baseline — every user-visible Hermes/Nous occurrence (rendered text, attributes, window and menu titles) with file:line and a count; (c) non-readonly merge drill — throwaway worktree of this branch, `git fetch origin --tags`, `git -c rerere.enabled=true merge --no-commit <latest upstream tag>`, record conflicted files and count, `git merge --abort`, `git worktree remove`.
 - [ ] P1.4 Write `docs/okvevo/ui-revamp/FEATURE-INVENTORY.md` from (a), `DESKTOP-PARITY.md` and `FORK-INVENTORY.md`.
@@ -207,6 +209,7 @@ Every visible presentation component from P3 to P8 is a new OkVevo component und
 
 The loop adds to this list and keeps going; it never stops to ask. Format: what — which screen — why.
 
+- FYI, not blocking: `okvevo/staging` is already red on typecheck, lint and 156 unit tests before any revamp change (`docs/okvevo/ui-revamp/BASELINE-TESTS.md`) — whole app — the revamp only promises not to add failures; fixing staging is out of scope here.
 - Review `references/BRIEF-DRAFT.md` (local only) and, if you like, replace it with a real `references/BRIEF.md` — all screens — the draft is written from the images alone.
 
 ## Run log
@@ -221,3 +224,4 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 loop 1: arming verified — loop-1 follow-up arrived in the arming chat; `ACTIVE` = `c0ca3941-cb70-4b7c-888a-4210f93a3de9`, the transcript holding the arming question. W exists and is locked; `Nia/okvevo-ui-references/other/` absent (nothing to copy).
 - 2026-12-01 loop 2: subagent id check. A probe subagent's shell commands carry its own `conversation_id`, not `ACTIVE`, so the guard did not cover subagents. Tried the planned `subagentStart` hook: its `subagent_id` is the Task tool-call id (`toolu_…`), not the id the subagent's shell later carries, so a `children` list cannot match. Instead the subagent's `beforeShellExecution` input has `parent_agent_id` = the parent chat id. Fix: the guard now enforces when `conversation_id` or `parent_agent_id` equals `ACTIVE` (nested subagents of subagents not covered; marked `ponytail:`). Removed the children script, its `subagentStart` entry in `Nia/.cursor/hooks.json`, and `children` from `.cursor/ui-revamp/.gitignore`. Offline: 28/28 fixture cases pass (armed: 8 deny for owner, subagent deny, `git status` and feature-branch push allowed, other chats allowed; unarmed: all allowed). Live: probe subagent's `git status` ran, its `git clean -fdn` (dry run) was blocked. The live guard also blocked two of my own test commands containing forbidden text, confirming it enforces in this chat. Guard log lines now include the parent id.
 - 2026-12-01 loop 2: P0 phase end. ui-revamp-judge PASS (checks 1, 7, 8, no images, hooks match this file; 2-6 and 9 n/a). Judge could not run shell in readonly mode, so the main agent confirmed the changed-path list: 10 paths, all under `.cursor/` or `docs/okvevo/ui-revamp/`, no images. Rule added under Parallel work: feed the judge a diff file. P0 complete.
+- 2026-12-01 loop 3: P1 phase-start check OK (W exists, locked; `other/` absent). P1.1 baseline on Node 26.13.0 / npm 12.0.2: build pass; typecheck 25+2+1 errors; lint 19 errors / 428 warnings; vitest 156 failed / 17,282 passed / 71 skipped. Written to `docs/okvevo/ui-revamp/BASELINE-TESTS.md` for P9 comparison.
