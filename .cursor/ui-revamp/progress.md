@@ -238,7 +238,8 @@ Paths relative to `apps/desktop/src/`. Styling = OkVevo tokens + `okvevo.css`; f
   - Loop 8/160: bots-skills-hub / frame slots; radius via CSS; OkVevo hub origin asserted; waive skills-hub. Vitest bots-skills-hub.
 - [x] P6.9 Mentions.
   - Loop 9/160: typeahead `bots-mention-typeahead` + composer `@` drawer (`data-composer-trigger`) max-h 240 / radius-md / rows 40; chips `bots-mention-chip`; waive group-chat-parts / group-mention-text / completion-drawer. Vitest bots-mentions.
-- [ ] P6.10 Verify: every Bots surface renders and stays reachable; `check_overrides.mjs` passes.
+- [x] P6.10 Verify: every Bots surface renders and stays reachable; `check_overrides.mjs` passes.
+  - Loop 10/160: `check_overrides` 47 overrides / 36 waived ok; contrast 34/34; branding ok; bots vitest **20/20** (9 files); okvevo suite **71/71** (28 files); `npm run build` ok; inventory B1–B6/B8 + screen/mentions/DM slots present in src+`okvevo.css`; plugin still mounts BotsPane / BotChatEmpty / screen-portal / new-agent. UI contract screenshot regen deferred to P9.
 - [ ] P6 end: judge PASS → commit → push `okvevo`.
 
 ## P7 — Everything else (every surface in Addendum 2A)
@@ -654,6 +655,7 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 loop 7/160: P6.7 Screen pane PASS — bots-screen-* slots + toolbar/hero/portal CSS. Next: P6.8.
 - 2026-12-01 loop 8/160: P6.8 Skills hub PASS — bots-skills-hub slots + frame radius CSS; OkVevo origin. Next: P6.9.
 - 2026-12-01 loop 9/160: P6.9 Mentions PASS — typeahead/chips/@ drawer theme layer. Next: P6.10.
+- 2026-12-01 loop 10/160: P6.10 Verify PASS — overrides/contrast/bots+okvevo vitest/build/inventory slots. Next: P6 end (judge).
 
 
 
