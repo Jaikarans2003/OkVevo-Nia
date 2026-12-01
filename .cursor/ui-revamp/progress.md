@@ -58,6 +58,7 @@ Rule: subagents run in parallel only for independent read-only work or work with
 - REFERENCE-SPEC is split into `REFERENCE-SPEC-sessions.md` (Claude) and `REFERENCE-SPEC-bots.md` (Grok Bot) so the two analysts never write the same file.
 - Fonts (Addendum 2B): Ubuntu and Ubuntu Mono are bundled; after Ubuntu only glyph-coverage fallbacks remain (color emoji, CJK) so non-Latin text and emoji don't render as empty boxes. Decision for Karan's review.
 - The serif greeting face in Karan's Claude reference is not adopted (Ubuntu only).
+- **P4.1 icons:** OkVevo-Web uses Lucide (`components.json` `iconLibrary: "lucide"`) plus Tabler/Codicons deps — all banned for the desktop revamp (PROMPT §1 rule 4). App icon set is **Phosphor** `@phosphor-icons/react@2.1.10` (MIT), weight regular; wired in P4.2+.
 
 ## P0 — Pre-flight and loop setup
 
@@ -129,7 +130,8 @@ Rule: subagents run in parallel only for independent read-only work or work with
 
 ## P4 — Icons and motion
 
-- [ ] P4.1 Choose the icon set: OkVevo-Web's library unless it is Tabler, Codicons or Lucide; otherwise Phosphor (`@phosphor-icons/react`, MIT). Install with npm (the only allowed new package besides font files).
+- [x] P4.1 Choose the icon set: OkVevo-Web's library unless it is Tabler, Codicons or Lucide; otherwise Phosphor (`@phosphor-icons/react`, MIT). Install with npm (the only allowed new package besides font files).
+  - Loop 27: OkVevo-Web is Lucide (+ Tabler/Codicons present) → banned. Installed `@phosphor-icons/react@2.1.10` (MIT, exact pin) in `apps/desktop`. DESIGN §7 already names Phosphor. Import self-check ok. Override mapping is P4.2.
 - [ ] P4.2 Override `src/lib/icons.ts` keeping every alias name and the `iconSize` scale.
 - [ ] P4.3 Replace visible Codicon (`components/ui/codicon.tsx`, `codiconIcon()`) and Lucide uses through overrides.
 - [ ] P4.4 Motion tokens, `<MotionConfig reducedMotion="user">`, `prefers-reduced-motion` CSS.
@@ -542,5 +544,6 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 loop 24/160: P3.7 done — rendered stacks Ubuntu-only (+ CJK/emoji); CSS overrides for wordmark/CJK/dt-font. Next: P3.8.
 - 2026-12-01 loop 25/160: P3.8 PASS — build + check_overrides + contrast + P3 vitest 48/48; contract 5/1 (sign-in screenshot expected). Next: P3 end (judge).
 - 2026-12-01 loop 26/160: P3 end PASS (after FAIL: drop Noto Sans Mono from OkVevo mono stacks). Pushed `feat/okvevo-ui-revamp` to `okvevo`. Next: P4.1.
+- 2026-12-01 loop 27/160: P4.1 done — OkVevo-Web Lucide banned → Phosphor `@phosphor-icons/react@2.1.10` installed. Next: P4.2.
 
 
