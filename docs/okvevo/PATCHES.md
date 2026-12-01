@@ -40,6 +40,17 @@ to `apps/desktop/src/`. Empty until Phase 4+ lands real overrides.
 - `components/ui/codicon.tsx` — blob `59eadaf733baf8c11eb2c1bca851ff80056a1233`
 - `components/ui/loader.tsx` — blob `985a50cf596c1f6aa6ec36883cd3898d8555f7b7`
 - `components/ui/card-stack.tsx` — blob `db968aee976457f166e8778cefd047ffa797a7ad`
+- `components/ui/button.tsx` — blob `a99fd9febe04e22234606f29d80bc2956346bfe4`
+- `components/ui/badge.tsx` — blob `3d8c43d8f80f3a4d125c8b562682426d1691690b`
+- `components/ui/control.ts` — blob `473d43700b7b2d083d99640afc123b8610c98172`
+- `components/ui/input.tsx` — blob `9789cf0687faae98c7aebe6c8e82ea85c2c38d1c`
+- `components/ui/textarea.tsx` — blob `432d91d05a3c99d6cff71493a3de6c20ac9eb594`
+- `components/ui/select.tsx` — blob `f8438e761ad3f4ea545d5e4d1ca8437126c1f1a5`
+- `components/ui/switch.tsx` — blob `8a58e41ec0483015a2a43646e0f7e9018f91db91`
+- `components/ui/segmented-control.tsx` — blob `7c162063fc2560abfef5f8b32f99caf9dbd60240`
+- `components/ui/search-field.tsx` — blob `269d5501fe3f78764b80422c53eb08538d6b69e7`
+- `components/ui/dialog-portal-context.ts` — blob `88dde1f6b958e373fe0cd5f0c1e53f793227a057`
+- `app/settings/combobox-input.tsx` — blob `e545e0e5318194855a2b1fee8b1c10d598a2935a`
 <!-- /okvevo-overrides -->
 
 ## UI/packaging deltas
@@ -359,7 +370,6 @@ corresponding list **exactly**.
 - `apps/desktop/src/vite-env.d.ts`
 - `apps/desktop/vite.config.ts` — registers `okvevoOverridesPlugin()` (pre) for UI shadow overrides; aliases `lucide-react` → `src/okvevo/shims/lucide-react.ts` (Phosphor PuzzlePiece)
 - `apps/desktop/vitest.config.ts`
-- `apps/desktop/src/okvevo/fonts/` — Ubuntu + Ubuntu Mono woff2, UFL.txt, SHA256SUMS (local only)
 - `apps/desktop/src/okvevo/fonts-integrity.test.ts`
 - `apps/desktop/src/okvevo/okvevo.css` — global OkVevo tokens/bridges + Ubuntu @font-face loaded after styles.css
 - `apps/desktop/src/okvevo/okvevo-css.test.ts`
@@ -367,6 +377,41 @@ corresponding list **exactly**.
 - `apps/desktop/src/okvevo/override-contract.test.ts`
 - `apps/desktop/src/okvevo/overrides/.gitkeep` — override mirror root (empty until later phases)
 - `apps/desktop/src/okvevo/overrides/contracts.ts` — per-override `AssertOverrideContract` registry (+ `@upstream/*` smoke)
+- `apps/desktop/e2e/okvevo/brand-detector.ts` — P1.6 runtime brand detector for before-screens
+- `apps/desktop/e2e/okvevo/ui-screens.spec.ts` — P1.6 inventory before-screens Playwright capture
+- `apps/desktop/src/okvevo/fonts/SHA256SUMS` — P3.6 Ubuntu font integrity sums
+- `apps/desktop/src/okvevo/fonts/UFL.txt` — P3.6 Ubuntu Font Licence
+- `apps/desktop/src/okvevo/fonts/Ubuntu-Bold.woff2` — P3.6 bundled Ubuntu Bold
+- `apps/desktop/src/okvevo/fonts/Ubuntu-BoldItalic.woff2` — P3.6 bundled Ubuntu Bold Italic
+- `apps/desktop/src/okvevo/fonts/Ubuntu-Italic.woff2` — P3.6 bundled Ubuntu Italic
+- `apps/desktop/src/okvevo/fonts/Ubuntu-Medium.woff2` — P3.6 bundled Ubuntu Medium
+- `apps/desktop/src/okvevo/fonts/Ubuntu-Regular.woff2` — P3.6 bundled Ubuntu Regular
+- `apps/desktop/src/okvevo/fonts/UbuntuMono-Bold.woff2` — P3.6 bundled Ubuntu Mono Bold
+- `apps/desktop/src/okvevo/fonts/UbuntuMono-Regular.woff2` — P3.6 bundled Ubuntu Mono Regular
+- `apps/desktop/src/okvevo/motion.ts` — P4.4 OkVevo motion duration/easing tokens
+- `apps/desktop/src/okvevo/motion.test.ts` — P4.4 motion token + reduced-motion tests
+- `apps/desktop/src/okvevo/p4-icon-motion-verify.test.tsx` — P4.6 banned icon class + reduced-motion verify
+- `apps/desktop/src/okvevo/shims/lucide-react.ts` — P4.3 lucide-react → Phosphor shim
+- `apps/desktop/src/okvevo/shims/lucide-react.test.ts` — P4.3 lucide shim smoke test
+- `apps/desktop/src/okvevo/overrides/lib/icons.ts` — P4.2 Phosphor icons override
+- `apps/desktop/src/okvevo/overrides/lib/icons.test.ts` — P4.2 icons override contract test
+- `apps/desktop/src/okvevo/overrides/components/ui/codicon.tsx` — P4.3 Codicon → Phosphor override
+- `apps/desktop/src/okvevo/overrides/components/ui/codicon.test.ts` — P4.3 codicon override smoke test
+- `apps/desktop/src/okvevo/overrides/components/ui/loader.tsx` — P4.5 OkVevo Loader override
+- `apps/desktop/src/okvevo/overrides/components/ui/loader.test.ts` — P4.5 Loader override smoke test
+- `apps/desktop/src/okvevo/overrides/components/ui/card-stack.tsx` — P4.5 CardStack OkVevo timing override
+- `apps/desktop/src/okvevo/overrides/components/ui/button.tsx` — P5.1 OkVevo Button override
+- `apps/desktop/src/okvevo/overrides/components/ui/button.test.ts` — P5.1 Button/control variant smoke test
+- `apps/desktop/src/okvevo/overrides/components/ui/badge.tsx` — P5.1 OkVevo Badge override
+- `apps/desktop/src/okvevo/overrides/components/ui/control.ts` — P5.1 OkVevo controlVariants
+- `apps/desktop/src/okvevo/overrides/components/ui/input.tsx` — P5.1 OkVevo Input override
+- `apps/desktop/src/okvevo/overrides/components/ui/textarea.tsx` — P5.1 OkVevo Textarea override
+- `apps/desktop/src/okvevo/overrides/components/ui/select.tsx` — P5.1 OkVevo Select override
+- `apps/desktop/src/okvevo/overrides/components/ui/switch.tsx` — P5.1 OkVevo Switch override
+- `apps/desktop/src/okvevo/overrides/components/ui/segmented-control.tsx` — P5.1 OkVevo SegmentedControl override
+- `apps/desktop/src/okvevo/overrides/components/ui/search-field.tsx` — P5.1 OkVevo SearchField override
+- `apps/desktop/src/okvevo/overrides/components/ui/dialog-portal-context.ts` — P5.1 portal context mirror for Select
+- `apps/desktop/src/okvevo/overrides/app/settings/combobox-input.tsx` — P5.1 OkVevo ComboboxInput override
 - `apps/desktop/tsconfig.json` — `@upstream/*` → `./src/*` for override contracts
 - `apps/desktop/src/components/model-picker.tsx`
 - `apps/desktop/src/components/model-visibility-dialog.tsx`

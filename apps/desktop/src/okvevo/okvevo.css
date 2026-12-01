@@ -224,6 +224,36 @@
   font-family: var(--okvevo-font-sans-stack);
 }
 
+/* —— Form chrome (P5.1): shared Input / Textarea / SelectTrigger —— */
+.okvevo-input-chrome {
+  background: var(--okvevo-surface-raised);
+  border-color: var(--okvevo-line-control);
+  box-shadow: none;
+  transition: border-color var(--okvevo-dur-fast) var(--okvevo-ease-out);
+}
+
+.okvevo-input-chrome:hover {
+  border-color: color-mix(in srgb, var(--okvevo-line-control) 85%, var(--okvevo-text-primary));
+}
+
+.okvevo-input-chrome:focus,
+.okvevo-input-chrome:focus-within,
+.okvevo-input-chrome[data-state='open'] {
+  border-color: var(--okvevo-focus-ring);
+  box-shadow: none;
+  outline: none;
+}
+
+.okvevo-input-chrome[aria-invalid='true'] {
+  border-color: var(--okvevo-state-danger);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot='button']:active {
+    transform: none !important;
+  }
+}
+
 /* —— Loader (P4.5): accent orbit + soft core pulse —— */
 .okvevo-loader-svg {
   color: inherit;
