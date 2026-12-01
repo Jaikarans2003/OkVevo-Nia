@@ -171,13 +171,31 @@
   box-shadow: var(--okvevo-shadow-overlay);
 }
 
+/*
+ * Reduced motion (DESIGN §6): drop transform motion; keep opacity fades at
+ * dur-fast or less. MotionConfig reducedMotion="user" covers motion/react.
+ */
 @media (prefers-reduced-motion: reduce) {
   :root {
     --okvevo-dur-instant: 0ms;
-    --okvevo-dur-fast: 0ms;
-    --okvevo-dur-base: 0ms;
-    --okvevo-dur-slow: 0ms;
-    --okvevo-dur-page: 0ms;
+    --okvevo-dur-fast: 120ms;
+    --okvevo-dur-base: 120ms;
+    --okvevo-dur-slow: 120ms;
+    --okvevo-dur-page: 120ms;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: var(--okvevo-dur-fast) !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: var(--okvevo-dur-fast) !important;
+    transition-property: opacity, color, background-color, border-color, outline-color, fill, stroke,
+      box-shadow !important;
   }
 }
 

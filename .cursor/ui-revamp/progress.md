@@ -137,7 +137,8 @@ Rule: subagents run in parallel only for independent read-only work or work with
   - Loop 27 (after lock revert): `src/okvevo/overrides/lib/icons.ts` maps every alias to Phosphor; `iconSize` unchanged; PATCHES ledger blob `0dd5627e6b…`; `check_overrides` 1 override ok; vitest icons+contract **6/6**; tsc contract clean. ArchiveOff uses Archive glyph (ponytail).
 - [x] P4.3 Replace visible Codicon (`components/ui/codicon.tsx`, `codiconIcon()`) and Lucide uses through overrides.
   - Loop 29: override `components/ui/codicon.tsx` → Phosphor by name (`data-okvevo-codicon`, no `.codicon` class); `lucide-react` Vite alias → `okvevo/shims/lucide-react.ts` (PuzzlePiece as Puzzle). `check_overrides` 2 overrides ok; vitest codicon+shim **2/2**; tsc contracts clean.
-- [ ] P4.4 Motion tokens, `<MotionConfig reducedMotion="user">`, `prefers-reduced-motion` CSS.
+- [x] P4.4 Motion tokens, `<MotionConfig reducedMotion="user">`, `prefers-reduced-motion` CSS.
+  - Loop 30: CSS `--okvevo-ease-*` / `--okvevo-dur-*` (already from P3) + `src/okvevo/motion.ts`; `MotionConfig reducedMotion="user"` in `main.tsx`; reduced-motion keeps opacity at 120ms (no transform transitions). Vitest motion+css **7/7**.
 - [ ] P4.5 New OkVevo thinking, streaming and loading animations (new `Loader`), and OkVevo timing for card-stack/approval choreography.
 - [ ] P4.6 Verify: no `.tabler-icon`, `.codicon` or `.lucide` in the DOM on touched screens; reduced-motion check passes.
 - [ ] P4 end: judge PASS → commit → push `okvevo`.
@@ -552,5 +553,6 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 loop 27 guardrail: reverted root `package-lock.json` (outside allowed paths) to pre-P4.1; kept `apps/desktop/package.json` Phosphor pin; logged REQUESTS FOR KARAN for lockfile exception. Continuing P4.2.
 - 2026-12-01 loop 27/160 cont: P4.2 done — Phosphor override of `lib/icons.ts` (all aliases + iconSize); check_overrides ok. Next: P4.3.
 - 2026-12-01 loop 29/160: P4.3 done — Codicon→Phosphor override + lucide-react Vite shim. Next: P4.4.
+- 2026-12-01 loop 30/160: P4.4 done — motion tokens + MotionConfig user + reduced-motion CSS. Next: P4.5.
 
 
