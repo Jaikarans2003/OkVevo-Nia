@@ -124,7 +124,8 @@ Rule: subagents run in parallel only for independent read-only work or work with
   - Loop 24: `DEFAULT_TYPOGRAPHY` → Ubuntu / Ubuntu Mono + CJK + emoji only; `okvevo.css` overrides `--dt-font-*`, `.wordmark`, CJK composer, intro splash. `styles.css` untouched. Boot-failure Collapse left for P7.5. Vitest presets+okvevo-css **36/36**.
 - [x] P3.8 Verify: app builds, every screen renders with only colors and fonts changed; vitest and contract spec pass apart from expected screenshot diffs; override SHA check passes.
   - Loop 25: `npm run build` ok (Ubuntu woff2 + `#ff6d1f` + `--okvevo-font-sans` in dist CSS; no layout overrides yet). `check_overrides` ok (0 overrides). Contrast 34/34. P3 vitest presets+okvevo+boot-palette **48/48**. UI contract **5 pass / 1 fail** — sign-in screenshot only (same stale darwin baseline as P1; expected until P9 regenerate). Full `src/themes/` vitest still carries pre-existing mode/profile failures (staging baseline 156); not introduced by P3.
-- [ ] P3 end: judge PASS → commit → push `okvevo`.
+- [x] P3 end: judge PASS → commit → push `okvevo`.
+  - Loop 26: round-1 FAIL (`Noto Sans Mono` in `DEFAULT_TYPOGRAPHY.fontMono` + `--okvevo-font-mono-stack`). Removed; stacks are Ubuntu Mono + CJK/emoji only. Round-2 PASS. Vitest presets+okvevo **42/42**.
 
 ## P4 — Icons and motion
 
@@ -540,5 +541,6 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 loop 23/160: P3.6 done — Ubuntu/Ubuntu Mono woff2 + UFL under src/okvevo/fonts; @font-face in okvevo.css. Next: P3.7.
 - 2026-12-01 loop 24/160: P3.7 done — rendered stacks Ubuntu-only (+ CJK/emoji); CSS overrides for wordmark/CJK/dt-font. Next: P3.8.
 - 2026-12-01 loop 25/160: P3.8 PASS — build + check_overrides + contrast + P3 vitest 48/48; contract 5/1 (sign-in screenshot expected). Next: P3 end (judge).
+- 2026-12-01 loop 26/160: P3 end PASS (after FAIL: drop Noto Sans Mono from OkVevo mono stacks). Pushed `feat/okvevo-ui-revamp` to `okvevo`. Next: P4.1.
 
 

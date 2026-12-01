@@ -50,7 +50,7 @@ const CJK_GLYPH_FALLBACK =
 
 export const DEFAULT_TYPOGRAPHY: DesktopThemeTypography = {
   fontSans: `"Ubuntu", ${CJK_GLYPH_FALLBACK}, ${EMOJI_FALLBACK}`,
-  fontMono: `"Ubuntu Mono", "Noto Sans Mono", ${CJK_GLYPH_FALLBACK}, ${EMOJI_FALLBACK}`
+  fontMono: `"Ubuntu Mono", ${CJK_GLYPH_FALLBACK}, ${EMOJI_FALLBACK}`
 }
 
 /**

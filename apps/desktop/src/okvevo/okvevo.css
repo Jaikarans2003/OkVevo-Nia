@@ -117,8 +117,7 @@
     'Noto Sans CJK SC', 'Noto Sans CJK TC', 'Noto Sans CJK JP', 'PingFang SC', 'Hiragino Sans', 'Microsoft YaHei';
   --okvevo-emoji-fallback: 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji', emoji;
   --okvevo-font-sans-stack: var(--okvevo-font-sans), var(--okvevo-cjk-fallback), var(--okvevo-emoji-fallback);
-  --okvevo-font-mono-stack:
-    var(--okvevo-font-mono), 'Noto Sans Mono', var(--okvevo-cjk-fallback), var(--okvevo-emoji-fallback);
+  --okvevo-font-mono-stack: var(--okvevo-font-mono), var(--okvevo-cjk-fallback), var(--okvevo-emoji-fallback);
 
   --okvevo-type-caption: 500 11px/14px var(--okvevo-font-sans-stack);
   --okvevo-type-ui: 400 13px/18px var(--okvevo-font-sans-stack);

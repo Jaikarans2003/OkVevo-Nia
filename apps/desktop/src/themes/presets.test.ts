@@ -57,8 +57,8 @@ describe('theme typography Latin Extended fallback (#61392)', () => {
 
   it('OkVevo default mono is Ubuntu Mono with glyph-coverage fallbacks only', () => {
     expect(DEFAULT_TYPOGRAPHY.fontMono.startsWith('"Ubuntu Mono"')).toBe(true)
-    expect(DEFAULT_TYPOGRAPHY.fontMono).toContain('Noto Sans Mono')
     expect(DEFAULT_TYPOGRAPHY.fontMono).toContain('Noto Sans CJK')
+    expect(DEFAULT_TYPOGRAPHY.fontMono).not.toContain('Noto Sans Mono')
     expect(DEFAULT_TYPOGRAPHY.fontMono).not.toContain('JetBrains Mono')
     expect(DEFAULT_TYPOGRAPHY.fontSans).not.toMatch(/(?<! )Segoe UI(?! Emoji| Symbol)|system-ui|-apple-system/)
   })
