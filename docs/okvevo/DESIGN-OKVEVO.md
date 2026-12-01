@@ -45,10 +45,12 @@ The website is light by default with a `.dark` set (`OkVevo-Web/src/app/globals.
 | `accent` | `#ff6d1f` | `--color-accent-orange` (globals.css:16) and `.dark --primary 21 100% 56%` (:76). Wins over `#ff6f20` in `brand/nia.json` and the landing CSS |
 | `accent-hover` | `#ff8a4a` | derived lighter step (review) |
 | `accent-subtle` | `#ff6d1f` at 14% | tinted backgrounds behind accent text or icons (derived, review) |
+| `accent-warm` | `#ffd36a` | derived (review): intro splash wordmark gradient tip only — not a UI fill |
 | `focus-ring` | `#ff6d1f` | `.dark --ring` (:88) |
 | `selection` | `#ff6d1f` background, `#2b2b2b` text | `::selection` (globals.css:134-137) |
 | `line-subtle` | `#474747` | `.dark --border 0 0% 28%`; decorative dividers only (no contrast minimum) |
 | `line-control` | `#878079` | derived (review): outlines that identify a control (inputs, checkboxes, unselected toggles); 3:1 on every surface |
+| `text-bright` | `#ffffff` | derived (review): intro splash secondary gradient tip only — not body text |
 
 ### 1.4 States
 

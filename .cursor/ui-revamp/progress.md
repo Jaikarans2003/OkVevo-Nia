@@ -172,7 +172,7 @@ Every visible presentation component from P3 to P8 is a new OkVevo component und
   - Loop 43: surgical StatusbarControls footer/actions OkVevo tokens + menu class; CSS `[data-slot=statusbar]` bridge; system-resources meter accent. Full override deferred. `check_overrides` 47 ok; css+statusbar+visibility **20/20**; eslint clean.
 - [x] P5.11 Verify: every P5 screen renders, its inventory items stay reachable, contract spec diffs are only the intended ones, `check_overrides.mjs` passes.
   - Loop 44: `check_overrides` 47 ok; contrast **34/34**; okvevo vitest **51/51** (19 files); `npm run build` ok (dist has `#ff6d1f` / Ubuntu / radius-lg); inventory surfaces + policy/locked/channel present and untouched in P5; UI contract **0/6** — all `toHaveScreenshot` only (chat/bots/model/settings/about ~12–34% + known sign-in); screens rendered; baseline regen deferred to P9.
-- [ ] P5 end: judge PASS → commit → push `okvevo`.
+- [!] BLOCKED: P5 end judge `4eef2097` FAIL (round 1). Fixed dialog raw `--okvevo-radius-lg` + splash tokens (`accent-warm` / `text-bright`) this loop. Still FAIL on Addendum 2 C / check 5: judge requires promoting ~15 surgically edited logic shells (sidebar/composer/bubbles/intro/model-menu/statusbar) into `okvevo/overrides/`. Doing that trips the import gate — each override may only import non-visual upstream or modules that already have override mirrors; a naive promote of those shells pulls a ~500-file / ~100k-line visual+logic closure. Need Karan pick (see REQUESTS FOR KARAN) before re-judge. Halted; do not skip to P6.
 
 ## P6 — Bots (Grok-style structure, from `references/bots`)
 
@@ -258,6 +258,10 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - FYI for the next real upstream sync (out of scope here): latest Hermes release is `v0.23.5` (2026-11-27); the last sync was `v0.23.0`. Upstream switched npm → pnpm (deleted `package-lock.json`) and deleted `skills-hub.tsx` / `skills-hub-picker.test.tsx`, which OkVevo modifies. The release-tag scheme also changed from `v2026.M.D` to `v0.23.x`. Each needs a decision at sync time.
 - Review `references/BRIEF-DRAFT.md` (local only) and, if you like, replace it with a real `references/BRIEF.md` — all screens — the draft is written from the images alone.
 - **Allow root `package-lock.json` for P4.1?** npm workspaces hoist `@phosphor-icons/react` and rewrite the root lockfile, which is outside PROMPT allowed paths (`apps/desktop/**`, `brand/**`, `docs/okvevo/**`, `scripts/okvevo/**`, `.cursor/**`). Guardrail forced a revert. Without the lock entry, `npm ci` will not match `apps/desktop/package.json`. Say yes to re-commit the lockfile lines for this one allowed package, or name another path.
+- **P5 end / Addendum 2 C for logic shells — pick one:**
+  - **A (waive for listed files):** Keep surgical token/CSS bridges on the ~15 Hermes shells (sidebar/composer/bubbles/intro/model pills/statusbar) until a later rewrite phase; judge check 5 treats those PATCHES entries as accepted interim. Fastest path to P6.
+  - **B (OkVevo-native rewrite):** Rebuild those screens as new presentation under `okvevo/overrides/` that only import stores/hooks/lib/i18n/types + already-overridden primitives (no Hermes visual tree). Many loops; correct Addendum 2 C. Say which screens first (sidebar vs composer vs bubbles).
+  - Do **not** ask for a blind full-file copy of Hermes into overrides — that fails `check_overrides` unless the whole import tree is also mirrored.
 
 ## Run log
 
@@ -582,5 +586,6 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 loop 42/160: P5.9 done — model/effort pills + catalog --ui-* bridge + picker chrome. Next: P5.10.
 - 2026-12-01 loop 43/160: P5.10 done — statusbar sunken chrome + --ui-* bridge + resource meters. Next: P5.11.
 - 2026-12-01 loop 44/160: P5.11 PASS — overrides/contrast/vitest/build/inventory ok; contract screenshot diffs intended (P9 regen). Next: P5 end (judge).
+- 2026-12-01 loop 45/160: P5 end judge `4eef2097` FAIL (overrides-first + dialog radius + splash hex). Fixed dialog raw radius + splash tokens; css test 9/9; contrast 34/34. Marked P5 end BLOCKED — need Karan A (waive surgical shells) or B (native rewrite). Halted.
 
 

@@ -58,6 +58,12 @@ describe('okvevo.css', () => {
     expect(css).toContain('.intro-splash-name')
     expect(css).toContain('.intro-splash-caret')
     expect(css).toContain('var(--okvevo-accent)')
+    expect(css).toContain('var(--okvevo-accent-warm)')
+    expect(css).toContain('var(--okvevo-text-bright)')
+    expect(css).toContain('--okvevo-accent-warm: #ffd36a')
+    expect(css).toContain('--okvevo-text-bright: #ffffff')
+    expect(css).not.toMatch(/\.intro-splash-name\s*\{[^}]*#ffd36a/s)
+    expect(css).not.toMatch(/\.intro-splash-rest\s*\{[^}]*#ffffff/s)
     expect(css).not.toMatch(/\.intro-splash-caret\s*\{[^}]*#ff6f20/s)
   })
 

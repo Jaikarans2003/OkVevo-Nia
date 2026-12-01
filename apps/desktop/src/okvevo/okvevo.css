@@ -81,9 +81,13 @@
   --okvevo-accent: #ff6d1f;
   --okvevo-accent-hover: #ff8a4a;
   --okvevo-accent-subtle: color-mix(in srgb, #ff6d1f 14%, transparent);
+  /* Splash wordmark warm tip (derived; not a UI fill) */
+  --okvevo-accent-warm: #ffd36a;
   --okvevo-focus-ring: #ff6d1f;
   --okvevo-line-subtle: #474747;
   --okvevo-line-control: #878079;
+  /* Bright highlight for splash gradient tip only */
+  --okvevo-text-bright: #ffffff;
 
   /* —— States —— */
   --okvevo-state-success: #8fb07a;
@@ -282,7 +286,12 @@
 }
 
 .intro-splash-name {
-  background-image: linear-gradient(180deg, var(--okvevo-accent-hover) 0%, var(--okvevo-accent) 42%, #ffd36a 100%);
+  background-image: linear-gradient(
+    180deg,
+    var(--okvevo-accent-hover) 0%,
+    var(--okvevo-accent) 42%,
+    var(--okvevo-accent-warm) 100%
+  );
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -293,7 +302,7 @@
     180deg,
     var(--okvevo-text-tertiary) 0%,
     var(--okvevo-text-primary) 55%,
-    #ffffff 100%
+    var(--okvevo-text-bright) 100%
   );
   -webkit-background-clip: text;
   background-clip: text;
