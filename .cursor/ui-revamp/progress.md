@@ -589,5 +589,6 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 loop 45/160: P5 end judge `4eef2097` FAIL (overrides-first + dialog radius + splash hex). Fixed dialog raw radius + splash tokens; css test 9/9; contrast 34/34. Marked P5 end BLOCKED — need Karan A (waive surgical shells) or B (native rewrite). Halted.
 - 2026-12-01 loop 46/160: P5 end still BLOCKED — no A/B from Karan. Did not skip to P6. Waiting.
 - 2026-12-01 loop 47/160: P5 end still BLOCKED — no A/B. Halted; consider pausing the loop until Karan picks A or B.
+- 2026-12-01 loop 48/160: P5 end still BLOCKED — no A/B (3rd idle wait). Halted; pause the loop until Karan picks A or B.
 
 
