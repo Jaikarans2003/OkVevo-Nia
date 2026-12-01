@@ -44,5 +44,14 @@ describe('okvevo.css', () => {
     expect(css).toContain('--okvevo-shell-radius: var(--okvevo-radius-lg)')
     expect(css).toContain('--composer-fill: color-mix(in srgb, var(--okvevo-surface-raised)')
   })
+
+  it('pins message list type-chat / turn gap and user bubble raw radius-lg', () => {
+    expect(css).toContain("[data-slot='aui_thread-viewport']")
+    expect(css).toContain('--conversation-text-base-size: 0.9375rem')
+    expect(css).toContain('--conversation-turn-gap: 1rem')
+    expect(css).toContain('--composer-width: 45rem')
+    expect(css).toContain('.composer-human-message.standalone-glass')
+    expect(css).toMatch(/\.composer-human-message\.standalone-glass\s*\{[^}]*--okvevo-shell-radius:\s*var\(--okvevo-radius-lg\)/s)
+  })
 })
 

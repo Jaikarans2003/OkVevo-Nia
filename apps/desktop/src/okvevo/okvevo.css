@@ -168,10 +168,19 @@
   border-radius: inherit;
 }
 
-[data-slot='aui_user-message'],
-[data-slot='aui_assistant-message'],
-[data-okvevo-radius='bubble'] {
-  --okvevo-shell-radius: var(--okvevo-radius-md);
+/* User bubbles: DESIGN §12 radius-lg (raw — not Tailwind rounded-*). */
+[data-slot='aui_user-message-root'] .composer-human-message,
+[data-slot='typed-answer'] .composer-human-message,
+[data-okvevo-radius='bubble'],
+.composer-human-message.standalone-glass {
+  --okvevo-shell-radius: var(--okvevo-radius-lg);
+  border-radius: var(--okvevo-shell-radius);
+}
+
+/* Assistant blocks stay unbubbled; type-chat via conversation tokens below. */
+[data-slot='aui_assistant-message-root'],
+[data-slot='aui_assistant-message-content'] {
+  color: var(--okvevo-text-primary);
 }
 
 [data-okvevo-radius='overlay'] {
@@ -182,6 +191,22 @@
 /* Composer fill + focus ring (P5.6) — DESIGN surface-raised / accent. */
 :root {
   --composer-fill: color-mix(in srgb, var(--okvevo-surface-raised) 92%, transparent);
+}
+
+/*
+ * Message list + bubbles (P5.7): type-chat 15/24, turn gap 16–20, content
+ * column ~720, user bubble fill (accent-subtle on raised). Scoped to the
+ * thread viewport so onboarding/HUD keep their own ladders where set.
+ */
+[data-slot='aui_thread-viewport'] {
+  --composer-width: 45rem;
+  --conversation-text-base-size: 0.9375rem;
+  --conversation-base-line-height: 1.5rem;
+  --conversation-turn-gap: 1rem;
+  --turn-block-gap: 1.25rem;
+  --dt-user-bubble: color-mix(in srgb, var(--okvevo-surface-raised) 86%, var(--okvevo-accent) 14%);
+  --dt-user-bubble-border: var(--okvevo-line-subtle);
+  --dt-line-height: 1.6;
 }
 
 [data-slot='composer-root'] {

@@ -76,11 +76,13 @@ export function StickyHumanMessageContainer({
 // drag regions at the compositor level — z-index and pointer-events don't help —
 // so without the carve-out, clicking a stuck bubble drags the window instead of
 // opening the edit composer.
+// Radius via okvevo.css on `.composer-human-message` (raw --okvevo-radius-lg);
+// never Tailwind `rounded-*` here — `--radius-scalar` would shrink DESIGN §12.
 export const USER_BUBBLE_BASE_CLASS =
-  'composer-human-message standalone-glass relative flex w-full min-w-0 max-w-full flex-col gap-1.5 overflow-y-auto rounded-xl border bg-(--dt-user-bubble) px-3 py-2 text-left [-webkit-app-region:no-drag]'
+  'composer-human-message standalone-glass relative flex w-full min-w-0 max-w-full flex-col gap-1.5 overflow-y-auto border bg-(--dt-user-bubble) px-3.5 py-2.5 text-left [-webkit-app-region:no-drag]'
 
 export const USER_ACTION_ICON_BUTTON_CLASS =
-  'grid place-items-center rounded-md bg-transparent text-(--ui-text-secondary) transition-colors hover:bg-(--ui-control-active-background) hover:text-foreground disabled:cursor-default disabled:text-(--ui-text-quaternary) disabled:opacity-70'
+  'grid place-items-center rounded-[length:var(--okvevo-radius-xs)] bg-transparent text-(--okvevo-text-secondary) transition-colors hover:bg-(--okvevo-surface-hover) hover:text-(--okvevo-text-primary) disabled:cursor-default disabled:text-(--okvevo-text-tertiary) disabled:opacity-70'
 
 export const USER_ACTION_ICON_SIZE = '0.6875rem'
 export const StopGlyph = <StopFilled aria-hidden className="size-3.5 -translate-y-px" />
@@ -543,8 +545,8 @@ export const UserMessage: FC<{
 
   const bubbleClassName = cn(
     USER_BUBBLE_BASE_CLASS,
-    'cursor-pointer pr-9 text-[length:var(--conversation-text-font-size)] leading-(--dt-line-height) text-foreground/95 transition-colors',
-    'border-(--ui-stroke-tertiary) hover:border-(--ui-stroke-secondary)'
+    'cursor-pointer pr-9 text-[length:var(--conversation-text-font-size)] leading-(--conversation-line-height) text-(--okvevo-text-primary) transition-colors',
+    'border-(--okvevo-line-subtle) hover:border-(--okvevo-line-control)'
   )
 
   const bubbleContent = hasBody ? (
