@@ -158,6 +158,9 @@
   --ui-bg-tertiary: var(--okvevo-surface-raised);
   --chrome-action-hover: var(--okvevo-surface-hover);
   --foreground: var(--okvevo-text-primary);
+
+  /* Scrollbars (P7.8 / DESIGN §8): thumb ink = text-primary; styles.css reads this. */
+  --dt-scrollbar-thumb: var(--okvevo-text-primary);
 }
 
 /* Selection: orange fill, charcoal text (DESIGN §8). */
@@ -860,6 +863,71 @@
 
 [data-slot='toast'][data-toast-kind='info'] {
   border-left-color: var(--okvevo-state-info);
+}
+
+/*
+ * Scrollbars + tooltips (P7.8, DESIGN §8). Tooltips: P5.2 Tip override
+ * (accent / text-on-accent / radius-xs / 500ms·300ms). Scrollbars: remapped
+ * --dt-scrollbar-thumb above; geometry 10px hit / 6px thumb via 2px pad;
+ * 18% idle-hover / 30% thumb-hover. Fade-after-scroll-stop needs a listener —
+ * ponytail: hover fade from styles.css stays until a scroll-idle helper lands.
+ */
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  border-radius: 9999px;
+}
+
+*:hover::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--okvevo-text-primary) 18%, transparent);
+  background-clip: padding-box;
+}
+
+*:hover::-webkit-scrollbar-thumb:hover,
+.dt-portal-scrollbar:hover::-webkit-scrollbar-thumb:hover,
+.scrollbar-dt .scrollbar-fade:hover::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--okvevo-text-primary) 30%, transparent);
+  background-clip: padding-box;
+}
+
+.dt-portal-scrollbar::-webkit-scrollbar,
+.scrollbar-dt *::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.dt-portal-scrollbar:hover::-webkit-scrollbar-thumb,
+.scrollbar-fade:hover::-webkit-scrollbar-thumb,
+.scrollbar-dt .scrollbar-fade:hover::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--okvevo-text-primary) 18%, transparent);
+  background-clip: padding-box;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  *:hover {
+    scrollbar-color: color-mix(in srgb, var(--okvevo-text-primary) 18%, transparent) transparent;
+  }
+
+  .dt-portal-scrollbar:hover,
+  .scrollbar-overlay:hover,
+  .scrollbar-fade:hover {
+    scrollbar-color: color-mix(in srgb, var(--okvevo-text-primary) 30%, transparent) transparent;
+  }
+}
+
+[data-slot='tooltip-content'].tooltip-bubble {
+  font-size: 0.75rem; /* type-label 12 */
+  line-height: 1.3333; /* 16 */
+  font-weight: 500;
+  padding: 6px 8px;
+  border-radius: var(--okvevo-radius-xs);
+  background: var(--okvevo-accent);
+  color: var(--okvevo-text-on-accent);
 }
 
 /*

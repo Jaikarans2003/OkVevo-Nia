@@ -357,6 +357,7 @@ corresponding list **exactly**.
 - `apps/desktop/src/app/command-palette/index.tsx` — P7.6 micro edit: `data-slot=command-palette` on HUD content; shell waived
 - `apps/desktop/src/components/notifications.tsx` — P7.7: OkVevo toast stack surface + `notification-stack`/`toast` slots; shell waived
 - `apps/desktop/src/okvevo/overrides/components/ui/context-menu.tsx` — P7.7: content radius-lg + surface-overlay (menu recipe)
+- `apps/desktop/src/okvevo/overrides/components/ui/tooltip.tsx` — P7.8: type-label 12/16 on bubble (timing/accent already P5.2)
 
 
 

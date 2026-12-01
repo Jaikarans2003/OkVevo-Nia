@@ -278,7 +278,8 @@ Paths relative to `apps/desktop/src/`. Styling = OkVevo tokens + `okvevo.css`; f
   - Loop 16/160: `command-palette` slot + overlay/radius-lg/type-ui row CSS; reuses P5.2 Command override; waive palette index. Vitest command-palette.
 - [x] P7.7 Context menus and toasts.
   - Loop 17/160: toast note-strip (3px state rule) + overlay stack; context-menu content radius-lg/overlay; menu/dropdown CSS bridge; waive notifications. Vitest menus-toasts.
-- [ ] P7.8 Scrollbars and tooltips.
+- [x] P7.8 Scrollbars and tooltips.
+  - Loop 18/160: `--dt-scrollbar-thumb` → text-primary; 10px/6px geometry + 18%/30% hover in okvevo.css; Tip type-label 12/16 (P5.2 timing/accent kept). Vitest scrollbars-tooltips.
 - [ ] P7.9 The other plugin surfaces in the inventory.
 - [ ] P7.10 Empty / loading / error states sweep across all screens.
 - [ ] P7.11 Verify: every P7 screen renders and stays reachable; `check_overrides.mjs` passes.
@@ -691,6 +692,7 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 loop 15/160: P7.5 Boot-failure PASS — Ubuntu Bold notice + overlay theme slot. Next: P7.6.
 - 2026-12-01 loop 16/160: P7.6 Command palette PASS — HUD slot + Command override theme. Next: P7.7.
 - 2026-12-01 loop 17/160: P7.7 Menus/toasts PASS — note-strip toasts + context-menu radius-lg. Next: P7.8.
+- 2026-12-01 loop 18/160: P7.8 Scrollbars/tooltips PASS — thumb remap + Tip type-label. Next: P7.9.
 
 
 

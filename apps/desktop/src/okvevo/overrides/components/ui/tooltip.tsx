@@ -216,7 +216,7 @@ function PaneClippedContent({
       align={align ?? preferred.align}
       arrowPadding={arrowPadding}
       className={cn(
-        'tooltip-bubble pointer-events-none z-(--z-over-modal) w-fit select-none bg-(--okvevo-accent) px-2 py-1.5 text-[0.6875rem] font-medium leading-[1.4] text-(--okvevo-text-on-accent)',
+        'tooltip-bubble pointer-events-none z-(--z-over-modal) w-fit select-none bg-(--okvevo-accent) px-2 py-1.5 text-[0.75rem] font-medium leading-4 text-(--okvevo-text-on-accent)',
         className
       )}
       collisionBoundary={collisionBoundary ?? pane ?? undefined}
