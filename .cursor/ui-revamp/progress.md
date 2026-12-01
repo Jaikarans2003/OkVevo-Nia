@@ -95,7 +95,8 @@ Rule: subagents run in parallel only for independent read-only work or work with
 ## P2 — Design spec (clean-room)
 
 - [ ] P2.1 Parallel subagents (one message, wait for all): (a) `ui-reference-analyst`, target Claude → `REFERENCE-SPEC-sessions.md`; (b) `ui-reference-analyst`, target Grok Bot → `REFERENCE-SPEC-bots.md`; (c) readonly OkVevo-Web token extraction from `Nia/OkVevo-Web` (colors, fonts, radii, shadows, spacing, motion, each with file:line) plus a read of every design skill listed in `Nia/OkVevo-Web/skills-lock.json`.
-  - IN FLIGHT (launched loop 10, background, one message): Claude analyst `1168d533-66a5-4a88-a8d4-73a0141249a4`, Grok Bot analyst `07802de1-6e40-4e57-baea-31728270d37b`, token/skills extractor `fd4cf82b-29f1-4d73-93d3-4141cd4f02fe`. Next round: do NOT relaunch. Wait for all three results (they arrive in this chat), save the token report to `.cursor/ui-revamp/p2-raw/c-token-report.md`, then tick. Never open `references/evidence/`.
+  - Token extractor `fd4cf82b` DONE (report in `p2-raw/c-token-report.md`).
+  - [!] BLOCKED (both analysts): Claude `1168d533-66a5-4a88-a8d4-73a0141249a4` and Grok Bot `07802de1-6e40-4e57-baea-31728270d37b` both failed with "Other Models usage limit reached / Switched to Auto". No `REFERENCE-SPEC-sessions.md` or `REFERENCE-SPEC-bots.md`. Need Karan to clear or wait out the Other Models usage limit, then say yes to relaunch both `ui-reference-analyst` runs (same prompts as loop 10). Do not relaunch until he says yes. Never open `references/evidence/`.
 - [ ] P2.2 Check: `~/rea-work/okvevo-refs/` is gone; `git status --porcelain` shows no evidence or image file; both specs contain no copied strings, class names, colors or font names.
 - [ ] P2.3 Write `docs/okvevo/DESIGN-OKVEVO.md` (dark-only contract): color roles, type scale (Ubuntu / Ubuntu Mono only), radius, elevation, motion durations and easings, icon rules, component recipes, tool-call and approval recipes, scrollbars, tooltips. Inputs: the two specs, BRIEF-DRAFT, Karan's images, the token report only. Screens with no reference: derived from the website and skills, marked "needs Karan's review". Where the website and `brand/nia.json` differ, the website wins.
   - Partial (loop 16, while P2.1 ran): foundations §1–10 drafted in `docs/okvevo/DESIGN-OKVEVO.md` from the token report only (colors from the website `.dark` set, accent #ff6d1f, derived state/tertiary/control-line colors marked review, Ubuntu type scale, radius, elevation, motion, icons, focus/scrollbars/tooltips, toasts). 34/34 contrast pairs pass. §11–13 (layout, components, tool/approval recipes) wait for the two specs.
@@ -106,11 +107,13 @@ Rule: subagents run in parallel only for independent read-only work or work with
 ## P3 — Foundation
 
 - [ ] P3.1 Check for an existing source-override mechanism (`assetOverlay.root` in `brand/nia.json`, `vite.config.ts`); reuse it if it can shadow modules. Otherwise add the fork-owned Vite plugin (`enforce: 'pre'`, `resolveId` with `this.resolve(source, importer, { skipSelf: true })`) mapping `src/<path>` → `src/okvevo/overrides/<path>` when the file exists, a reserved `@upstream/` prefix that bypasses the swap, and **skip the plugin when `process.env.VITEST` is set**. Register with a one-line change in `vite.config.ts`. Small test for the plugin.
+  - Finding (loop 20, read-only, while P2.1 ran): no reusable mechanism. `assetOverlay` (`brand/nia.json:13-22`, `scripts/overlay-brand-assets.mjs`) runs only in electron-builder `before-build.mjs:35` and copies blobs over tracked upstream paths: absent in `vite dev`, plain builds and vitest, and copying source would dirty upstream files and conflict on every sync. `vite.config.ts` has only static aliases (`:244-263`) and plugins `react, cachedCompilerPass, tailwindcss, emojibaseAssets` (`:163`). So P3.1 adds the fork-owned Vite plugin as written; register in the `plugins` array at `:163`.
 - [ ] P3.2 Type-level contract check: each override exports the same names with compatible prop types; `tsc` fails if upstream changes those exports.
 - [ ] P3.3 `scripts/okvevo/check_overrides.mjs`, wired into `check_upstream_delta.sh`: (1) fails when an overridden original's git blob SHA differs from the one recorded in `PATCHES.md`; (2) import gate (judge check 9, automated half) — files under `src/okvevo/` may import from `@upstream/` only non-visual modules (stores, hooks, lib, i18n, types; no `.tsx` components), and any import of an upstream visual path must resolve to an OkVevo override.
 - [ ] P3.4 `src/okvevo/okvevo.css`, loaded after `styles.css`, overriding variables and classes. `styles.css` is not rewritten.
 - [ ] P3.5 Preset (`src/themes/presets.ts`) and `brand/nia.json` set from the OkVevo-Web tokens together; list every change; `presets.test.ts` passes.
 - [ ] P3.6 Fonts: bundle Ubuntu (400/500/700, plus italics as used) and Ubuntu Mono (400/700) as local woff2 under `apps/desktop/src/okvevo/fonts/` with the Ubuntu Font Licence text. Source: the official Ubuntu font release or the google/fonts `ufl/` folder. No new package, no network loading.
+  - Prepared early (loop 19, while P2.1 ran): 7 woff2 files (Ubuntu 400, 400i, 500, 700, 700i; Ubuntu Mono 400, 700) plus `UFL.txt` and `SHA256SUMS`, staged in gitignored `.cursor/ui-revamp/p3-fonts/`. Source: google/fonts `ufl/ubuntu` and `ufl/ubuntumono` TTFs, converted with fonttools in a throwaway /tmp venv (deleted; nothing added to the app). Read back: names and weight classes correct. At P3.6: move to `apps/desktop/src/okvevo/fonts/`, add @font-face, verify, commit.
 - [ ] P3.7 Remove Collapse, JetBrains Mono and the system stack from every rendered family via `okvevo.css` and preset font values (mono stack `styles.css:481-488`, CJK stacks `:1876-1884`, Collapse uses `:96-100`, `:2023`). Keep only glyph-coverage fallbacks after Ubuntu (color emoji, CJK).
 - [ ] P3.8 Verify: app builds, every screen renders with only colors and fonts changed; vitest and contract spec pass apart from expected screenshot diffs; override SHA check passes.
 - [ ] P3 end: judge PASS → commit → push `okvevo`.
@@ -217,6 +220,7 @@ Every visible presentation component from P3 to P8 is a new OkVevo component und
 
 ## REQUESTS FOR KARAN
 
+- [!] BLOCKED P2.1 both analysts (loop 65 notifications): Other Models usage limit reached. Claude 1168d533 and Grok Bot 07802de1 both failed; no REFERENCE-SPEC files. Clear/wait the limit, then reply yes to relaunch both ui-reference-analysts.
 - FYI (loop 14): while background subagents run (P2.1 analysts now, P9 later), every round that only waits still counts against the loop budget (188; the hook forces wrap-up + PR when it runs out). Cursor will not let the agent sleep on subagents. Rounds 11–14 were spent waiting. If many more are lost, consider raising `W/.cursor/ui-revamp/budget` and `loop_limit` in `Nia/.cursor/hooks.json` by the number of idle rounds; the agent will not change either itself.
 
 The loop adds to this list and keeps going; it never stops to ask. Format: what — which screen — why.
@@ -255,3 +259,54 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-01 loop 15: P2.1 waiting on Claude and Grok analysts; nothing relaunched.
 - 2026-12-01 loop 16: P2.1 still waiting on the two analysts. Drafted DESIGN-OKVEVO.md foundations (§1–10) from the token report; `check_contrast.mjs` 34/34 pass. Not ticked.
 - 2026-12-01 loop 17: P2.1 still waiting on the two analysts. WIP commit of the DESIGN-OKVEVO.md foundations and check_contrast.mjs (not ticked; no push until P2 end).
+- 2026-12-01 loop 18: P2.1 waiting. Grok analyst active (transcript written 15:30); Claude analyst last wrote 15:25, likely in a long tool call. Nothing relaunched.
+- 2026-12-01 loop 19: P2.1 still waiting. Used the wait for P3.6 groundwork: Ubuntu and Ubuntu Mono woff2 + licence staged in `.cursor/ui-revamp/p3-fonts/` (gitignored). Not ticked.
+- 2026-12-01 loop 20: P2.1 still waiting. P3.1 read-only check done early: assetOverlay is pack-time only and cannot shadow modules; Vite plugin needed (finding under P3.1). Not ticked.
+- 2026-12-01 loop 21: P2.1 still waiting on both analysts; no further independent groundwork worth starting before P2 end. Nothing relaunched.
+- 2026-12-01 loop 22: P2.1 still waiting on both analysts. Nothing relaunched.
+- 2026-12-01 loop 23: P2.1 still waiting on both analysts. Nothing relaunched.
+- 2026-12-01 loop 24: P2.1 still waiting on both analysts. Nothing relaunched.
+- 2026-12-01 loop 25: P2.1 still waiting on both analysts. Nothing relaunched.
+- 2026-12-01 loop 26: P2.1 still waiting on both analysts. Nothing relaunched.
+- 2026-12-01 loop 27: P2.1 still waiting on both analysts. Nothing relaunched.
+- 2026-12-01 loop 28: P2.1 still waiting on both analysts. Nothing relaunched.
+- 2026-12-01 loop 29: P2.1 still waiting on both analysts. Nothing relaunched.
+- 2026-12-01 loop 30: P2.1 still waiting on both analysts. Nothing relaunched.
+- 2026-12-01 loop 31: P2.1 still waiting on both analysts. Nothing relaunched.
+- 2026-12-01 loop 32: P2.1 still waiting on both analysts (an analyst rea job finished 15:34; output not opened). Nothing relaunched.
+- 2026-12-01 loop 33: P2.1 still waiting on both analysts. Nothing relaunched.
+- 2026-12-01 loop 34: P2.1 still waiting on both analysts. Nothing relaunched.
+- 2026-12-01 loop 35: P2.1 still waiting on both analysts. Nothing relaunched.
+- 2026-12-01 loop 36: P2.1 still waiting on both analysts. Nothing relaunched.
+- 2026-12-01 loop 37: P2.1 still waiting on both analysts (both active at 15:34:58). Nothing relaunched.
+- 2026-12-01 loop 38: P2.1 still waiting on both analysts. Nothing relaunched.
+- 2026-12-01 loop 39: P2.1 still waiting on both analysts. Nothing relaunched.
+- 2026-12-01 loop 40: P2.1 still waiting on both analysts. Nothing relaunched.
+- 2026-12-01 loop 41: P2.1 still waiting on both analysts. Nothing relaunched.
+- 2026-12-01 loop 42: P2.1 still waiting on both analysts. Nothing relaunched. (Waiting on subagents via a sleep/watcher is disallowed by the tool, so idle rounds keep counting; see the budget FYI.)
+- 2026-12-01 loop 43: P2.1 still waiting on both analysts. Nothing relaunched.
+- 2026-12-01 loop 44: P2.1 still waiting on both analysts. Nothing relaunched.
+- 2026-12-01 loop 45: P2.1 still waiting on both analysts. Nothing relaunched.
+- 2026-12-01 loop 46: P2.1 still waiting on both analysts. Nothing relaunched.
+- 2026-12-01 loop 47: P2.1 still waiting on both analysts. Nothing relaunched.
+- 2026-12-01 loop 48: P2.1 still waiting on both analysts. Nothing relaunched.
+- 2026-12-01 loop 49: P2.1 still waiting on both analysts. Nothing relaunched.
+- 2026-12-01 loop 50: P2.1 still waiting on both analysts. Nothing relaunched.
+- 2026-12-01 loop 51: P2.1 still waiting on both analysts. Nothing relaunched.
+- 2026-12-01 loop 52: P2.1 still waiting on both analysts. Nothing relaunched.
+- 2026-12-01 loop 53: P2.1 still waiting on both analysts. Nothing relaunched.
+- 2026-12-01 loop 54: P2.1 still waiting on both analysts. Nothing relaunched.
+- 2026-12-01 loop 55: P2.1 still waiting on both analysts. Nothing relaunched.
+- 2026-12-01 loop 56: P2.1 still waiting on both analysts. Nothing relaunched.
+- 2026-12-01 loop 57: P2.1 still waiting on both analysts. Nothing relaunched.
+- 2026-12-01 loop 58: P2.1 still waiting on both analysts. Nothing relaunched.
+- 2026-12-01 loop 59: P2.1 still waiting on both analysts. Nothing relaunched.
+- 2026-12-01 loop 60: P2.1 still waiting on both analysts. Nothing relaunched.
+- 2026-12-01 loop 61: P2.1 still waiting on both analysts. Nothing relaunched.
+- 2026-12-01 loop 62: P2.1 still waiting on both analysts. Nothing relaunched.
+- 2026-12-01 loop 63: P2.1 still waiting on both analysts. Nothing relaunched.
+- 2026-12-01 loop 64: P2.1 still waiting on both analysts. Nothing relaunched.
+- 2026-12-01 loop 65: P2.1 still waiting on both analysts. Nothing relaunched.
+- 2026-12-01 loop 65 (notification): Grok Bot analyst 07802de1 FAILED — Other Models usage limit. No REFERENCE-SPEC-bots.md. Marked BLOCKED under P2.1 and REQUESTS FOR KARAN. Claude still in flight; tokens done. Did not relaunch.
+- 2026-12-01 loop 65 (notification): Claude analyst 1168d533 also FAILED — same Other Models usage limit. No REFERENCE-SPEC-sessions.md. P2.1 fully BLOCKED on both specs until Karan clears the limit and says yes to relaunch. Did not relaunch.
+- 2026-12-01 loop 1 (budget reset): worktree OK, locked, HEAD 33a2acfaef, ahead 1 of okvevo. P2.1 still BLOCKED on Other Models usage limit — both specs missing. P2.2–P2.4 and P2 end depend on it; no independent next item. Did not relaunch. No okvevo-ui-references/other. Waiting for Karan yes after the limit clears.
