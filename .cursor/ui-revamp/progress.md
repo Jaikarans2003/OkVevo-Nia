@@ -359,8 +359,10 @@ Paths relative to `apps/desktop/src/`. Styling = OkVevo tokens + `okvevo.css`; f
   - After screens: `docs/okvevo/ui-revamp/screens/after/` — **37 reached / 3 skipped** (08–10 need extra mock turns; harness one-send limit).
 - [x] P9.7 Packaged Mac build on the public channel (per `docs/okvevo/TESTING.md`) and packed e2e; inspect computed styles in the packaged app. A local pack needs the release pack-env secrets (`write-okvevo-pack-env.mjs --require`); if they are not available locally, use the PR's "OkVevo desktop pack (pull request)" CI run (Mac + Windows packed e2e) and compare against `BASELINE-TESTS.md`, and check computed styles in the downloaded CI artifact.
   - CI run [46852247957](https://github.com/Jaikarans2003/OkVevo-Nia/actions/runs/46852247957) (PR pack on tip after lockfile+PATCHES): Mac arm64 pack **success**, public packed e2e **3 pass / 2 skip** (same shape as P1 baseline); Win NSIS pack **success**, public packed e2e **1 pass / 4 skip**; Win sign-in E2E pack **success**. Mac sign-in E2E pack **cancelled** (hosted arm64 runner capacity — not a product fail). Gate job failed only because of that cancel. UNSIGNED PACK ALLOWED. Artifacts: `okvevo-packed-e2e-mac` / `okvevo-packed-e2e-win`.
-- [ ] P9.8 Merge drill again (same method as P1.3c): conflicts no more than the baseline and only in ledgered files; list them. Use the same tag as the baseline (`v0.23.5`) so the counts compare; upstream now tags releases `v0.*` (`v20*` finds the already-merged `v2026.9.24`). Optionally also drill the newest `v0.*` tag if it moved.
-- [ ] P9.9 Backend frozen: `git diff --name-only okvevo/staging...HEAD` has nothing outside the allowed paths and no `.py` outside `scripts/okvevo/`.
+- [x] P9.8 Merge drill again (same method as P1.3c): conflicts no more than the baseline and only in ledgered files; list them. Use the same tag as the baseline (`v0.23.5`) so the counts compare; upstream now tags releases `v0.*` (`v20*` finds the already-merged `v2026.9.24`). Optionally also drill the newest `v0.*` tag if it moved.
+  - Result in `docs/okvevo/ui-revamp/P9-MERGE-DRILL.md`: **23** conflicted files vs baseline **18**; **all ledgered**; +5 are revamp-touched upstream paths (markdown-text, boot-failure-overlay, create-dialog, group-mention-text, group-room-ui). Newest `v0.*` still `v0.23.5`.
+- [x] P9.9 Backend frozen: `git diff --name-only okvevo/staging...HEAD` has nothing outside the allowed paths and no `.py` outside `scripts/okvevo/`.
+  - 335 paths vs `okvevo/staging`; **0** outside allowlist; **0** stray `.py`.
 - [ ] P9 end: judge PASS → commit → push `okvevo`.
 
 ## P10 — Future-sync wiring and handover
@@ -779,5 +781,6 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-02: Sync root package-lock for `@phosphor-icons/react@2.1.10` (P4.1 REQUESTS) so CI `npm ci` / pack can run. Next: P9.7 CI pack.
 - 2026-12-02: Committed win32 UI-CONTRACT baselines from Actions artifact `okvevo-ui-baselines-Windows` (run 46848046756). PATCHES drift green. Next: P9.7 pack run.
 - 2026-12-02: P9.7 PASS via CI pack 46852247957 (Mac 3/2, Win 1/4 public; Win sign-in green; Mac sign-in runner cancel). Next: P9.8.
+- 2026-12-02: P9.8 drill 23/18 ledgered; P9.9 allowlist clean. Next: P9 end judge.
 
 
