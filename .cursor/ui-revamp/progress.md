@@ -349,7 +349,8 @@ Paths relative to `apps/desktop/src/`. Styling = OkVevo tokens + `okvevo.css`; f
 - [x] P9.3c Root-cause fix: N/A: no app regression; staging and HEAD fail the same way only in the harness. Do not change app code for the harness crash.
 - [x] P9.3d Unpark: `git stash pop` `P9.3 brand WIP`; vitest about + boot-failure + okvevo-catalog **23/23**. About credits company-only; docs URL → www.okvevo.com; version-details + displayText on catalog/messaging/profiles/boot-failure; en_catalog tier blurbs OkVevo.
 - [x] P9.3 `e2e/okvevo/no-upstream-brand.spec.ts`: every inventory screen plus seeded tool/approval/clarify launches (Mac + Windows `.hermes` paths); no upstream brand / banned icon classes. One send per NEW session; separate launches (ui-screens harness pattern). Brand **3/3** (7/7). Leaf `displayText` + Phosphor/catalog/slash/notifications paint kept with the gate.
-- [ ] P9.4 Font check (Addendum 2B) on every inventory screen: each visible element's computed font-family starts with Ubuntu or Ubuntu Mono, and `document.fonts.check` confirms the bundled face loaded.
+- [x] P9.4 Font check (Addendum 2B) on every inventory screen: each visible element's computed font-family starts with Ubuntu or Ubuntu Mono, and `document.fonts.check` confirms the bundled face loaded.
+  - `e2e/okvevo/ubuntu-fonts.spec.ts` — menus + routes + seeded reply + first-run + boot; Playwright **5/5**.
 - [ ] P9.5 Accessibility: keyboard-only pass through main flows, visible focus (2.4.7) never obscured (2.4.11), targets ≥ 24×24 CSS px (2.5.8), contrast script; `@axe-core/playwright` only if already installed, with `target-size` enabled.
 - [ ] P9.6 Visual contract: regenerate the 6 darwin baselines; check whether `okvevo-ui-visual-baselines.yml` can regenerate win32 baselines in CI (run it after the PR opens, or write exact manual steps for Karan); "after" screenshots of every inventory screen into `screens/after/`.
 - [ ] P9.7 Packaged Mac build on the public channel (per `docs/okvevo/TESTING.md`) and packed e2e; inspect computed styles in the packaged app. A local pack needs the release pack-env secrets (`write-okvevo-pack-env.mjs --require`); if they are not available locally, use the PR's "OkVevo desktop pack (pull request)" CI run (Mac + Windows packed e2e) and compare against `BASELINE-TESTS.md`, and check computed styles in the downloaded CI artifact.
@@ -767,5 +768,6 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-02: Karan verified real staging app OK — harness-only crash. Cleared CIRCUIT/cb; REQUESTS + REPORT post-launch updated; repro `test.fixme`; ticked P9.3a–c.
 - 2026-12-02: P9.3d unpark brand WIP; vitest 23/23 on leaf tests.
 - 2026-12-02: P9.3 PASS — `no-upstream-brand.spec.ts` + harness-safe `ui-parity` split; parity **3/3**, brand **3/3**. Next: P9.4.
+- 2026-12-02: P9.4 PASS — `ubuntu-fonts.spec.ts` 5/5. Next: P9.5.
 
 
