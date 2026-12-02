@@ -1,57 +1,127 @@
-# OkVevo UI revamp — report (draft)
+# OkVevo UI revamp — final report
 
-Status: in progress (not ALL_PHASES_DONE). Real P10 overwrites this.
+Status: **complete** (`ALL_PHASES_DONE`).
 
-## post-launch: full OkVevo rewrite candidates
+## 1. Summary
 
-Addendum 3 waives these Hermes shells for the theme-layer path. Later: rebuild as structure-true OkVevo overrides (stores/hooks/lib/i18n/types + primitives only — no wholesale Hermes mirror).
+We rebuilt the OkVevo desktop look so the app matches the OkVevo brand (charcoal, orange `#ff6d1f`, sand, Ubuntu type) without renaming the Hermes wiring under the hood. Screens use design tokens and optional Vite overrides; Hermes / Nous / Nia stay out of customer-facing text. Gates cover inventory parity, brand leak, fonts, accessibility, screenshot baselines (UI-CONTRACT = visual contract pictures), and a packaged build from continuous integration (CI).
 
-| Screen / surface | Waived paths (under `apps/desktop/src/`) | Why rewrite later |
+## 2. Screen-by-screen before / after
+
+Before: `docs/okvevo/ui-revamp/screens/before/` (40 PNG files)  
+After: `docs/okvevo/ui-revamp/screens/after/`  
+Manifest: `screens/after/manifest.json` — **37 reached**; screens **08–10** skipped (mock harness one-send limit).
+
+Pair any `NN-*.png` in both folders. Highlights: new chat / intro, model and slash menus, settings billing, bots, first-run, boot failure.
+
+## 3. Found → Changed → Verified (per phase)
+
+| Phase | Found | Changed | Verified |
+| --- | --- | --- | --- |
+| P0–P1 | Staging baselines red; 40 before screens; merge drill 18 conflicts | Inventory, brand-leak, merge-drill docs | Judge PASS; branch pushed |
+| P2 | Need structure specs + tokens | `REFERENCE-SPEC-sessions.md`, `REFERENCE-SPEC-bots.md`, `DESIGN-OKVEVO.md` §11–13, contrast script | Contrast 34/34; judge PASS |
+| P3 | No Vite override path; mixed fonts | Overrides plugin, `okvevo.css`, Ubuntu faces, brand orange sync | Vitest 48/48; judge PASS |
+| P4 | Lucide / Codicon in UI | Phosphor icons, motion tokens, Loader | Banned-icon DOM check; judge PASS |
+| P5 | Chrome still Hermes | Button/dialog/titlebar/sidebar/composer/intro/statusbar tokens; Addendum 3 theme-layer waiver | Judge PASS under Addendum 3 |
+| P6 | Bots layout | Theme slots on roster/profile/create/chat/group/DM/screen/skills/mentions | Bots vitest + judge PASS |
+| P7 | Settings / sign-in / boot / menus | Capabilities, settings, overlays, palette, toasts, plugins | Judge PASS |
+| P8 | Tool / approval / terminal brand leaks | Tool cards, approval, prompt overlays, ANSI, display sanitizer | Unit 61/61; judge PASS |
+| P9 | Need gates + baselines + pack | Parity/brand/fonts/a11y specs; darwin+win32 baselines; CI pack; merge drill 23 | P9 end judge PASS |
+| P10 | Docs / rule / handover | UI-CONTRACT, SYNC, PATCHES (already ledgered), `okvevo-ui.mdc`, this REPORT | Checklist complete |
+
+## 4. What stayed Hermes vs what is OkVevo
+
+| Layer | OkVevo owns | Still Hermes under the hood |
 | --- | --- | --- |
-| Session rail | `app/chat/sidebar/chrome.tsx`, `index.tsx`, `session-row.tsx` | Claude-style rail structure from REFERENCE-SPEC-sessions; import-gate cascade if mirrored whole |
-| Composer dock | `app/chat/composer/index.tsx` | Reference dock layout / density; large logic host |
-| User bubbles | `components/assistant-ui/thread/user-message.tsx`, `user-edit-composer.tsx`, `typed-answer.tsx` | Bubble layout vs Hermes glass template |
-| Intro splash | `components/chat/intro.tsx` | Already OkVevo splash classes; rewrite only if structure diverges further |
-| Model / effort menus | `app/chat/composer/model-pill.tsx`, `reasoning-pill.tsx`, `app/shell/model-menu-panel.tsx`, `local-setup-menu-row.tsx`, `components/model-picker.tsx` | Catalog UX polish; controller stays Hermes until native rewrite |
-| Statusbar | `app/shell/statusbar-controls.tsx`, `system-resources-statusbar.tsx` | Footer density / metering chrome |
-| Bots roster | `plugins/hermes-bots/bot-row.tsx`, `roster-pane.tsx`, `roster-pane-toolbar.tsx` | Grok-style rail already themed via CSS; rewrite if row structure must diverge from Hermes |
-| Bot profile | `plugins/hermes-bots/edit-profile-dialog.tsx`, `avatar-picker.tsx`, `profile-config.tsx` | OkVevo uses dialog (not Grok right rail); rewrite if structure must become a docked profile panel |
-| Create bot | `plugins/hermes-bots/create-dialog.tsx` (shares `avatar-picker.tsx`) | Large create/advanced host; rewrite if create flow structure must diverge from Hermes |
-| Canonical bot chat | `plugins/hermes-bots/chat-empty.tsx` | Empty splash only; rewrite if bots need a distinct identity-pill header vs Sessions chrome |
-| Group chat | `plugins/hermes-bots/canonical-group-workspace.tsx`, `group-chat-view.tsx`, `group-room-ui.tsx`, `group-hold-status.tsx`, `canonical-group-row.tsx`, `canonical-group-details.tsx`, `canonical-group-header.tsx` | Structure-only in refs; rewrite if member braid / header pill / status braid must diverge further |
-| Bot DMs | `plugins/hermes-bots/bot-row.tsx` (flag only; chat = canonical) | Spec: data distinction not a layout; rewrite only if DMs need a dedicated surface |
-| Screen pane | `plugins/hermes-bots/screen-pane.tsx`, `screen-hero.tsx`, `screen-portal.tsx` | Remote desktop host; rewrite if control chrome must match a dedicated reference |
-| Skills hub | `plugins/hermes-bots/skills-hub.tsx` | Embed + search host; rewrite if picker UX must leave the create/edit dialog |
-| Capabilities | `app/capabilities/index.tsx`, `skills/skills-tab.tsx`, `plugins/plugins-tab.tsx`, `connectors/connectors-tab.tsx`, `toolsets/toolsets-tab.tsx`, catalog CSS hosts | Large catalog/MCP hosts; rewrite if board layout must leave Hermes catalog geometry |
-| Settings | `app/settings/index.tsx`, `billing/index.tsx` (+ shared overlay rail / ListRow overrides) | Large settings IA host; rewrite if category rail / billing must leave OverlaySplitLayout |
-| Sign-in | `components/free-tier/sign-in-dialog.tsx`, `notice-strip.tsx`, `app/shell/titlebar-controls.tsx` | Dialog already OkVevo-skinned; rewrite if sign-in must leave free-tier Dialog host |
-| Boot connecting | `components/gateway-connecting-overlay.tsx` | Cinematic CONNECTING decode; rewrite if boot must leave DecodeText choreography |
-| Install overlay | `components/desktop-install-overlay.tsx` | First-run bootstrap host; rewrite if setup choice / progress must leave Hermes install IA |
-| Onboarding | `components/onboarding/index.tsx` (+ providers/flow) | Provider picker + free-tier intro; rewrite if first-run must leave Hermes overlay card |
-| Boot-failure | `components/boot-failure-overlay.tsx` (+ `lib/boot-failure.ts` Ubuntu notice) | Recovery card / gateway settings embed; rewrite if recovery IA must leave Hermes modal |
-| Command palette | `app/command-palette/index.tsx` (+ Command override) | Large action registry host; rewrite if palette IA must leave cmdk/HUD layout |
-| Toasts | `components/notifications.tsx` | CardStack toast host; rewrite if note-strip must leave Alert/CardStack |
-| Scrollbars | (theme via `okvevo.css` / `--dt-scrollbar-thumb`) | Hover fade only; rewrite if scroll-idle fade helper is required (DESIGN §8) |
-| Kanban board | `plugins/kanban/board.tsx`, `board-switcher.tsx`, `plugin.tsx` | Multi-agent board host; rewrite if lanes/cards must leave Hermes kanban geometry |
-| Bots routines | `plugins/hermes-bots/cron.tsx` | Cron list + create/detail dialogs; rewrite if routines must leave Hermes pane IA |
-| Bot MCP setup | `plugins/hermes-bots/mcp-setup.tsx` | Inline capability leaf; rewrite if setup must leave profile/create hosts |
-| Sidebar empty/error | `app/chat/sidebar/section-states.tsx` | Hermes list chrome; rewrite if empties must leave sidebar row geometry |
-| Page loader | `components/page-loader.tsx` | Centered Loader host; rewrite if loading must leave rose-curve |
-| Tool-call row | `components/assistant-ui/tool/fallback.tsx` | Large tool/IO host; rewrite if row chrome must leave Scaffold/Disclosure geometry |
-| Tool-run group / ticker | `components/assistant-ui/tool/fallback.tsx`, `tool/run-ticker.tsx` | Grouping behaviour reused; rewrite if summary/ticker IA must leave Hermes ToolRun |
-| TOOL_CARDS (TC1–TC7) | `clarify/core/shell.tsx`, `tool/delegate.tsx`, `catalog-install-tool.tsx`, `mcp-setup-tool.tsx`, `connector-tool.tsx`, `theme-picker/theme-tool.tsx`, `setup-beat/*`, `thread/message-parts.tsx` | Widget shells themed via slots; rewrite if cards must leave WIDGET_SHELL / Hermes offer IA |
-| Approval card | `components/assistant-ui/tool/approval.tsx` | CardStack + choice menu host; rewrite if approval IA must leave Hermes queue/swipe |
-| Prompt overlays | `components/prompt-overlays.tsx` | Sudo/secret/vault dialogs; rewrite if prompt IA must leave Dialog host |
-| Approval-mode menu | `app/shell/approval-mode-menu.tsx` | Statusbar mode chip; rewrite if mode picker must leave statusbar menu |
-| Terminal / ANSI | `components/chat/terminal-output.tsx`, `assistant-ui/ansi-text.tsx`, `lib/ansi.ts` | Chat stdout viewer + ANSI; rewrite if live xterm pane needs a separate recipe |
-| Bots status lines | `group-room-ui.tsx`, `group-hold-status.tsx` + Sessions `composer-status-stack` / `status-row` / `tool-block` | Theme-layer identical recipe (P8.8); rewrite if bots need a dedicated status chrome vs Sessions |
+| Look (color, type, chrome) | `okvevo.css`, presets, Phosphor icons | — |
+| Copy | brand locales + display sanitizer | Internal strings may still say hermes in code |
+| Structure | Prefer overrides; many shells theme-only (Addendum 3) | Large hosts until later rewrite |
+| Wire / data | Portal credits, OkVevo identity | `~/.hermes`, `hermes` CLI, `@hermes` protocol |
 
-P6–P8 should prefer the same theme-layer order; add new waiver rows here when a large Hermes shell is intentionally not overridden.
+## 5. Tests (commands, counts)
 
-### Other post-launch follow-ups
+| Gate | Command / source | Result |
+| --- | --- | --- |
+| Static | typecheck / lint / `test:ui` vs `BASELINE-TESTS.md` | Baseline-or-better; intentional visual fails listed in `P9.1-STATIC.md` |
+| Overrides | `node scripts/okvevo/check_overrides.mjs` | Pass (47 overrides, 77 waived) |
+| Branding | `python3 scripts/okvevo/check_branding.py` | Pass |
+| Upstream delta | `scripts/okvevo/check_upstream_delta.sh` | Pass |
+| Contrast | `node scripts/okvevo/check_contrast.mjs` | 34/34 |
+| Parity (e2e = end-to-end) | `npx playwright test e2e/okvevo/ui-parity.spec.ts` | Pass ×3 |
+| Brand runtime | `… no-upstream-brand.spec.ts` | Pass ×3 |
+| Fonts | `… ubuntu-fonts.spec.ts` | 5/5 |
+| Accessibility | `… a11y.spec.ts` | 2/2 ×3 |
+| Visual contract | `npm run test:e2e:ui-contract` | Darwin + Win32 regenerated |
+| Packaged | Actions pack run `46852247957` | Mac 3 pass / 2 skip; Win 1 / 4; Win sign-in green |
 
-- Known e2e harness limitation, not an app bug: second send / 8s wait in a mock session crashes the workspace tile. Karan verified the real staging app works (2026-12-02). Post-launch follow-up: investigate the mock-provider path.
+Intentional unit failures: classic-skin / theme / catalog / onboarding / tool-group tests that expect old Hermes paints — see `P9.1-STATIC.md`.
 
-## P9.1 static gates
+## 6. Merge drill
 
-See `docs/okvevo/ui-revamp/P9.1-STATIC.md`. Overrides / branding / upstream_delta / contrast **pass**. Typecheck/lint match or beat `BASELINE-TESTS.md`. Vitest UI failures that are intentional visual/copy are listed there (classic-skin, OkVevo theme lock, hermes-handle brand, catalog completeness, tool-group theme DOM).
+| | P1 baseline | P9.8 |
+| --- | --- | --- |
+| Tag | `v0.23.5` | `v0.23.5` |
+| Conflicts | 18 | **23** |
+| Unledgered | 0 | 0 |
+
++5 vs baseline (all already in `PATCHES.md`): `markdown-text.tsx`, `boot-failure-overlay.tsx`, `create-dialog.tsx`, `group-mention-text.tsx`, `group-room-ui.tsx`. Detail: `P9-MERGE-DRILL.md`.
+
+## 7. Override and patch ledger
+
+- Vite shadows: `apps/desktop/src/okvevo/overrides/**` (SHA-checked).
+- Upstream touch list: `docs/okvevo/PATCHES.md` (KEEP-PATCH hard cap remains **3**; staging was already over that cap before this branch — reported, not changed).
+- Theme-only shells: listed under post-launch rewrite candidates below (copied from the loop waiver list before machinery removal).
+
+## 8. Brand-leak result
+
+- Before (P1): runtime hits on 9 of 40 screens (`BASELINE-BRAND-LEAK.md`).
+- After (P9.3): `no-upstream-brand.spec.ts` **3/3** pass — no user-visible Hermes/Nous; no Tabler/Codicon/Lucide classes in the shipped UI.
+- About / LICENSE Hermes attribution **kept**.
+
+## 9. Decisions where references were silent
+
+| Decision | Choice | Why |
+| --- | --- | --- |
+| Addendum 3 | Theme-layer first + shell waiver | Large Hermes hosts stay presentation-only; full rewrite later |
+| Icon set | Phosphor (not Lucide) | OkVevo-Web Lucide banned for desktop |
+| Orange | `#ff6d1f` from website | Website wins over older `#ff6f20` |
+| Mock e2e crash | Harness-only; no app fix | Real staging app OK (Karan 2026-12-02) |
+| Root lockfile | Allow single Phosphor entry | Required for CI `npm ci` / pack |
+
+## 10. Blockers / follow-ups
+
+- Mock e2e: second chat send can crash the workspace tile (`getSnapshot`). Real app fine — investigate mock path post-launch.
+- Merge conflict count 18→23; all ledgered. Next real sync should prefer overrides for the +5 files.
+- Mac sign-in packed job may cancel on GitHub arm64 capacity — re-run if needed.
+- Code signing still required before public launch; unsigned beta allowed (`PROD_ALLOW_UNSIGNED`).
+- Staging typecheck/lint/unit baseline already red (`BASELINE-TESTS.md`) — out of scope for this PR.
+
+## 11. Manual steps for Karan
+
+1. Open PR **#103** → https://github.com/Jaikarans2003/OkVevo-Nia/pull/103 (into `staging`).
+2. On the PR, open **Checks** → **OkVevo desktop pack (pull request)** (or the latest pack run). Download Mac DMG and Windows EXE artifacts.
+3. On **Mac**: install the DMG. If Gatekeeper blocks: right-click → Open. Sign In must hit the **testing** portal. Spot-check new chat, model menu, settings billing, bots.
+4. On **Windows**: install the EXE. SmartScreen may warn on unsigned builds — Open anyway. Same Sign In + spot-checks.
+5. Optional: skim before/after PNGs under `docs/okvevo/ui-revamp/screens/`.
+6. After merge, remove the locked worktree (only when you are done with this branch):
+   - `git -C /Users/karan/Documents/ManarthaVarsityProjects/OkVevo/Tech/Nia/hermes-agent worktree unlock /Users/karan/Documents/ManarthaVarsityProjects/OkVevo/Tech/Nia/.worktrees/okvevo-ui-revamp`
+   - `git -C /Users/karan/Documents/ManarthaVarsityProjects/OkVevo/Tech/Nia/hermes-agent worktree remove /Users/karan/Documents/ManarthaVarsityProjects/OkVevo/Tech/Nia/.worktrees/okvevo-ui-revamp`
+
+## 12. Post-launch: full OkVevo rewrite candidates
+
+Waiver is interim. These Hermes shells are theme-only today (paths under `apps/desktop/src/`):
+
+- Chat: `app/chat/sidebar/{chrome,index,session-row,section-states}.tsx`, `app/chat/composer/{index,model-pill,reasoning-pill,completion-drawer}.tsx`
+- Messages: `components/assistant-ui/thread/{user-message,user-edit-composer,message-parts}.tsx`, `typed-answer.tsx`, `components/chat/intro.tsx`
+- Shell: `app/shell/{model-menu-panel,local-setup-menu-row,statusbar-controls,system-resources-statusbar,titlebar-controls,approval-mode-menu}.tsx`, `components/model-picker.tsx`
+- Bots plugin: roster / profile / create / chat-empty / group-* / screen-* / skills-hub / mentions / cron / mcp-setup (all under `plugins/hermes-bots/`)
+- Capabilities / settings / sign-in / boot / palette / toasts / kanban / tool rows / approval / prompt-overlays / terminal / ansi (`app/capabilities/*`, `app/settings/*`, free-tier, overlays, `app/command-palette`, notifications, tool/*)
+
+## 13. Docs updated in P10
+
+- `docs/okvevo/UI-CONTRACT.md` — tokens, overrides, e2e gates, attribution kept
+- `docs/okvevo/SYNC.md` — override SHA check, rerere, no unskinned Hermes UI
+- `docs/okvevo/PATCHES.md` — P9 ledger rows (commit `58ec34bc1e`)
+- `.cursor/rules/okvevo-ui.mdc` — agent rule for desktop UI
+
+ALL_PHASES_DONE

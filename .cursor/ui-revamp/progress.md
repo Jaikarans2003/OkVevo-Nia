@@ -368,10 +368,10 @@ Paths relative to `apps/desktop/src/`. Styling = OkVevo tokens + `okvevo.css`; f
 
 ## P10 — Future-sync wiring and handover
 
-- [ ] P10.1 Update `docs/okvevo/UI-CONTRACT.md`: token sources, override mechanism, new e2e gates, removed attribution line.
-- [ ] P10.2 Update `docs/okvevo/SYNC.md`: run the override SHA check and port upstream changes into overrides; new upstream UI is skinned through tokens/overrides before it merges; rerere is enabled.
-- [ ] P10.3 Update `docs/okvevo/PATCHES.md` so the ledger matches the real diff (if the upstream-owned edit count is already over its cap on staging, report it; don't change it).
-- [ ] P10.4 Add `.cursor/rules/okvevo-ui.mdc` (globs `apps/desktop/**`, under 500 lines), or update an existing rule that already covers Hermes-vs-OkVevo differences.
+- [x] P10.1 Update `docs/okvevo/UI-CONTRACT.md`: token sources, override mechanism, new e2e gates, removed attribution line.
+- [x] P10.2 Update `docs/okvevo/SYNC.md`: run the override SHA check and port upstream changes into overrides; new upstream UI is skinned through tokens/overrides before it merges; rerere is enabled.
+- [x] P10.3 Update `docs/okvevo/PATCHES.md` so the ledger matches the real diff (if the upstream-owned edit count is already over its cap on staging, report it; don't change it).
+- [x] P10.4 Add `.cursor/rules/okvevo-ui.mdc` (globs `apps/desktop/**`, under 500 lines), or update an existing rule that already covers Hermes-vs-OkVevo differences.
 - [x] P10.5 P10 cleanup (below), in a single turn.
 
 ### P10 cleanup (single turn)
@@ -784,5 +784,7 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-02: P9.7 PASS via CI pack 46852247957 (Mac 3/2, Win 1/4 public; Win sign-in green; Mac sign-in runner cancel). Next: P9.8.
 - 2026-12-02: P9.8 drill 23/18 ledgered; P9.9 allowlist clean. Next: P9 end judge.
 - 2026-12-02: P9 end PASS (re-judge after Phosphor lock Cleared). Next: P10.
+- 2026-12-02: P10.1–P10.4 done — UI-CONTRACT, SYNC, PATCHES (ledgered earlier), okvevo-ui.mdc; REPORT.md (PROMPT §8) written. KEEP-PATCH cap still 3 (staging already over — reported). Running P10.5 cleanup.
+- ALL_PHASES_DONE
 
 
