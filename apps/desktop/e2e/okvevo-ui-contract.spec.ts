@@ -102,10 +102,24 @@ test.describe('OkVevo UI contract (public screens)', () => {
 
     test('sign-in', async () => {
       fixture = await setupNoProvider()
+      const page = fixture.page
       // Public OkVevo skips Hermes provider onboarding (BYOK chrome hidden).
       // The unsigned empty intro ("Hi, I'm OkVevo") is the contract sign-in surface.
-      await fixture.page.getByText(/Hi,\s*I'm OkVevo/i).waitFor({ state: 'visible', timeout: 90_000 })
-      await assertContractScreenshot(fixture.page, {
+      // Greeting mounts under the CONNECTING splash — wait for the splash to leave
+      // (same pattern as ui-screens / ubuntu-fonts first-run captures).
+      await page.getByText(/Hi,\s*I'm OkVevo/i).waitFor({ state: 'visible', timeout: 90_000 })
+      const continueWithout = page.getByRole('button', { name: /continue without setup/i })
+      try {
+        await continueWithout.waitFor({ state: 'visible', timeout: 45_000 })
+        await continueWithout.click()
+      } catch {
+        // Splash may dismiss on its own when boot finishes without the slow-setup CTA.
+      }
+      await page.getByText(/^connecting$/i).waitFor({ state: 'hidden', timeout: 120_000 })
+      await page.locator('[data-slot="boot-connecting"]').waitFor({ state: 'hidden', timeout: 15_000 }).catch(() => undefined)
+      await page.locator('[data-slot="aui_intro"]').waitFor({ state: 'visible', timeout: 30_000 })
+      await page.waitForTimeout(1_000)
+      await assertContractScreenshot(page, {
         name: 'contract-sign-in',
         app: fixture.app,
         mask: MASK

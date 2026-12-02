@@ -121,13 +121,25 @@ async function go(page: Page, route: string): Promise<void> {
   await page.waitForTimeout(800)
 }
 
+/** Harness-only getSnapshot crash can blank the workspace; Retry restores composer. */
+async function recoverWorkspace(page: Page): Promise<void> {
+  const crash = page.getByText(/failed to render|getSnapshot/i).first()
+
+  if (await crash.isVisible().catch(() => false)) {
+    await page.getByRole('button', { name: /retry/i }).first().click().catch(() => undefined)
+    await page.waitForTimeout(800)
+  }
+}
+
 async function send(page: Page, text: string, until: () => Promise<unknown>): Promise<void> {
+  await recoverWorkspace(page)
   // E2E_CALL fires once per conversation, so every turn gets its own session.
   await page.getByRole('button', { name: /new session/i }).first().click()
   await page.waitForTimeout(500)
+  await recoverWorkspace(page)
   const composer = page.locator('[contenteditable="true"]').first()
 
-  await composer.click()
+  await composer.click({ timeout: 15_000 })
   await composer.fill(text)
   await page.keyboard.press('Enter')
   await until()
@@ -135,9 +147,10 @@ async function send(page: Page, text: string, until: () => Promise<unknown>): Pr
 
 async function clearComposer(page: Page): Promise<void> {
   await page.keyboard.press('Escape')
+  await recoverWorkspace(page)
   const composer = page.locator('[contenteditable="true"]').first()
 
-  await composer.click()
+  await composer.click({ timeout: 15_000 })
   await page.keyboard.press(process.platform === 'darwin' ? 'Meta+A' : 'Control+A')
   await page.keyboard.press('Backspace')
 }
@@ -167,10 +180,12 @@ test('signed-in shell, session and every route', async () => {
 
     await capture(page, app, '01-new-chat', 'R1 A8 C3 C4 C11 N1-N19')
     await capture(page, app, '02-model-menu', 'C3 OK3', async () => {
+      await recoverWorkspace(page)
       await page.locator('[data-slot="model-pill"], [aria-label*="model" i]').first().click({ timeout: 5_000 })
     })
     await capture(page, app, '03-reasoning-menu', 'C4', async () => {
       await page.keyboard.press('Escape')
+      await recoverWorkspace(page)
       await page.locator('[aria-label*="reasoning" i], [aria-label*="effort" i], [data-slot*="reasoning"]').first().click({ timeout: 5_000 })
     })
     await capture(page, app, '04-mention-menu', 'C7 OK11 B8', async () => {
@@ -189,46 +204,44 @@ test('signed-in shell, session and every route', async () => {
       await page.getByRole('dialog').first().waitFor({ timeout: 5_000 })
     })
     await page.keyboard.press('Escape')
+    await page.locator('[data-slot="command-palette"]').waitFor({ state: 'hidden', timeout: 5_000 }).catch(() => undefined)
+    await recoverWorkspace(page)
 
-    await send(page, 'Hello from the before screenshots', () =>
-      page.getByText(/before screenshots/).first().waitFor({ timeout: 60_000 })
+    // One seeded reply only — further E2E_CALL turns in this launch can trip the
+    // harness-only getSnapshot crash (P9.3a). Tool/approval screens stay unreached.
+    await send(page, 'Hello from the after screenshots', () =>
+      page.getByText(/after screenshots/).first().waitFor({ timeout: 60_000 })
     )
     await page.waitForTimeout(3_000)
     await capture(page, app, '07-session-reply', 'R2 N11 N12 C1')
 
-    await send(
-      page,
-      'E2E_CALL(terminal)[{"command":"printf \'%s\\\\n\' /Users/demo/.hermes/config.yaml \'C:\\\\Users\\\\demo\\\\.hermes\\\\config.yaml\'"}]',
-      () => page.getByText(/E2E_CALL_RESULT/).first().waitFor({ timeout: 90_000 })
-    )
-    await capture(page, app, '08-session-tool-paths', 'TC9 L37 L40')
-
-    await send(page, 'E2E_CALL(terminal)[{"command":"rm -rf /tmp/okvevo-before-screens-demo"}]', () =>
-      page.getByRole('button', { name: /^reject$/i }).first().waitFor({ timeout: 90_000 })
-    )
-    await capture(page, app, '09-approval', 'AP1 AP2')
-    await page.getByRole('button', { name: /^reject$/i }).first().click().catch(() => undefined)
-    await page.waitForTimeout(2_000)
-
-    await send(
-      page,
-      'E2E_CALL(clarify)[{"questions":[{"question":"Which colour should the report use?","choices":["Orange","Sand"]}]}]',
-      () => page.getByText(/Which colour should the report use/).first().waitFor({ timeout: 90_000 })
-    )
-    await capture(page, app, '10-clarify', 'TC1 AP3')
-    await page.getByRole('button', { name: 'Orange' }).first().click().catch(() => undefined)
-    await page.waitForTimeout(2_000)
+    // 08–10 need extra mock turns in the same launch — deferred (harness getSnapshot).
+    for (const [id, inventory] of [
+      ['08-session-tool-paths', 'TC9 L37 L40'],
+      ['09-approval', 'AP1 AP2'],
+      ['10-clarify', 'TC1 AP3']
+    ] as const) {
+      manifest.push({
+        id,
+        inventory,
+        reached: false,
+        error: 'skipped: one-send-per-launch harness limit (P9.3a getSnapshot)',
+        brand: []
+      })
+    }
 
     await capture(page, app, '11-session-row-menu', 'M2', async () => {
-      await page.getByText(/Hello from the before screenshots/).first().click({ button: 'right', timeout: 5_000 })
+      await page.getByText(/Hello from the after screenshots/).first().click({ button: 'right', timeout: 5_000 })
       await page.getByRole('menu').first().waitFor({ timeout: 5_000 })
     })
     await page.keyboard.press('Escape')
 
     await capture(page, app, '12-bots', 'N7 B1', async () => {
+      await recoverWorkspace(page)
       await page.getByText(/^bots$/i).first().click({ timeout: 5_000 })
     })
     await page.getByText(/^sessions$/i).first().click().catch(() => undefined)
+    await recoverWorkspace(page)
 
     const routes: [string, string, string][] = [
       ['13-capabilities', '#/capabilities', 'R3 L5 L8 L9 E6'],

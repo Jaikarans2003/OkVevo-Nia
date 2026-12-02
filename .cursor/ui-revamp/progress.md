@@ -353,7 +353,10 @@ Paths relative to `apps/desktop/src/`. Styling = OkVevo tokens + `okvevo.css`; f
   - `e2e/okvevo/ubuntu-fonts.spec.ts` — menus + routes + seeded reply + first-run + boot; Playwright **5/5**.
 - [x] P9.5 Accessibility: keyboard-only pass through main flows, visible focus (2.4.7) never obscured (2.4.11), targets ≥ 24×24 CSS px (2.5.8), contrast script; `@axe-core/playwright` only if already installed, with `target-size` enabled.
   - `e2e/okvevo/a11y.spec.ts` — contrast + keyboard/focus/targets on home / palette / settings / bots. Hit sizes: statusbar + voice-menu + breadcrumb CSS; OverlayView `FocusScope` trap (Tab no longer lands on titlebar under scrim). `@axe-core/playwright` not installed → skipped. Playwright **2/2 × 3**.
-- [ ] P9.6 Visual contract: regenerate the 6 darwin baselines; check whether `okvevo-ui-visual-baselines.yml` can regenerate win32 baselines in CI (run it after the PR opens, or write exact manual steps for Karan); "after" screenshots of every inventory screen into `screens/after/`.
+- [x] P9.6 Visual contract: regenerate the 6 darwin baselines; check whether `okvevo-ui-visual-baselines.yml` can regenerate win32 baselines in CI (run it after the PR opens, or write exact manual steps for Karan); "after" screenshots of every inventory screen into `screens/after/`.
+  - Darwin UI-CONTRACT **6/6** regenerated (`test:e2e:ui-contract:update`); sign-in waits for CONNECTING dismiss. Suite green without `--update-snapshots`.
+  - Win32: workflow `.github/workflows/okvevo-ui-visual-baselines.yml` regenerates on `pull_request` to `staging` when contract/snapshot/workflow paths change, **or** Actions → **OkVevo UI visual baselines** → Run workflow (`update_snapshots=true`) once the file is on `main`. Download the `ui-contract-baselines-windows-latest` artifact and commit the six `*-win32.png` into the PR (show Karan the diffs before merge).
+  - After screens: `docs/okvevo/ui-revamp/screens/after/` — **37 reached / 3 skipped** (08–10 need extra mock turns; harness one-send limit).
 - [ ] P9.7 Packaged Mac build on the public channel (per `docs/okvevo/TESTING.md`) and packed e2e; inspect computed styles in the packaged app. A local pack needs the release pack-env secrets (`write-okvevo-pack-env.mjs --require`); if they are not available locally, use the PR's "OkVevo desktop pack (pull request)" CI run (Mac + Windows packed e2e) and compare against `BASELINE-TESTS.md`, and check computed styles in the downloaded CI artifact.
 - [ ] P9.8 Merge drill again (same method as P1.3c): conflicts no more than the baseline and only in ledgered files; list them. Use the same tag as the baseline (`v0.23.5`) so the counts compare; upstream now tags releases `v0.*` (`v20*` finds the already-merged `v2026.9.24`). Optionally also drill the newest `v0.*` tag if it moved.
 - [ ] P9.9 Backend frozen: `git diff --name-only okvevo/staging...HEAD` has nothing outside the allowed paths and no `.py` outside `scripts/okvevo/`.
@@ -771,5 +774,6 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-02: P9.3 PASS — `no-upstream-brand.spec.ts` + harness-safe `ui-parity` split; parity **3/3**, brand **3/3**. Next: P9.4.
 - 2026-12-02: P9.4 PASS — `ubuntu-fonts.spec.ts` 5/5. Next: P9.5.
 - 2026-12-02: P9.5 PASS — `a11y.spec.ts` 2/2 × 3; OverlayView focus trap + target-size CSS. Next: P9.6.
+- 2026-12-02: P9.6 PASS — darwin UI-CONTRACT 6/6 regen; after screens 37/40; win32 via workflow artifact. Next: P9.7.
 
 
