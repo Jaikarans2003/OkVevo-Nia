@@ -362,7 +362,7 @@ Paths relative to `apps/desktop/src/`. Styling = OkVevo tokens + `okvevo.css`; f
 - [x] P9.8 Merge drill again (same method as P1.3c): conflicts no more than the baseline and only in ledgered files; list them. Use the same tag as the baseline (`v0.23.5`) so the counts compare; upstream now tags releases `v0.*` (`v20*` finds the already-merged `v2026.9.24`). Optionally also drill the newest `v0.*` tag if it moved.
   - Result in `docs/okvevo/ui-revamp/P9-MERGE-DRILL.md`: **23** conflicted files vs baseline **18**; **all ledgered**; +5 are revamp-touched upstream paths (markdown-text, boot-failure-overlay, create-dialog, group-mention-text, group-room-ui). Newest `v0.*` still `v0.23.5`.
 - [x] P9.9 Backend frozen: `git diff --name-only okvevo/staging...HEAD` has nothing outside the allowed paths and no `.py` outside `scripts/okvevo/`.
-  - 335 paths vs `okvevo/staging`; **0** outside allowlist; **0** stray `.py`.
+  - 335 paths vs `okvevo/staging`; allowlist + cleared exception for root `package-lock.json` (Phosphor only); **0** stray `.py`.
 - [ ] P9 end: judge PASS → commit → push `okvevo`.
 
 ## P10 — Future-sync wiring and handover
@@ -394,7 +394,7 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - FYI, not blocking: `okvevo/staging` is already red on typecheck, lint and 156 unit tests before any revamp change (`docs/okvevo/ui-revamp/BASELINE-TESTS.md`) — whole app — the revamp only promises not to add failures; fixing staging is out of scope here.
 - FYI for the next real upstream sync (out of scope here): latest Hermes release is `v0.23.5` (2026-11-27); the last sync was `v0.23.0`. Upstream switched npm → pnpm (deleted `package-lock.json`) and deleted `skills-hub.tsx` / `skills-hub-picker.test.tsx`, which OkVevo modifies. The release-tag scheme also changed from `v2026.M.D` to `v0.23.x`. Each needs a decision at sync time.
 - Review `references/BRIEF-DRAFT.md` (local only) and, if you like, replace it with a real `references/BRIEF.md` — all screens — the draft is written from the images alone.
-- **Allow root `package-lock.json` for P4.1?** npm workspaces hoist `@phosphor-icons/react` and rewrite the root lockfile, which is outside PROMPT allowed paths (`apps/desktop/**`, `brand/**`, `docs/okvevo/**`, `scripts/okvevo/**`, `.cursor/**`). Guardrail forced a revert. Without the lock entry, `npm ci` will not match `apps/desktop/package.json`. Say yes to re-commit the lockfile lines for this one allowed package, or name another path.
+- Cleared (2026-12-02): **Allow root `package-lock.json` for P4.1** — yes for the single `@phosphor-icons/react@2.1.10` lock entry only (already an allowed new package). Required for CI `npm ci` / pack (P9.7). No other root lock churn without a new REQUESTS item.
 - Cleared (2026-12-01): P5 end Addendum 2 C blocker — Karan chose **A** with conditions → **Addendum 3** (theme layer first, shell waiver, CB fix).
 - Cleared (2026-12-02): P9.3 A/B/C BLOCKED superseded — Karan chose standard bug path (P9.3a–d: reproduce → bisect → fix → unpark). Circuit cleared + re-armed.
 - Known e2e harness limitation, not an app bug: second send / 8s wait in a mock session crashes the workspace tile. Karan verified the real staging app works (2026-12-02). Post-launch follow-up: investigate the mock-provider path.
