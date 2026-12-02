@@ -363,7 +363,8 @@ Paths relative to `apps/desktop/src/`. Styling = OkVevo tokens + `okvevo.css`; f
   - Result in `docs/okvevo/ui-revamp/P9-MERGE-DRILL.md`: **23** conflicted files vs baseline **18**; **all ledgered**; +5 are revamp-touched upstream paths (markdown-text, boot-failure-overlay, create-dialog, group-mention-text, group-room-ui). Newest `v0.*` still `v0.23.5`.
 - [x] P9.9 Backend frozen: `git diff --name-only okvevo/staging...HEAD` has nothing outside the allowed paths and no `.py` outside `scripts/okvevo/`.
   - 335 paths vs `okvevo/staging`; allowlist + cleared exception for root `package-lock.json` (Phosphor only); **0** stray `.py`.
-- [ ] P9 end: judge PASS → commit → push `okvevo`.
+- [x] P9 end: judge PASS → commit → push `okvevo`.
+  - Judge `378e9c6a` PASS (checks 1–9; lockfile exception Cleared).
 
 ## P10 — Future-sync wiring and handover
 
@@ -782,5 +783,6 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-02: Committed win32 UI-CONTRACT baselines from Actions artifact `okvevo-ui-baselines-Windows` (run 46848046756). PATCHES drift green. Next: P9.7 pack run.
 - 2026-12-02: P9.7 PASS via CI pack 46852247957 (Mac 3/2, Win 1/4 public; Win sign-in green; Mac sign-in runner cancel). Next: P9.8.
 - 2026-12-02: P9.8 drill 23/18 ledgered; P9.9 allowlist clean. Next: P9 end judge.
+- 2026-12-02: P9 end PASS (re-judge after Phosphor lock Cleared). Next: P10.
 
 
