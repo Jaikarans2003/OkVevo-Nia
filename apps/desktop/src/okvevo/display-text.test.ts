@@ -36,6 +36,9 @@ describe('P8.6 display sanitizer (PROMPT §5)', () => {
     // Trailing CLI basename is still user-visible → brand pass maps it too.
     expect(displayText('/home/demo/.hermes/bin/hermes')).toBe('OkVevo data/bin/OkVevo')
     expect(displayText('under .hermes today')).toBe('under OkVevo data today')
+    expect(displayText('~/checkout/.hermes/bin/hermes')).toBe('~/checkout/OkVevo data/bin/OkVevo')
+    expect(displayText('Source + hermes desktop')).toBe('Source + OkVevo desktop')
+    expect(displayText('hermes_cli.source_check')).toBe('okvevo_cli.source_check')
   })
 
   it('maps an explicit runtime dataHome (custom HERMES_HOME)', () => {
@@ -69,6 +72,7 @@ describe('P8.6 display sanitizer (PROMPT §5)', () => {
     )
     expect(displayText('Update Hermes')).toBe('Update OkVevo')
     expect(displayText('hermes-agent docs')).toBe('OkVevo docs')
+    expect(displayText('ares-3009.agents.nousresearch.com')).toBe('ares-3009.agents.okvevo.com')
     expect(displayText('HERMES_HOME unset; check HERMES_API_KEY')).toBe(
       'OkVevo data unset; check OKVEVO_API_KEY'
     )

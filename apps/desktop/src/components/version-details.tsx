@@ -6,6 +6,7 @@ import { useI18n } from '@/i18n'
 import { distributionLabelKey } from '@/lib/distribution-label'
 import { ExternalLink } from '@/lib/external-link'
 import { shortVersion } from '@/lib/version-label'
+import { displayText } from '@/okvevo/display-text'
 import { $updateStatus, sourceUpdateTrack } from '@/store/updates'
 
 /**
@@ -15,7 +16,7 @@ import { $updateStatus, sourceUpdateTrack } from '@/store/updates'
 function runtimeSourceLabel(source: RuntimeSource): string {
   const where = 'root' in source && source.root ? source.root : 'command' in source ? source.command : null
 
-  return where ? `${source.type} (${where})` : source.type
+  return displayText(where ? `${source.type} (${where})` : source.type)
 }
 
 /** What this source install follows (stable, main or a branch); packages render nothing. */
@@ -135,20 +136,20 @@ export function VersionDetails({ version, channelAction }: { version: DesktopVer
       {distribution && (
         <div className="flex justify-between gap-4">
           <dt className="text-muted-foreground">{u.versionDetailsDistribution}</dt>
-          <dd>{distribution}</dd>
+          <dd>{displayText(distribution)}</dd>
         </div>
       )}
       {runtime && (
         <div className="flex justify-between gap-4">
           <dt className="text-muted-foreground">{u.versionDetailsRuntime}</dt>
-          <dd className="break-all text-right">{runtime}</dd>
+          <dd className="break-all text-right">{displayText(runtime)}</dd>
         </div>
       )}
       {version.installId && (
         <div className="flex justify-between gap-4">
           <dt className="text-muted-foreground">{u.versionDetailsInstallId}</dt>
           <dd className="break-all text-right font-mono text-xs">
-            {version.installId} ({version.hermesRoot})
+            {displayText(`${version.installId} (${version.hermesRoot})`)}
           </dd>
         </div>
       )}

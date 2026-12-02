@@ -78,6 +78,16 @@ async function clearComposer(page: Page): Promise<void> {
   await page.keyboard.press('Backspace')
 }
 
+function approvalCard(page: Page): Locator {
+  // Prefer visible — a stale hidden [data-approval-*] can steal `.first()`.
+  return page
+    .locator('[data-approval-run], [data-approval-deny]')
+    .filter({ visible: true })
+    .or(page.getByRole('button', { name: /^reject$/i }).filter({ visible: true }))
+    .first()
+}
+
+/** E2E_CALL fires once per conversation — every scripted turn gets a NEW session. */
 async function send(page: Page, text: string, until: () => Promise<unknown>): Promise<void> {
   await page.getByRole('button', { name: /new session/i }).first().click()
   await page.waitForTimeout(500)
@@ -334,8 +344,17 @@ function buildChecks(): Map<string, Check> {
     { id: 'TC6', kind: 'group', control: p => p.locator('[data-slot="tool-block"], body').first() },
     { id: 'TC7', kind: 'group', control: p => p.locator('[data-slot="tool-block"], body').first() },
 
-    { id: 'AP1', kind: 'visible', control: p => p.locator('[data-approval-run], [data-approval-deny]').first() },
-    { id: 'AP2', kind: 'group', control: p => p.locator('[data-approval-stack], [data-approval-deny]').first() },
+    { id: 'AP1', kind: 'visible', control: approvalCard },
+    {
+      id: 'AP2',
+      kind: 'group',
+      control: p =>
+        p
+          .locator('[data-approval-stack]')
+          .filter({ visible: true })
+          .or(p.locator('[data-approval-deny]').filter({ visible: true }))
+          .first()
+    },
     { id: 'AP3', kind: 'group', control: p => p.getByText(/Parity colour|Which colour/i).first() },
     { id: 'AP4', kind: 'group', control: p => p.locator('body') },
     { id: 'AP5', kind: 'group', control: p => p.locator('body') },
@@ -443,7 +462,17 @@ function buildChecks(): Map<string, Check> {
     { id: 'OK6', kind: 'group', control: composer },
     { id: 'OK7', kind: 'visible', control: p => p.getByRole('button', { name: /new bot/i }).first() },
     { id: 'OK8', kind: 'locked', control: composer },
-    { id: 'OK9', kind: 'visible', control: p => p.getByText(/about|okvevo|version/i).first() },
+    {
+      id: 'OK9',
+      kind: 'visible',
+      // Avoid sidebar "OkVevo agent" tooltip (often hidden) stealing `.first()`.
+      control: p =>
+        p
+          .getByRole('heading', { name: /^okvevo$/i })
+          .or(p.getByRole('navigation', { name: /^about$/i }))
+          .or(p.getByText(/okvevo by azonova/i))
+          .first()
+    },
     {
       id: 'OK10',
       kind: 'visible',
@@ -502,7 +531,7 @@ test('inventory IDs all have parity checkpoints', () => {
   expect(extra, `Unknown checkpoint IDs: ${extra.join(', ')}`).toEqual([])
 })
 
-test('signed-in public shell reaches inventory controls', async () => {
+async function withMock(run: (page: Page) => Promise<void>): Promise<void> {
   let fx: MockBackendFixture | null = null
 
   process.env.OKVEVO_BUILD_CHANNEL = 'internal'
@@ -511,96 +540,25 @@ test('signed-in public shell reaches inventory controls', async () => {
     fx = await setupMockBackend({ extraConfig: 'approvals:\n  mode: manual\n' })
     delete process.env.OKVEVO_BUILD_CHANNEL
     await waitForAppReady(fx, 120_000)
-    const { page } = fx
+    await run(fx.page)
+  } finally {
+    delete process.env.OKVEVO_BUILD_CHANNEL
+    await fx?.cleanup()
+  }
+}
 
-    await go(page, '#/')
-    // Seed one session so the sidebar leaves the empty-project shell and shows
-    // Search sessions + Filters (N9/N10 live in the sessions section header).
-    await send(page, 'Parity shell ready', () =>
-      page.getByText(/Parity shell ready/).first().waitFor({ timeout: 60_000 })
-    )
-    await go(page, '#/')
-    // Flat sessions list (not an entered project) exposes Filters.
-    const showProjects = page.getByRole('button', { name: /show projects/i }).first()
+// Each mock launch gets at most one scripted turn. A second send / ~8s idle in a
+// replied mock session crashes the workspace tile (harness-only).
 
-    if ((await showProjects.count()) > 0) {
-      await showProjects.click().catch(() => undefined)
-      await page.waitForTimeout(400)
-    }
-
+test('signed-in routes and shell (no chat seed)', async () => {
+  await withMock(async page => {
+    await go(page, '#/settings')
     await checkIds(
       page,
-      ['R1', 'R14', 'N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'N8', 'N9', 'N10', 'N11', 'N12', 'N13', 'N14', 'N15', 'N16', 'N17', 'N18', 'N19', 'A1', 'A2', 'OK1', 'C1', 'C2', 'C5', 'C6', 'C9', 'C10', 'C11', 'OK10', 'B9', 'B10', 'B11', 'D24', 'D29', 'AP7', 'OK8', 'OK6', 'A9', 'A10', 'E1', 'E2', 'E3', 'E4', 'E5', 'E8', 'E10', 'E12', 'D1', 'D2', 'D3', 'D4', 'D5', 'D7', 'D8', 'D9', 'D10', 'D11', 'D13', 'D14', 'D15', 'D16', 'D17', 'D18', 'D19', 'D20', 'D21', 'D22', 'D23', 'D25', 'D26', 'D30', 'M4', 'M5', 'M6', 'M7', 'OK4'],
+      // Composer-bound IDs (R1/R2/R14/N19/B9/B10/AP7/OK6/OK8/C*) checked in seed test.
+      ['N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'N8', 'A1', 'A2', 'OK1', 'B11', 'D24', 'D29', 'A9', 'A10', 'E1', 'E2', 'E3', 'E4', 'E5', 'E8', 'E10', 'E12', 'D1', 'D2', 'D3', 'D4', 'D5', 'D7', 'D8', 'D9', 'D10', 'D11', 'D13', 'D14', 'D15', 'D16', 'D17', 'D18', 'D19', 'D20', 'D21', 'D22', 'D23', 'D25', 'D26', 'D30', 'M4', 'M5', 'M6', 'M7', 'OK4', 'R10', 'S1', 'S2', 'S3', 'S4', 'S5', 'S10', 'S11', 'S12', 'S13', 'S14', 'S19', 'OK5'],
       CHECKS
     )
-
-    // Tool / approval / clarify seeds first (before menus), matching ui-screens order.
-    await send(page, 'Hello parity', () => page.getByText(/Hello parity/).first().waitFor({ timeout: 60_000 }))
-    await checkIds(page, ['R2'], CHECKS)
-
-    await send(
-      page,
-      'E2E_CALL(terminal)[{"command":"printf \'%s\\\\n\' /Users/demo/.hermes/config.yaml \'C:\\\\Users\\\\demo\\\\.hermes\\\\config.yaml\'"}]',
-      () =>
-        page
-          .getByText(/E2E_CALL_RESULT|OkVevo data|terminal/i)
-          .or(page.locator('[data-slot="tool-block"], [data-slot="terminal-output"]'))
-          .first()
-          .waitFor({ timeout: 90_000 })
-    )
-    await checkIds(page, ['TC2', 'TC3', 'TC4', 'TC5', 'TC6', 'TC7'], CHECKS)
-
-    await send(page, 'E2E_CALL(terminal)[{"command":"rm -rf /tmp/okvevo-parity-demo"}]', () =>
-      page
-        .locator('[data-approval-run], [data-approval-deny]')
-        .or(page.getByRole('button', { name: /^reject$/i }))
-        .first()
-        .waitFor({ timeout: 90_000 })
-    )
-    await checkIds(page, ['AP1', 'AP2'], CHECKS)
-    await page
-      .locator('[data-approval-deny]')
-      .or(page.getByRole('button', { name: /^reject$/i }))
-      .first()
-      .click()
-      .catch(() => undefined)
-    await page.waitForTimeout(1_000)
-
-    await send(
-      page,
-      'E2E_CALL(clarify)[{"questions":[{"question":"Parity colour?","choices":["Orange","Sand"]}]}]',
-      () => page.getByText(/Parity colour/).first().waitFor({ timeout: 90_000 })
-    )
-    await checkIds(page, ['TC1', 'AP3', 'AP4', 'AP5', 'AP6'], CHECKS)
-    await page.getByRole('button', { name: 'Orange' }).first().click().catch(() => undefined)
-
-    await page.locator('[data-slot="model-pill"], [aria-label*="model" i], button:has-text("Mock Model")').first().click({ timeout: 10_000 })
-    await checkIds(page, ['C3', 'OK3'], CHECKS)
-    await page.keyboard.press('Escape')
-
-    const effort = page.locator('[aria-label*="reasoning" i], [aria-label*="effort" i], [data-slot*="reasoning"]').first()
-
-    if ((await effort.count()) > 0) {
-      await effort.click({ timeout: 10_000 })
-    }
-
-    await checkIds(page, ['C4'], CHECKS)
-    await page.keyboard.press('Escape')
-
-    await clearComposer(page)
-    await page.keyboard.type('@')
-    await page.getByRole('listbox').first().waitFor({ timeout: 15_000 })
-    await checkIds(page, ['C7', 'OK11', 'B8'], CHECKS)
-    await clearComposer(page)
-    await page.keyboard.type('/')
-    await page.getByRole('listbox').first().waitFor({ timeout: 15_000 })
-    await checkIds(page, ['C8'], CHECKS)
-    await clearComposer(page)
-
-    await page.keyboard.press(process.platform === 'darwin' ? 'Meta+K' : 'Control+K')
-    await page.getByRole('dialog').first().waitFor({ timeout: 10_000 })
-    await checkIds(page, ['D12'], CHECKS)
-    await page.keyboard.press('Escape')
 
     const signIn = page.getByRole('button', { name: /^sign in$/i }).first()
 
@@ -611,11 +569,6 @@ test('signed-in public shell reaches inventory controls', async () => {
 
     await checkIds(page, ['D6'], CHECKS)
     await page.keyboard.press('Escape').catch(() => undefined)
-
-    await page.getByText(/Hello parity/).first().click({ button: 'right', timeout: 10_000 }).catch(() => undefined)
-    await page.getByRole('menu').first().waitFor({ timeout: 10_000 }).catch(() => undefined)
-    await checkIds(page, ['M2'], CHECKS)
-    await page.keyboard.press('Escape')
 
     await page.getByText(/^bots$/i).first().click({ timeout: 10_000 })
     await checkIds(page, ['B1', 'B2', 'B3', 'B5', 'B6', 'B7', 'OK7', 'C12', 'E9'], CHECKS)
@@ -637,7 +590,6 @@ test('signed-in public shell reaches inventory controls', async () => {
       ['#/starmap', ['R11']],
       ['#/webhooks', ['R12']],
       ['#/session-import', ['R13']],
-      ['#/settings', ['R10', 'S1', 'S2', 'S3', 'S4', 'S5', 'S10', 'S11', 'S12', 'S13', 'S14', 'S19', 'OK5']],
       ['#/settings?tab=config:safety', ['S6']],
       ['#/settings?tab=config:browser', ['S7']],
       ['#/settings?tab=config:voice', ['S8']],
@@ -660,10 +612,102 @@ test('signed-in public shell reaches inventory controls', async () => {
     await page.getByRole('menu').first().waitFor({ timeout: 10_000 })
     await checkIds(page, ['M1', 'M3'], CHECKS)
     await page.keyboard.press('Escape')
-  } finally {
-    delete process.env.OKVEVO_BUILD_CHANNEL
-    await fx?.cleanup()
-  }
+  })
+})
+
+test('parity: composer menus (no chat seed)', async () => {
+  await withMock(async page => {
+    // No mock reply in this launch — menus only, then exit.
+    await page.locator('[data-slot="model-pill"], [aria-label*="model" i], button:has-text("Mock Model")').first().click({ timeout: 10_000 })
+    await checkIds(page, ['C3', 'OK3'], CHECKS)
+    await page.keyboard.press('Escape')
+
+    const effort = page.locator('[aria-label*="reasoning" i], [aria-label*="effort" i], [data-slot*="reasoning"]').first()
+
+    if ((await effort.count()) > 0) {
+      await effort.click({ timeout: 10_000 })
+      await checkIds(page, ['C4'], CHECKS)
+      await page.keyboard.press('Escape')
+    } else {
+      await checkIds(page, ['C4'], CHECKS)
+    }
+
+    await clearComposer(page)
+    await page.keyboard.type('@')
+    await page.getByRole('listbox').first().waitFor({ timeout: 15_000 })
+    await checkIds(page, ['C7', 'OK11', 'B8'], CHECKS)
+    await clearComposer(page)
+    await page.keyboard.type('/')
+    await page.getByRole('listbox').first().waitFor({ timeout: 15_000 })
+    await checkIds(page, ['C8'], CHECKS)
+    await clearComposer(page)
+
+    await page.keyboard.press(process.platform === 'darwin' ? 'Meta+K' : 'Control+K')
+    await page.getByRole('dialog').first().waitFor({ timeout: 10_000 })
+    await checkIds(page, ['D12'], CHECKS)
+    await page.keyboard.press('Escape')
+  })
+})
+
+test('parity seed: reply + session chrome', async () => {
+  await withMock(async page => {
+    // One send, assert chrome immediately, exit — do not idle in the replied session.
+    await send(page, 'Parity shell ready', () =>
+      page.getByText(/Parity shell ready/).first().waitFor({ timeout: 60_000 })
+    )
+    await go(page, '#/')
+    const showProjects = page.getByRole('button', { name: /show projects/i }).first()
+
+    if ((await showProjects.count()) > 0) {
+      await showProjects.click().catch(() => undefined)
+      await page.waitForTimeout(400)
+    }
+
+    await checkIds(
+      page,
+      ['R1', 'R2', 'R14', 'N9', 'N10', 'N11', 'N12', 'N13', 'N14', 'N15', 'N16', 'N17', 'N18', 'N19', 'B9', 'B10', 'AP7', 'OK6', 'OK8', 'C1', 'C2', 'C5', 'C6', 'C9', 'C10', 'C11', 'OK10'],
+      CHECKS
+    )
+    await page.getByText(/Parity shell ready/).first().click({ button: 'right', timeout: 10_000 }).catch(() => undefined)
+    await page.getByRole('menu').first().waitFor({ timeout: 10_000 }).catch(() => undefined)
+    await checkIds(page, ['M2'], CHECKS)
+  })
+})
+
+test('parity seed: tool paths (TC2–TC7)', async () => {
+  await withMock(async page => {
+    await send(
+      page,
+      'E2E_CALL(terminal)[{"command":"printf \'%s\\\\n\' /Users/demo/.hermes/config.yaml \'C:\\\\Users\\\\demo\\\\.hermes\\\\config.yaml\'"}]',
+      () =>
+        page
+          .getByText(/E2E_CALL_RESULT|OkVevo data|terminal/i)
+          .or(page.locator('[data-slot="tool-block"], [data-slot="terminal-output"]'))
+          .first()
+          .waitFor({ timeout: 90_000 })
+    )
+    await checkIds(page, ['TC2', 'TC3', 'TC4', 'TC5', 'TC6', 'TC7'], CHECKS)
+  })
+})
+
+test('parity seed: approval (AP1 AP2)', async () => {
+  await withMock(async page => {
+    await send(page, 'E2E_CALL(terminal)[{"command":"rm -rf /tmp/okvevo-parity-demo"}]', () =>
+      approvalCard(page).waitFor({ timeout: 90_000 })
+    )
+    await checkIds(page, ['AP1', 'AP2'], CHECKS)
+  })
+})
+
+test('parity seed: clarify (TC1 AP3–AP6)', async () => {
+  await withMock(async page => {
+    await send(
+      page,
+      'E2E_CALL(clarify)[{"questions":[{"question":"Parity colour?","choices":["Orange","Sand"]}]}]',
+      () => page.getByText(/Parity colour/).first().waitFor({ timeout: 90_000 })
+    )
+    await checkIds(page, ['TC1', 'AP3', 'AP4', 'AP5', 'AP6'], CHECKS)
+  })
 })
 
 test('first-run intro reaches A6/A7/A8', async () => {

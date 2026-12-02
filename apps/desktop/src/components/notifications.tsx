@@ -11,6 +11,7 @@ import { useI18n } from '@/i18n'
 import { triggerHaptic } from '@/lib/haptics'
 import { AlertCircle, AlertTriangle, CheckCircle2, type IconComponent, Info } from '@/lib/icons'
 import { cn } from '@/lib/utils'
+import { displayText } from '@/okvevo/display-text'
 import { noticeIdForToast, recordFriction } from '@/store/desktop-metrics'
 import {
   $notifications,
@@ -237,10 +238,11 @@ export function NotificationDeck({
 // accent color (semibold), leaving the rest of the line in its default muted
 // tone. No accent, or no figure in the message → render the text untouched.
 function renderMessage(message: string, accent?: string): ReactNode {
-  const match = accent ? /\$\d+(?:\.\d{2})?/.exec(message) : null
+  const painted = displayText(message)
+  const match = accent ? /\$\d+(?:\.\d{2})?/.exec(painted) : null
 
   if (!match) {
-    return message
+    return painted
   }
 
   const start = match.index
@@ -248,11 +250,11 @@ function renderMessage(message: string, accent?: string): ReactNode {
 
   return (
     <>
-      {message.slice(0, start)}
+      {painted.slice(0, start)}
       <span className="font-semibold" style={{ color: accent }}>
         {match[0]}
       </span>
-      {message.slice(end)}
+      {painted.slice(end)}
     </>
   )
 }
@@ -293,8 +295,8 @@ function NotificationItem({ notification, stack }: { notification: AppNotificati
       )}
       <div className="col-start-2 min-w-0">
         {notification.title && (
-          <AlertTitle className={toastTitleClassName()} title={notification.title}>
-            {notification.title}
+          <AlertTitle className={toastTitleClassName()} title={displayText(notification.title)}>
+            {displayText(notification.title)}
           </AlertTitle>
         )}
         <AlertDescription className="col-start-auto">
@@ -368,7 +370,7 @@ function NotificationDetail({ detail }: { detail: string }) {
           className="max-h-32 overflow-y-auto overscroll-contain whitespace-pre-wrap wrap-break-word font-mono text-[0.6875rem] leading-relaxed"
           data-selectable-text="true"
         >
-          {detail}
+          {displayText(detail)}
         </pre>
         <CopyButton
           appearance="inline"
@@ -376,7 +378,7 @@ function NotificationDetail({ detail }: { detail: string }) {
           errorMessage={copy.copyDetailFailed}
           iconClassName="size-3"
           label={copy.copyDetail}
-          text={detail}
+          text={displayText(detail)}
         >
           {copy.copyDetail}
         </CopyButton>

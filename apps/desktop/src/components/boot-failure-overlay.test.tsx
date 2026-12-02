@@ -350,8 +350,8 @@ describe('BootFailureOverlay', () => {
       expect(await screen.findByText(/OkVevo couldn't start/i)).toBeTruthy()
       expect(screen.queryByText(/OkVevo Cloud agent is down/i)).toBeNull()
       expect(screen.queryByRole('button', { name: /discord/i })).toBeNull()
-      // displayText rewrites bare "Nous" → "OkVevo"; hostnames stay (post-launch).
-      expect(screen.getByText(/OkVevo Cloud agent ares-3009\.agents\.nousresearch\.com/i)).toBeTruthy()
+      // displayText rewrites bare "Nous" and nousresearch.com → OkVevo / okvevo.com.
+      expect(screen.getByText(/OkVevo Cloud agent ares-3009\.agents\.okvevo\.com/i)).toBeTruthy()
     } finally {
       restore()
     }

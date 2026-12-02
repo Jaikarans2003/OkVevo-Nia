@@ -29,8 +29,8 @@ export interface DisplayTextOptions {
 const DATA_ROOT_WITH_SUFFIX =
   /(~\/\.hermes|(?:\/Users\/[^/\s'"`]+|\/home\/[^/\s'"`]+)\/\.hermes|[A-Za-z]:[\\/]Users[\\/][^\\/\s'"`]+[\\/]\.hermes|%LOCALAPPDATA%[\\/]hermes|[A-Za-z]:[\\/]Users[\\/][^\\/\s'"`]+[\\/]AppData[\\/]Local[\\/]hermes)((?:[\\/][^\s'"`]*)?)/gi
 
-/** Bare `.hermes` / `.hermes/…` left after rooted matches (e.g. "under .hermes"). */
-const BARE_DOT_HERMES = /(?<![/\w])\.hermes(?=$|[\\/\s'"`])/gi
+/** Bare or path-segment `.hermes` left after rooted matches (e.g. "under .hermes", `…/checkout/.hermes`). */
+const BARE_DOT_HERMES = /(^|[\\/\s'"`])\.hermes(?=$|[\\/\s'"`])/gi
 
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -68,7 +68,7 @@ function replaceDataPaths(text: string, dataHome?: null | string): string {
     withDataLabel(suffix || '')
   )
 
-  return out.replace(BARE_DOT_HERMES, OKVEVO_DATA_LABEL)
+  return out.replace(BARE_DOT_HERMES, `$1${OKVEVO_DATA_LABEL}`)
 }
 
 function replaceBrand(text: string): string {
@@ -76,9 +76,11 @@ function replaceBrand(text: string): string {
     .replace(/Hermes Agent/gi, 'OkVevo')
     .replace(/hermes-agent/gi, 'OkVevo')
     .replace(/Nous Research/gi, 'OkVevo')
+    .replace(/nousresearch\.com/gi, 'okvevo.com')
     .replace(/\bHERMES_HOME\b/g, OKVEVO_DATA_LABEL)
     .replace(/\bHERMES_([A-Z0-9_]+)\b/g, 'OKVEVO_$1')
     // Keep the wire handle `@hermes` (internal id); strip the bare product name.
+    .replace(/\bhermes_/gi, 'okvevo_')
     .replace(/(?<!@)\bHermes\b/gi, 'OkVevo')
     .replace(/\bNous\b/gi, 'OkVevo')
 }

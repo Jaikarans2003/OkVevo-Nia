@@ -9,6 +9,7 @@ import { useI18n } from '@/i18n'
 import { Lock } from '@/lib/icons'
 import { queryClient } from '@/lib/query-client'
 import { invalidateSlashCompletions } from '@/lib/slash-completion-cache'
+import { displayText } from '@/okvevo/display-text'
 import { notify, notifyError } from '@/store/notifications'
 import type { SkillInfo } from '@/types/hermes'
 
@@ -272,7 +273,7 @@ function ScopedSkillsTab({
               </span>
             )}
             <CatalogSwitch
-              aria-label={skill.name}
+              aria-label={displayText(skill.name)}
               checked={skill.enabled}
               disabled={controlsDisabled}
               onCheckedChange={enabled => void applyEnabled([skill], enabled)}
