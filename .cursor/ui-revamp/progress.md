@@ -775,5 +775,6 @@ The loop adds to this list and keeps going; it never stops to ask. Format: what 
 - 2026-12-02: P9.4 PASS — `ubuntu-fonts.spec.ts` 5/5. Next: P9.5.
 - 2026-12-02: P9.5 PASS — `a11y.spec.ts` 2/2 × 3; OverlayView focus trap + target-size CSS. Next: P9.6.
 - 2026-12-02: P9.6 PASS — darwin UI-CONTRACT 6/6 regen; after screens 37/40; win32 via workflow artifact. Next: P9.7.
+- 2026-12-02: Sync root package-lock for `@phosphor-icons/react@2.1.10` (P4.1 REQUESTS) so CI `npm ci` / pack can run. Next: P9.7 CI pack.
 
 
