@@ -628,6 +628,19 @@ corresponding list **exactly**.
 - `apps/desktop/src/okvevo/terminal-output.test.ts` — OkVevo UI revamp phase self-check (theme/slots/sanitizer)
 - `apps/desktop/src/okvevo/tool-group-cards.test.ts` — OkVevo UI revamp phase self-check (theme/slots/sanitizer)
 - `apps/desktop/src/okvevo/tool-row.test.ts` — OkVevo UI revamp phase self-check (theme/slots/sanitizer)
+- `apps/desktop/e2e/okvevo/a11y.spec.ts` — P9.5 keyboard/focus/target-size + contrast gate
+- `apps/desktop/e2e/okvevo/no-upstream-brand.spec.ts` — P9.3 runtime no-upstream-brand gate
+- `apps/desktop/e2e/okvevo/repro-workspace-crash.spec.ts` — P9.3a harness-only getSnapshot crash repro
+- `apps/desktop/e2e/okvevo/ubuntu-fonts.spec.ts` — P9.4 Ubuntu font-family gate
+- `apps/desktop/e2e/okvevo/ui-parity.spec.ts` — P9.2 inventory route/menu parity gate
+- `apps/desktop/src/app/capabilities/catalog/catalog-add-button.tsx` — P8/P9 brand leaf (OkVevo catalog chrome)
+- `apps/desktop/src/app/capabilities/catalog/catalog-card.tsx` — P8/P9 brand leaf (OkVevo catalog chrome)
+- `apps/desktop/src/app/capabilities/catalog/catalog-filter-bar.tsx` — P8/P9 brand leaf (OkVevo catalog chrome)
+- `apps/desktop/src/app/capabilities/catalog/catalog-list-row.tsx` — P8/P9 brand leaf (OkVevo catalog chrome)
+- `apps/desktop/src/app/chat/sidebar/profile-switcher.tsx` — P9.5 Add/Import profile hit target ≥ 24×24
+- `apps/desktop/src/app/profiles/index.tsx` — P8/P9 brand leaf (profiles surface copy)
+- `apps/desktop/src/i18n/en_catalog.ts` — P9.3d OkVevo catalog English leaf
+- `apps/desktop/src/lib/docs.ts` — P8/P9 docs URL / brand leaf
 <!-- /okvevo-delta:apps/desktop -->
 
 ## Retired
