@@ -1,6 +1,7 @@
 /**
  * OkVevo shadow of `app/overlays/overlay-view.tsx`.
  */
+import { FocusScope } from '@radix-ui/react-focus-scope'
 import { type CSSProperties, type ReactNode, useEffect } from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -107,7 +108,9 @@ export function OverlayView({
       // the edges. Re-pin the real height at the overlay root.
       style={{ '--titlebar-height': `${TITLEBAR_HEIGHT}px` } as CSSProperties}
     >
-      <div className="relative h-full min-h-0">
+      {/* P9.5: trap Tab inside the card so titlebar pane-tabs under the scrim
+          cannot take focus (WCAG 2.4.11). Transitive @radix-ui/react-focus-scope. */}
+      <FocusScope className="relative h-full min-h-0" loop trapped>
         <div
           className={cn(
             'relative flex h-full min-h-0 flex-col overflow-hidden rounded-[length:var(--okvevo-radius-lg)] border border-(--okvevo-line-subtle) bg-(--okvevo-surface-overlay) shadow-[var(--okvevo-shadow-overlay)]',
@@ -150,7 +153,7 @@ export function OverlayView({
             (rounded corners), and the badge deliberately straddles the top
             border — half above, half below. */}
         {edgeBadge && <div className="absolute left-1/2 top-0 z-20 -translate-x-1/2 -translate-y-1/2">{edgeBadge}</div>}
-      </div>
+      </FocusScope>
     </div>
   )
 }

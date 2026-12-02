@@ -227,6 +227,8 @@
 /* Composer fill + focus ring (P5.6) — DESIGN surface-raised / accent. */
 :root {
   --composer-fill: color-mix(in srgb, var(--okvevo-surface-raised) 92%, transparent);
+  /* P9.5 / WCAG 2.5.8 — voice-engine chevron was 1.25rem (20px) wide. */
+  --composer-voice-menu-size: 1.5rem;
 }
 
 /*
@@ -381,6 +383,21 @@
   --ui-text-quaternary: var(--okvevo-text-tertiary);
   --ui-bg-tertiary: var(--okvevo-surface-raised);
   --ui-sidebar-surface-background: var(--okvevo-surface-sunken);
+  /* P9.5 / WCAG 2.5.8 — strip was h-5 (20px); keep interactive chrome ≥ 24×24. */
+  min-height: 24px;
+}
+
+[data-slot='statusbar'] button,
+[data-slot='statusbar'] a,
+[data-slot='statusbar'] [role='button'] {
+  min-height: 24px;
+  min-width: 24px;
+}
+
+/* P9.5 / WCAG 2.5.8 — overlay breadcrumb `size=inline` links were ~18px tall. */
+[data-overlay-surface] nav button {
+  min-height: 24px;
+  min-width: 24px;
 }
 
 .okvevo-statusbar-menu {

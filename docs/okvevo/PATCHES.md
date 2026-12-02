@@ -500,7 +500,7 @@ corresponding list **exactly**.
 - `apps/desktop/src/okvevo/overrides/components/ui/skeleton.tsx` — P5.3 settings skeleton dep
 - `apps/desktop/src/okvevo/overrides/components/ui/tab-dropdown.tsx` — P5.3 OverlayNav dep
 - `apps/desktop/src/okvevo/overrides/components/ui/text-tab.tsx` — P5.3 TabDropdown dep
-- `apps/desktop/src/okvevo/overrides/app/overlays/overlay-view.tsx` — P5.3 OverlayView
+- `apps/desktop/src/okvevo/overrides/app/overlays/overlay-view.tsx` — P5.3 OverlayView; P9.5 FocusScope trap (Tab stays in card)
 - `apps/desktop/src/okvevo/overrides/app/shell/titlebar.ts` — P5.4 titlebar geometry + OkVevo chrome classes
 - `apps/desktop/src/okvevo/overrides/app/shell/titlebar.test.ts` — P5.4 Mac 12pt + Windows control smoke
 - `apps/desktop/src/okvevo/overrides/app/shell/titlebar-icon.tsx` — P5.4 TitlebarIcon → Codicon override
