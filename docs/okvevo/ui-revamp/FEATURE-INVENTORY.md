@@ -197,7 +197,7 @@ Default tab on public builds is **Billing**, because Model is hidden (`settings-
 - **CP7 Sessions:** `pinned-*`, `session-*`, `archived-*`.
 - **CP8 MCP:** `mcp-${name}`.
 - **CP9 Projects:** `project-open-folder`, `project-*`, `worktree-*`.
-- **CP10 Core registry** (`controller.tsx:303-443`): `plugins.reload`, `layout.reset`, toggles for status bar, profile rail, simple mode and tabs, `keybinds.panel`, `profile.export`, `profile.import`, layout edit mode.
+- **CP10 Core registry** (`controller.tsx:303-443`): `plugins.reload`, `layout.reset`, toggles for status bar, profile rail, simple mode and tabs, `keybinds.panel`, `profile.export`, `profile.import`, layout edit mode. Layout editor / flip panes **hidden by product decision (Karan, 2026-12-03)** — `$okvevoLayoutLock` + `$layoutEditMode` no-op.
 - **CP11 Plugin commands:** `hermes-bots.new-agent`, `kanban.open`, `kanban.newTask`.
 - **CP12 Palette pages:** `settings`, `theme`, `pets` (`store/command-palette.ts:19-27`).
 
@@ -220,8 +220,8 @@ Rebindable `KEYBIND_ACTIONS` (`137-281`):
 - **KB2 Profiles:** `profile.default`, `profile.switch.1-18`, `profile.next`, `profile.prev`, `profile.toggleAll`, `profile.create`.
 - **KB3 Session:** `session.new`, `session.newTab`, `session.newWindow`, `session.next`, `session.prev`, `session.slot.1-9`, `session.focusSearch`, `session.togglePin`, page scroll, `session.archive`, `workspace.newWorktree`, `workspace.openFolder`.
 - **KB4 Navigation:** `nav.commandPalette`, `nav.commandCenter`, `nav.settings`, `nav.profiles`, `nav.capabilities`, `nav.messaging`, `nav.artifacts`, `nav.cron`, `nav.agents`.
-- **KB5 View:** sidebar, right sidebar, status bar, tab strip, profile rail, simple mode, review, files, browser, HUD, terminal family, pane flip, close/reopen tab, find in page / next / previous, theme toggle `shift+x`, `keybinds.openPanel`; tab slots `view.tabSlot.1-9`.
-- **KB6 Contributed:** `layout.editMode`, `kanban.newTask`; plugin-allowed actions `PLUGIN_APP_ACTIONS` (`288-313`).
+- **KB5 View:** sidebar, right sidebar, status bar, tab strip, profile rail, simple mode, review, files, browser, HUD, terminal family, pane flip, close/reopen tab, find in page / next / previous, theme toggle `shift+x`, `keybinds.openPanel`; tab slots `view.tabSlot.1-9`. Pane flip **hidden by product decision (Karan, 2026-12-03)** (`view.flipPanes` cleared).
+- **KB6 Contributed:** `layout.editMode`, `kanban.newTask`; plugin-allowed actions `PLUGIN_APP_ACTIONS` (`288-313`). `layout.editMode` **hidden by product decision (Karan, 2026-12-03)** (listen forces false).
 
 **KB7 Read-only** (`KEYBIND_READONLY`, `403-433`): send, newline, steer, queue (`mod+enter`), mention `@`, slash `/`, help `?`, history arrows, escape, `mod+l`, terminal copy/paste, HUD `mod+shift+g`.
 

@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { capitalize, normalize } from '@/lib/text'
 import { type OkvevoAuthPublic, useOkvevoAuth } from '@/store/okvevo-auth'
 
+import introStill from '../../../../../brand/assets/apps/desktop/public/okvevo-intro-still.png'
 import introGif from '../../../../../brand/assets/apps/desktop/public/okvevo-intro.gif'
 
 import introCopyJsonl from './intro-copy.jsonl?raw'
@@ -253,11 +254,14 @@ export function Intro(_props: IntroProps = {}) {
       className="pointer-events-none flex w-full min-w-0 flex-col items-center justify-center gap-2.5 px-0.5 py-6 text-center sm:px-6 lg:px-8"
       data-slot="aui_intro"
     >
-      <img
-        alt=""
-        className="size-20 rounded-[1.75rem] object-cover sm:size-24 sm:rounded-[2rem] [image-rendering:pixelated]"
-        src={introGif}
-      />
+      <picture>
+        <source media="(prefers-reduced-motion: reduce)" srcSet={introStill} />
+        <img
+          alt=""
+          className="size-20 rounded-[1.75rem] object-cover sm:size-24 sm:rounded-[2rem] [image-rendering:pixelated]"
+          src={introGif}
+        />
+      </picture>
 
       <p
         aria-label={script.hi}
