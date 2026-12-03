@@ -315,7 +315,6 @@ corresponding list **exactly**.
 - `apps/desktop/src/plugins/hermes-bots/chat-empty.tsx` — P6.4 micro edit: `data-slot=bots-canonical-chat-empty` (was `bot_chat_empty`); empty chrome via CSS; live turns reuse P5 thread/composer
 - `apps/desktop/src/plugins/hermes-bots/canonical-group-workspace.tsx` — P6.5 micro edit: `data-slot=bots-group-chat`
 - `apps/desktop/src/plugins/hermes-bots/group-chat-view.tsx` — P6.5 micro edit: `data-slot=bots-group-chat` on legacy Desktop group view; shell waived
-- `apps/desktop/src/plugins/hermes-bots/group-room-ui.tsx` — P8 end: paintStatusBit also maps data-folder paths (plugin-fence mirror of displayText)
 - `apps/desktop/src/plugins/hermes-bots/canonical-group-row.tsx` — P6.5 micro edit: `data-slot=bots-group-row` for roster taller-row CSS
 - `apps/desktop/src/plugins/hermes-bots/canonical-group-details.tsx` — P6.5 micro edit: `data-slot=bots-group-details` + CSS width 290
 - `apps/desktop/src/plugins/hermes-bots/screen-pane.tsx` — P6.7 micro edit: `data-slot=bots-screen-pane` / `bots-screen-toolbar`; canvas stays black; shell waived
@@ -323,7 +322,6 @@ corresponding list **exactly**.
 - `apps/desktop/src/plugins/hermes-bots/screen-portal.tsx` — P6.7 micro edit: `data-slot=bots-screen-portal`; shell waived
 - `apps/desktop/src/plugins/hermes-bots/skills-hub.tsx`
 - `apps/desktop/src/plugins/hermes-bots/group-chat-parts.tsx` — P6.9 micro edit: `data-slot=bots-mention-typeahead` / `bots-mention-option`; max-h via CSS (dropped `max-h-48`); shell waived
-- `apps/desktop/src/plugins/hermes-bots/group-mention-text.tsx` — P6.9 micro edit: `data-slot=bots-mention-chip`; shell waived
 - `apps/desktop/src/app/chat/composer/completion-drawer.tsx` — P6.9 micro edit: `data-composer-trigger={char}` so `@` drawer gets max-h 240 / radius-md via CSS; shell waived
 - `apps/desktop/src/app/capabilities/index.tsx` — P7.1 micro edit: `data-slot=capabilities-page` + `data-capabilities-tab`; shell waived
 - `apps/desktop/src/app/capabilities/skills/skills-tab.tsx` — P7.1 micro edit: `data-slot=capabilities-skills`; shell waived
@@ -338,7 +336,7 @@ corresponding list **exactly**.
 - `apps/desktop/src/components/desktop-install-overlay.tsx`
 - `apps/desktop/src/components/onboarding/index.tsx`
 - `apps/desktop/src/lib/boot-failure.ts` — OkVevo wordmark and heading on the v0.23.0 load-failure screen
-- `apps/desktop/src/components/boot-failure-overlay.tsx`
+- `apps/desktop/src/components/boot-failure-overlay.tsx` — LOCAL_ONLY_V1 cloud-down hide + displayText on failure headline/rawDetail paint
 - `apps/desktop/src/app/command-palette/index.tsx` — P7.6 micro edit: `data-slot=command-palette` on HUD content; shell waived
 - `apps/desktop/src/components/notifications.tsx` — P7.7: OkVevo toast stack surface + `notification-stack`/`toast` slots; shell waived
 - `apps/desktop/src/okvevo/overrides/components/ui/context-menu.tsx` — P5.3 ActionsMenu dep
@@ -631,6 +629,7 @@ corresponding list **exactly**.
 - `apps/desktop/src/okvevo/tool-group-cards.test.ts` — OkVevo UI revamp phase self-check (theme/slots/sanitizer)
 - `apps/desktop/src/okvevo/tool-row.test.ts` — OkVevo UI revamp phase self-check (theme/slots/sanitizer)
 - `apps/desktop/e2e/okvevo/a11y.spec.ts` — P9.5 keyboard/focus/target-size + contrast gate
+- `apps/desktop/e2e/okvevo/layout-v2.spec.ts` — Layout v2 packed smoke (Sessions|Bots, statusbar rail, intro GIF)
 - `apps/desktop/e2e/okvevo/no-upstream-brand.spec.ts` — P9.3 runtime no-upstream-brand gate
 - `apps/desktop/e2e/okvevo/repro-workspace-crash.spec.ts` — P9.3a harness-only getSnapshot crash repro
 - `apps/desktop/e2e/okvevo/ubuntu-fonts.spec.ts` — P9.4 Ubuntu font-family gate
@@ -639,10 +638,17 @@ corresponding list **exactly**.
 - `apps/desktop/src/app/capabilities/catalog/catalog-card.tsx` — P8/P9 brand leaf (OkVevo catalog chrome)
 - `apps/desktop/src/app/capabilities/catalog/catalog-filter-bar.tsx` — P8/P9 brand leaf (OkVevo catalog chrome)
 - `apps/desktop/src/app/capabilities/catalog/catalog-list-row.tsx` — P8/P9 brand leaf (OkVevo catalog chrome)
+- `apps/desktop/src/app/chat/sidebar/index.tsx` — Layout v2 Sessions|Bots pills + statusbar rail footer mount
 - `apps/desktop/src/app/chat/sidebar/profile-switcher.tsx` — P9.5 Add/Import profile hit target ≥ 24×24
+- `apps/desktop/src/app/contrib/controller.tsx` — Layout v2 titlebar cluster + $okvevoLayoutLock wire
 - `apps/desktop/src/app/profiles/index.tsx` — P8/P9 brand leaf (profiles surface copy)
 - `apps/desktop/src/i18n/en_catalog.ts` — P9.3d OkVevo catalog English leaf
 - `apps/desktop/src/lib/docs.ts` — P8/P9 docs URL / brand leaf
+- `apps/desktop/src/okvevo/intro-gif.test.ts` — play-once intro GIF ≤5s / no NETSCAPE loop self-check
+- `apps/desktop/src/okvevo/overrides/app/layout-constants.ts` — dock minHeight floor 700 via Vite shadow
+- `apps/desktop/src/okvevo/overrides/lib/remark-soft-breaks.ts` — inject remarkDisplayPaths into soft-breaks chain
+- `apps/desktop/src/okvevo/remark-display-paths.test.ts` — remark plugin maps data-folder paths only
+- `apps/desktop/src/okvevo/remark-display-paths.ts` — AST walk for displayPaths in markdown paint
 <!-- /okvevo-delta:apps/desktop -->
 
 ## Retired
