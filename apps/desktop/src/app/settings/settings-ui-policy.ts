@@ -208,12 +208,16 @@ export function isSettingsViewVisible(view: SettingsView): boolean {
   return true
 }
 
+/** Layout v2: glass rail only; intensity 12–15 keeps primary/secondary ≥ contrast. */
+const LOCKED_GLASS_INTENSITY = 14
+
 function lockedTranslucencyValues(): TranslucencyValues {
   return {
-    intensity: GLASS_SUPPORTED ? 100 : 0,
+    intensity: GLASS_SUPPORTED ? LOCKED_GLASS_INTENSITY : 0,
     fade: 0,
-    material: isWindowsPlatform() ? 'titlebar' : 'header',
-    scope: 'window'
+    // Windows: titlebar→mica (never acrylic). Mac: under-window vibrancy.
+    material: isWindowsPlatform() ? 'titlebar' : 'under-window',
+    scope: 'sidebar'
   }
 }
 

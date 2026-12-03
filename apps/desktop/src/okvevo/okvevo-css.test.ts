@@ -77,5 +77,15 @@ describe('okvevo.css', () => {
     expect(css).toContain("[data-slot='statusbar']")
     expect(css).toContain('.okvevo-statusbar-menu')
   })
+
+  it('glass-guard: does not overpaint sidebar surface opaque under hermes-glass', () => {
+    expect(css).toContain(':root[data-hermes-glass]')
+    expect(css).toMatch(
+      /:root\[data-hermes-glass\]\s*\{[^}]*--ui-sidebar-surface-background:\s*transparent/s
+    )
+    expect(css).toMatch(
+      /:root\[data-hermes-glass\]\s+\[data-slot='bots-roster-pane'\]\s*\{[^}]*background:\s*transparent/s
+    )
+  })
 })
 

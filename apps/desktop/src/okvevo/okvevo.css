@@ -382,7 +382,8 @@
   --ui-text-tertiary: var(--okvevo-text-tertiary);
   --ui-text-quaternary: var(--okvevo-text-tertiary);
   --ui-bg-tertiary: var(--okvevo-surface-raised);
-  --ui-sidebar-surface-background: var(--okvevo-surface-sunken);
+  /* glass-guard: do not force opaque --ui-sidebar-surface-background here —
+   * styles.css owns glass/clear statusbar surface under [data-hermes-glass]. */
   /* P9.5 / WCAG 2.5.8 — strip was h-5 (20px); keep interactive chrome ≥ 24×24. */
   min-height: 24px;
 }
@@ -414,8 +415,14 @@
  * Structure stays in hermes-bots; chrome is CSS (+ pane width micro edit).
  */
 [data-slot='bots-roster-pane'] {
+  /* glass-guard: opaque fill only when glass is off; under sidebar glass the
+   * rail must stay transparent so platform vibrancy shows through. */
   background: var(--okvevo-surface-sunken);
   color: var(--okvevo-text-primary);
+}
+
+:root[data-hermes-glass] [data-slot='bots-roster-pane'] {
+  background: transparent;
 }
 
 [data-slot='bots-roster'] [data-roster-key],
@@ -662,6 +669,8 @@
 /*
  * Session rail (P5.5): bridge shadcn sidebar-* + upstream --ui-sidebar-* into
  * DESIGN-OKVEVO surfaces so unreshadowed shell chrome still reads OkVevo.
+ * glass-guard: under [data-hermes-glass], keep surface tokens transparent so
+ * styles.css glass rewrite is not overpainted opaque (Layout v2 rail).
  */
 :root {
   --sidebar: var(--okvevo-surface-sunken);
@@ -674,6 +683,11 @@
   --sidebar-ring: var(--okvevo-focus-ring);
   --ui-sidebar-surface-background: var(--okvevo-surface-sunken);
   --sidebar-edge-border: var(--okvevo-line-subtle);
+}
+
+:root[data-hermes-glass] {
+  --sidebar: transparent;
+  --ui-sidebar-surface-background: transparent;
 }
 
 /*
