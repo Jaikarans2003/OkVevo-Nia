@@ -172,6 +172,10 @@
   --ui-widget-surface-background: var(--okvevo-surface-raised);
   --ui-bg-editor: var(--okvevo-surface-canvas);
   --ui-bg-quaternary: var(--okvevo-surface-sunken);
+
+  /* Layout v2 L2: kill orange resize sash glow (keep :focus-visible elsewhere). */
+  --ui-sash-hover-border: var(--okvevo-line-subtle);
+  --ui-sash-hover-background: transparent;
 }
 
 /* Selection: orange fill, charcoal text (DESIGN §8). */
@@ -1571,4 +1575,22 @@
 [data-okvevo-stream='caret'] {
   animation-duration: var(--okvevo-dur-base);
   animation-timing-function: var(--okvevo-ease-out);
+}
+
+/* —— Layout v2 L2: opaque main, left logical radii; main 1-tab strip hide —— */
+[data-tree-group='grp-main'] {
+  border-start-start-radius: var(--okvevo-radius-lg);
+  border-end-start-radius: var(--okvevo-radius-lg);
+  overflow: hidden;
+}
+
+/* Main zone only — never touch sidebar Sessions|Bots strip (grp-sessions). */
+[data-zone-tabstrip='grp-main']:not(:has([data-tree-tab] ~ [data-tree-tab])) {
+  visibility: hidden;
+}
+
+/* Resize handle: focus ring if the sash is keyboard-focused (WCAG 2.4.7). */
+[role='separator'][data-sash-overlap]:focus-visible {
+  outline: 2px solid var(--okvevo-focus-ring);
+  outline-offset: 2px;
 }
