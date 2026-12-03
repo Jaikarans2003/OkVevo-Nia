@@ -5,6 +5,7 @@ import type * as React from 'react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
 
+import { WiredPane } from '@/app/contrib'
 import { PlatformAvatar } from '@/app/messaging/platform-icon'
 import { Button } from '@/components/ui/button'
 import { Codicon } from '@/components/ui/codicon'
@@ -138,6 +139,7 @@ import { markSessionUnread } from '@/store/session-unread-remote'
 import { $archivedSessions, loadArchivedSessions } from '@/store/sidebar-archive'
 import { applySidebarNavPrefs, SIDEBAR_NAV_PREFS_AREA } from '@/store/sidebar-nav'
 import { $sidebarSessionRankIds } from '@/store/sidebar-sort'
+import { $statusbarVisible } from '@/store/statusbar-prefs'
 
 import {
   type AppView,
@@ -588,6 +590,7 @@ export function ChatSidebar({
 
   const activeSidebarSessionId = currentView === 'chat' ? selectedSessionId : null
   const profileRailVisible = useStore($profileRailVisible)
+  const statusbarVisible = useStore($statusbarVisible)
 
   const dndSensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -2061,6 +2064,12 @@ export function ChatSidebar({
             <ProfileRail />
           </div>
         )}
+        {/* Layout v2: ONE statusbar mount in the rail footer (unmount when off). */}
+        {statusbarVisible ? (
+          <div className="shrink-0">
+            <WiredPane part="statusbar" />
+          </div>
+        ) : null}
       </SidebarContent>
       <ProjectDialog />
       {/* One mount for the whole app. The header of WorktreeDialog tells why. */}

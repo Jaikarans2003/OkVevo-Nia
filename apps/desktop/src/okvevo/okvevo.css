@@ -1594,3 +1594,52 @@
   outline: 2px solid var(--okvevo-focus-ring);
   outline-offset: 2px;
 }
+
+/* —— Layout v2 L4: Sessions | Bots Title Case pill row (non-orange active) —— */
+[data-zone-tabstrip='grp-sessions'] {
+  /* Kill orange underline accent; pill uses selected surface + weight cue. */
+  --pane-tab-active-accent: transparent;
+  --pane-tab-active-bg: var(--okvevo-surface-selected);
+  gap: 4px;
+  padding-inline: 6px;
+  padding-block: 4px;
+}
+
+[data-zone-tabstrip='grp-sessions'] [data-slot='pane-tab'] {
+  border-radius: var(--okvevo-radius-pill);
+  min-height: 24px;
+}
+
+[data-zone-tabstrip='grp-sessions'] [data-slot='pane-tab'][data-active='true'] {
+  font-weight: 600;
+  color: var(--okvevo-text-primary);
+}
+
+[data-zone-tabstrip='grp-sessions'] [data-slot='pane-tab'] .uppercase,
+[data-zone-tabstrip='grp-sessions'] [data-slot='pane-tab'] span.uppercase {
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+/* Statusbar lives in the rail footer under Layout v2. */
+[data-slot='sidebar'] [data-slot='statusbar'],
+[data-sidebar='sidebar'] [data-slot='statusbar'] {
+  border-top: 1px solid var(--okvevo-line-subtle);
+}
+
+/* —— Layout v2 L5/L6: composer pill feel; bots main left radii —— */
+[data-slot='composer-root'],
+[data-slot='composer-surface'] {
+  border-radius: var(--okvevo-radius-pill);
+}
+
+[data-slot='bots-canonical-chat-empty'],
+[data-slot='bots-screen'] [data-chat-surface] {
+  border-start-start-radius: var(--okvevo-radius-lg);
+  border-end-start-radius: var(--okvevo-radius-lg);
+}
+
+[data-slot='bots-roster'] [data-roster-key],
+[data-slot='bots-roster'] [data-slot='bots-group-row'] {
+  border-radius: var(--okvevo-radius-pill);
+}
