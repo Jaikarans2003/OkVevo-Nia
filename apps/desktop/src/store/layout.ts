@@ -446,6 +446,8 @@ export const $sidebarViewCustomized: ReadableAtom<boolean> = computed(
 // When true, the sessions sidebar moves to the right and the file browser +
 // preview rail move to the left — a mirror of the default layout.
 export const $panesFlipped = modeLayout.atom(LAYOUT_KEYS.flipped, () => false, Codecs.bool)
+/** Layout v2: hide layout editor + flip panes; rearrange titlebar clusters. */
+export const $okvevoLayoutLock = atom(false)
 export const $isSidebarResizing = atom(false)
 export const $sessionsLimit = atom(SIDEBAR_SESSIONS_PAGE_SIZE)
 

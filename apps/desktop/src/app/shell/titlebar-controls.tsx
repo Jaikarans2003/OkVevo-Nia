@@ -25,6 +25,7 @@ import { $interfaceMode, shownInMode, type Tiered } from '@/store/interface-mode
 import {
   $fileBrowserOpen,
   $leftSideOpen,
+  $okvevoLayoutLock,
   $panesFlipped,
   CHAT_SIDEBAR_PANE_ID,
   FILE_BROWSER_PANE_ID,
@@ -190,6 +191,7 @@ export function TitlebarControls({ leftTools = [], tools = [], onOpenSettings }:
   const location = useLocation()
   const modHeld = useModifierHeld()
   const panesFlipped = useStore($panesFlipped)
+  const layoutLocked = useStore($okvevoLayoutLock)
   const unreadCount = useStore($unreadSessionCount)
   const appActionsSide = useStore($titlebarAppActionsSide)
   const okvevoAuth = useOkvevoAuth()
@@ -378,13 +380,28 @@ export function TitlebarControls({ leftTools = [], tools = [], onOpenSettings }:
     )
   }
 
+  // Layout v2 lock: left = toggle/account/settings; right = HUD/right-sidebar.
+  // Hide layout editor + flip panes. HUD moves out of the left system list.
+  const systemToolsForLeft = layoutLocked
+    ? systemTools.filter(tool => tool.id !== 'layout' && tool.id !== 'hud')
+    : systemTools
+
+  const hudTool = systemTools.find(tool => tool.id === 'hud')
+
   const visibleLeftTools = (
-    appActionsSide === 'left' ? [sidebarTool, ...systemTools, ...leftTools] : [sidebarTool, ...leftTools]
+    appActionsSide === 'left'
+      ? [sidebarTool, ...systemToolsForLeft, ...leftTools]
+      : [sidebarTool, ...leftTools]
   ).filter(visibleTool)
 
-  const visibleSystemTools = appActionsSide === 'right' ? systemTools.filter(visibleTool) : []
+  const visibleSystemTools = appActionsSide === 'right' ? systemToolsForLeft.filter(visibleTool) : []
   const visiblePaneTools = tools.filter(visibleTool)
-  const visibleRightFixedTools = [flipTool, rightSidebarTool].filter(visibleTool)
+
+  const visibleRightFixedTools = (
+    layoutLocked
+      ? [hudTool, rightSidebarTool].filter((tool): tool is TitlebarTool => Boolean(tool))
+      : [flipTool, rightSidebarTool]
+  ).filter(visibleTool)
 
   return (
     <>

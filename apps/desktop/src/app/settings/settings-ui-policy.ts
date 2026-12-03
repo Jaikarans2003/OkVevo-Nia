@@ -20,13 +20,14 @@ import { setDisableF12 } from '@/store/disable-f12'
 import { setEmbedMode } from '@/store/embed-consent'
 import { setIntroSplash } from '@/store/intro-splash'
 import { setBinding } from '@/store/keybinds'
-import { setFileBrowserOpen } from '@/store/layout'
+import { $okvevoLayoutLock, setFileBrowserOpen } from '@/store/layout'
 import { $petInfo, setPetInfo } from '@/store/pet'
 import { $petGallery } from '@/store/pet-gallery'
 import { setReactionsEnabled } from '@/store/reactions-enabled'
 import { setReasoningCollapsedByDefault } from '@/store/reasoning-disclosure'
 import { $statusbarVisible } from '@/store/statusbar-prefs'
 import { setTipsEnabled } from '@/store/tips'
+import { setTitlebarAppActionsSide } from '@/store/titlebar-app-actions'
 import { setToursEnabled } from '@/store/tours'
 import { $translucencyBook, GLASS_SUPPORTED } from '@/store/translucency'
 import { setVibeHeartsEnabled } from '@/store/vibe-hearts-enabled'
@@ -88,9 +89,11 @@ export function isPublicHiddenToolProvider(toolset: string, name: string): boole
     // resurrect off-gateway generation.
     return true
   }
+
   if (toolset === 'web') {
     return name === 'Tavily'
   }
+
   return false
 }
 
@@ -324,6 +327,9 @@ function persistLockedYamlPrefs(): void {
 
 export function applyLockedDesktopPrefs(): void {
   $translucencyBook.set(lockedTranslucencyBook())
+  $okvevoLayoutLock.set(true)
+  setTitlebarAppActionsSide('left')
+  setBinding('view.flipPanes', [])
   setBackdrop(false)
   setIntroSplash(true)
   setComposerPopoutGesturesEnabled(true)
