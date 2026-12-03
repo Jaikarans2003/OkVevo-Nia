@@ -284,13 +284,11 @@ test('packed public app chats through the OkVevo mock on one launch', async () =
     await room.getByRole('textbox', { name: 'Group name' }).fill('e2eroom')
     await room.getByRole('button', { name: 'Create Group (2)' }).click()
     await expect(room).toBeHidden({ timeout: 60_000 })
-    const groupTab = page.getByRole('tab', { name: /e2eroom/ }).first()
-    await expect(groupTab).toBeVisible()
-
-    if ((await groupTab.getAttribute('aria-selected')) !== 'true') {
-      await groupTab.getByText(/e2eroom/).first().click()
-      await expect(groupTab).toHaveAttribute('aria-selected', 'true')
-    }
+    // Layout v2: groups live in the Bots roster as buttons; the main 1-tab
+    // strip is CSS-hidden, so do not look for role=tab here.
+    const groupRow = page.getByRole('button', { name: /e2eroom/ }).first()
+    await expect(groupRow).toBeVisible({ timeout: 30_000 })
+    await groupRow.click()
 
     const groupBox = page
       .getByRole('textbox', { name: 'Group message', exact: true })
