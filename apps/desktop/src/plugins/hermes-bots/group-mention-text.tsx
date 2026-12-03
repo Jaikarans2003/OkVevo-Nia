@@ -62,13 +62,7 @@ export function renderGroupMentionText(text: string, members: GroupMember[]): Re
     }
 
     parts.push(
-      <span
-        className="ref font-medium"
-        data-ref={kind}
-        data-slot="bots-mention-chip"
-        key={`${start}:${match[0]}`}
-        title={TITLES[kind]}
-      >
+      <span className="ref font-medium" data-ref={kind} key={`${start}:${match[0]}`} title={TITLES[kind]}>
         {match[0]}
       </span>
     )

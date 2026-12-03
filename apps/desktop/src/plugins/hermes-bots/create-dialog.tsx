@@ -769,14 +769,14 @@ export function CreateAgentDialog({ open, onClose, onConfigureModel, roster }: C
           <DialogTitle>{b.bot.newTitle}</DialogTitle>
           <DialogDescription>{b.editor.newDescription}</DialogDescription>
         </DialogHeader>
-        <div className="grid gap-3.5" data-slot="bots-create-dialog">
+        <div className="grid gap-3.5">
           <div className="flex justify-center py-1">
             <BotFace
               color={avatarColor(color, slug || 'agent')}
               image={image}
               name={slug || 'agent'}
               shape={shape}
-              size={80}
+              size={56}
             />
           </div>
           <AvatarPicker

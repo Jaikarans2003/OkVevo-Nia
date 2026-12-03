@@ -6,9 +6,11 @@
  * which the import gate forbids for `.tsx`); tsc resolves `@/` to the real file.
  */
 import type * as UpstreamIcons from '@upstream/lib/icons'
+import type * as UpstreamRemarkSoftBreaks from '@upstream/lib/remark-soft-breaks'
 
 import type * as UpstreamComposerControls from '@/app/chat/composer/control-classes'
 import type * as UpstreamRowGeometry from '@/app/chat/sidebar/row-geometry'
+import type * as UpstreamLayoutConstants from '@/app/layout-constants'
 import type * as UpstreamOverlaySplit from '@/app/overlays/overlay-split-layout'
 import type * as UpstreamOverlayView from '@/app/overlays/overlay-view'
 import type * as UpstreamPanel from '@/app/overlays/panel'
@@ -57,6 +59,7 @@ import type { AssertOverrideContract, ExpectTrue } from '../override-contract'
 
 import type * as OverrideComposerControls from './app/chat/composer/control-classes'
 import type * as OverrideRowGeometry from './app/chat/sidebar/row-geometry'
+import type * as OverrideLayoutConstants from './app/layout-constants'
 import type * as OverrideOverlaySplit from './app/overlays/overlay-split-layout'
 import type * as OverrideOverlayView from './app/overlays/overlay-view'
 import type * as OverridePanel from './app/overlays/panel'
@@ -101,7 +104,14 @@ import type * as OverrideTextarea from './components/ui/textarea'
 import type * as OverrideTooltip from './components/ui/tooltip'
 import type * as OverrideTooltipPlacement from './components/ui/tooltip-placement'
 import type * as OverrideIcons from './lib/icons'
+import type * as OverrideRemarkSoftBreaks from './lib/remark-soft-breaks'
 
+type _layoutConstants = ExpectTrue<
+  AssertOverrideContract<typeof UpstreamLayoutConstants, typeof OverrideLayoutConstants>
+>
+type _remarkSoftBreaks = ExpectTrue<
+  AssertOverrideContract<typeof UpstreamRemarkSoftBreaks, typeof OverrideRemarkSoftBreaks>
+>
 type _icons = ExpectTrue<AssertOverrideContract<typeof UpstreamIcons, typeof OverrideIcons>>
 type _codicon = ExpectTrue<AssertOverrideContract<typeof UpstreamCodicon, typeof OverrideCodicon>>
 type _loader = ExpectTrue<AssertOverrideContract<typeof UpstreamLoader, typeof OverrideLoader>>
@@ -161,6 +171,8 @@ type _wordmark = ExpectTrue<AssertOverrideContract<typeof UpstreamWordmark, type
 
 /** Keeps this module in the `tsc` graph. */
 export type OverrideContractsReady =
+  | _layoutConstants
+  | _remarkSoftBreaks
   | _icons
   | _codicon
   | _loader

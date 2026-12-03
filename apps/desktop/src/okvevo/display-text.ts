@@ -1,9 +1,12 @@
 /**
- * Display-only text sanitizer (PROMPT §5 / DESIGN §10).
+ * Display-only text sanitizer (PROMPT §5 / DESIGN §10 / PR103 two-tier).
  *
- * Maps data-folder paths → "OkVevo data/…", internal tool ids → friendly
- * labels, and stray Hermes/Nous / HERMES_* → OkVevo. Paint only — never feed
- * the result to IPC, storage, approval responses, or clipboard-of-original.
+ * Two helpers:
+ * - `displayPaths` — data-folder paths only → "OkVevo data/…" (AI reply prose via remark)
+ * - `displayText` — paths, then brand phrases, then standalone Hermes/Nous → OkVevo (app chrome)
+ *
+ * Paint only — never feed the result to IPC, storage, approval responses, or clipboard-of-original.
+ * Keep `@hermes`. Never emit "OkVevo Research" (phrase-replace Nous Research before \bNous\b).
  *
  * Data-folder roots (from `hermes_constants._platform_default_hermes_home`):
  * - Mac/Linux: `<home>/.hermes`
@@ -50,11 +53,16 @@ function withDataLabel(suffix: string): string {
   return `${OKVEVO_DATA_LABEL}${clean.startsWith('/') ? clean : `/${clean}`}`
 }
 
-function replaceDataPaths(text: string, dataHome?: null | string): string {
-  let out = text
+/** Data-folder paths only. Used for AI reply prose (remark) — never brand words. */
+export function displayPaths(raw: null | string | undefined, options: DisplayTextOptions = {}): string {
+  if (raw == null || raw === '') {
+    return ''
+  }
 
-  if (dataHome) {
-    const home = normalizeDataHome(dataHome)
+  let out = raw
+
+  if (options.dataHome) {
+    const home = normalizeDataHome(options.dataHome)
 
     if (home) {
       const flexible = escapeRegExp(home).replaceAll('/', '[\\\\/]')
@@ -72,15 +80,12 @@ function replaceDataPaths(text: string, dataHome?: null | string): string {
 }
 
 function replaceBrand(text: string): string {
+  // Phrases before standalone words so "Nous Research" never becomes "OkVevo Research".
   return text
     .replace(/Hermes Agent/gi, 'OkVevo')
     .replace(/hermes-agent/gi, 'OkVevo')
     .replace(/Nous Research/gi, 'OkVevo')
-    .replace(/nousresearch\.com/gi, 'okvevo.com')
-    .replace(/\bHERMES_HOME\b/g, OKVEVO_DATA_LABEL)
-    .replace(/\bHERMES_([A-Z0-9_]+)\b/g, 'OKVEVO_$1')
     // Keep the wire handle `@hermes` (internal id); strip the bare product name.
-    .replace(/\bhermes_/gi, 'okvevo_')
     .replace(/(?<!@)\bHermes\b/gi, 'OkVevo')
     .replace(/\bNous\b/gi, 'OkVevo')
 }
@@ -95,11 +100,11 @@ export function displayToolLabel(toolName: string): string {
   return normalized.split('_').filter(Boolean).map(capitalize).join(' ') || toolName
 }
 
-/** Sanitize free text for chrome: data paths + brand words. */
+/** Sanitize free text for chrome: data paths + brand phrases + standalone brand words. */
 export function displayText(raw: null | string | undefined, options: DisplayTextOptions = {}): string {
   if (raw == null || raw === '') {
     return ''
   }
 
-  return replaceBrand(replaceDataPaths(raw, options.dataHome))
+  return replaceBrand(displayPaths(raw, options))
 }

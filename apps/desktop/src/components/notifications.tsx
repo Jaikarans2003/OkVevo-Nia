@@ -378,7 +378,7 @@ function NotificationDetail({ detail }: { detail: string }) {
           errorMessage={copy.copyDetailFailed}
           iconClassName="size-3"
           label={copy.copyDetail}
-          text={displayText(detail)}
+          text={detail}
         >
           {copy.copyDetail}
         </CopyButton>

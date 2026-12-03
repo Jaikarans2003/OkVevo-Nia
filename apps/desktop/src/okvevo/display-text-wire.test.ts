@@ -30,8 +30,23 @@ describe('P8.7 display sanitizer wired at render (PROMPT §5)', () => {
     expect(approval).toContain('displayText(')
     expect(approval).toContain('sendApproval(request, choice)')
 
+    // AI replies: paths via remarkDisplayPaths composed in soft-breaks override (not whole-source).
     const markdown = readFileSync(join(srcRoot, 'components/assistant-ui/markdown-text.tsx'), 'utf8')
-    expect(markdown).toContain('displayText(rawText)')
+
+    expect(markdown).not.toContain('displayText(rawText)')
+    expect(markdown).toContain("from '@/lib/remark-soft-breaks'")
+
+    const softBreaksOverride = readFileSync(
+      join(srcRoot, 'okvevo/overrides/lib/remark-soft-breaks.ts'),
+      'utf8'
+    )
+
+    expect(softBreaksOverride).toContain('remarkDisplayPaths')
+    expect(softBreaksOverride).toContain('@upstream/lib/remark-soft-breaks')
+
+    const notifications = readFileSync(join(srcRoot, 'components/notifications.tsx'), 'utf8')
+
+    expect(notifications).toMatch(/text=\{detail\}/)
 
     const ansi = readFileSync(join(srcRoot, 'components/assistant-ui/ansi-text.tsx'), 'utf8')
     expect(ansi).toContain('displayText(text)')

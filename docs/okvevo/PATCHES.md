@@ -83,6 +83,8 @@ to `apps/desktop/src/`. Empty until Phase 4+ lands real overrides.
 - `components/chat/composer-dock.ts` — blob `49306ca41f6a48d95c0de0320faccb3e8bad5bf0`
 - `app/chat/composer/control-classes.ts` — blob `82285928c7b62b528310f1524c86b3b8dac8dd4e`
 - `components/chat/wordmark.tsx` — blob `6be1230e8c3795898b227d3f0ed0c9f50cb61afe`
+- `app/layout-constants.ts` — blob `60249b3925914c8f1a758f1115fef7fb66fb9b5b`
+- `lib/remark-soft-breaks.ts` — blob `c4a17a90789695681521aec880c0f97033810836`
 <!-- /okvevo-overrides -->
 
 ## UI/packaging deltas

@@ -21,51 +21,6 @@ import type { ComponentProps, FormEvent, ReactNode } from 'react'
 
 import { formatElapsed, type MemberStatus, type RoomCycle } from './group-room-status'
 
-// Plugin fence blocks `@/okvevo` imports — keep in sync with
-// `src/okvevo/display-text.ts` (displayToolLabel / displayText paths+brand).
-const OKVEVO_DATA_LABEL = 'OkVevo data'
-
-const DATA_ROOT_WITH_SUFFIX =
-  /(~\/\.hermes|(?:\/Users\/[^/\s'"`]+|\/home\/[^/\s'"`]+)\/\.hermes|[A-Za-z]:[\\/]Users[\\/][^\\/\s'"`]+[\\/]\.hermes|%LOCALAPPDATA%[\\/]hermes|[A-Za-z]:[\\/]Users[\\/][^\\/\s'"`]+[\\/]AppData[\\/]Local[\\/]hermes)((?:[\\/][^\s'"`]*)?)/gi
-
-const BARE_DOT_HERMES = /(?<![/\w])\.hermes(?=$|[\\/\s'"`])/gi
-
-const withDataLabel = (suffix: string) => {
-  const clean = suffix.replace(/\\/g, '/')
-
-  if (!clean || clean === '/') {
-    return OKVEVO_DATA_LABEL
-  }
-
-  return `${OKVEVO_DATA_LABEL}${clean.startsWith('/') ? clean : `/${clean}`}`
-}
-
-const titleCaseTool = (name: string) => {
-  const normalized = name.replace(/^browser_/, '').replace(/^web_/, '')
-
-  return (
-    normalized
-      .split('_')
-      .filter(Boolean)
-      .map(part => (part ? part.charAt(0).toUpperCase() + part.slice(1) : part))
-      .join(' ') || name
-  )
-}
-
-const paintStatusBit = (raw: string) =>
-  raw
-    .replace(DATA_ROOT_WITH_SUFFIX, (_full, _root: string, suffix: string) =>
-      withDataLabel(suffix || '')
-    )
-    .replace(BARE_DOT_HERMES, OKVEVO_DATA_LABEL)
-    .replace(/Hermes Agent/gi, 'OkVevo')
-    .replace(/hermes-agent/gi, 'OkVevo')
-    .replace(/Nous Research/gi, 'OkVevo')
-    .replace(/\bHERMES_HOME\b/g, OKVEVO_DATA_LABEL)
-    .replace(/\bHERMES_([A-Z0-9_]+)\b/g, 'OKVEVO_$1')
-    .replace(/(?<!@)\bHermes\b/gi, 'OkVevo')
-    .replace(/\bNous\b/gi, 'OkVevo')
-
 /** The Chat Text Size scope the session transcript and composer get from `styles.css`, for the room's
  *  own transcript and input (they sit outside those slots): text scales, surrounding chrome does not. */
 export const ROOM_TEXT_SCALE = '[--conversation-text-font-size:calc(var(--conversation-text-base-size)*var(--chat-text-scale,1))]'
@@ -102,9 +57,9 @@ const STATUS_TONE: Record<MemberStatus['kind'], string> = {
   stalled: 'text-(--ui-warning,var(--ui-text-secondary))',
   replied: 'text-(--ui-text-tertiary)',
   passed: 'text-(--ui-text-tertiary)',
-  failed: 'text-(--okvevo-state-danger)',
+  failed: 'text-destructive',
   cancelled: 'text-(--ui-text-tertiary)',
-  unavailable: 'text-(--okvevo-state-danger)'
+  unavailable: 'text-destructive'
 }
 
 const STATUS_WORD: Record<MemberStatus['kind'], keyof RoomStatusLabels> = {
@@ -120,21 +75,19 @@ const STATUS_WORD: Record<MemberStatus['kind'], keyof RoomStatusLabels> = {
 }
 
 /** One grammar for every member: a status word or the tool, then time.
- *  `terminal · 1m20s`, `working · 12s`, `no progress for 2m05s`, `failed · rate_limited`, `idle`.
- *  Tool ids use the same friendly labels as Sessions tool rows (PROMPT §5 / P8.8). */
+ *  `terminal · 1m20s`, `working · 12s`, `no progress for 2m05s`, `failed · rate_limited`, `idle`. */
 export function memberStatusText(status: MemberStatus, labels: RoomStatusLabels): string {
   if (status.kind === 'working' || status.kind === 'stalled') {
     const elapsed = status.elapsedS !== undefined ? formatElapsed(status.elapsedS) : undefined
     const lead = status.kind === 'stalled' ? fill(labels.statusStalled, { time: formatElapsed(status.quietS ?? 0) }) : ''
-    const tool = status.tool ? titleCaseTool(status.tool) : lead ? '' : labels.statusWorking
 
-    return [lead, tool, elapsed].filter(Boolean).join(' · ')
+    return [lead, status.tool || (lead ? '' : labels.statusWorking), elapsed].filter(Boolean).join(' · ')
   }
 
   const word = labels[STATUS_WORD[status.kind]]
   const reason = 'reason' in status ? status.reason : undefined
 
-  return reason ? `${word} · ${paintStatusBit(reason)}` : word
+  return reason ? `${word} · ${reason}` : word
 }
 
 export function MemberStatusChip({ avatar, badge, labels, name, phase, status }: {
@@ -144,14 +97,9 @@ export function MemberStatusChip({ avatar, badge, labels, name, phase, status }:
   const text = memberStatusText(status, labels)
   const detail = 'detail' in status && status.detail ? status.detail : undefined
 
-  return <Tip label={detail ? `${name} · ${paintStatusBit(detail)}` : `${name} · ${text}`}>
-    <li
-      className="inline-flex h-7 min-w-0 items-center gap-1.5 rounded-[var(--okvevo-radius-xs)] bg-(--ui-bg-quaternary) pl-0.5 pr-2.5 text-xs"
-      data-member-status={status.kind}
-      data-phase={phase}
-      data-slot="bots-status-line"
-      tabIndex={0}
-    >
+  return <Tip label={detail ? `${name} · ${detail}` : `${name} · ${text}`}>
+    <li className="inline-flex h-6 min-w-0 items-center gap-1.5 rounded-full bg-(--ui-bg-quaternary) pl-0.5 pr-2.5 text-xs"
+      data-member-status={status.kind} data-phase={phase} tabIndex={0}>
       <span className="shrink-0">{avatar}</span>
       <span className="shrink-0 font-medium text-foreground">{name}</span>
       {badge && <span className="shrink-0 rounded-sm bg-(--ui-accent)/15 px-1 text-[0.625rem] font-medium text-(--ui-accent)" data-member-badge="">{badge}</span>}
@@ -211,38 +159,19 @@ export function RoomActivityRow({ children, icon = 'arrow-small-right', tone }: 
 export function RoomTypingRow({ avatar, labels, name, status }: {
   avatar: ReactNode; labels: RoomStatusLabels; name: string; status: Extract<MemberStatus, { kind: 'stalled' | 'working' }>
 }) {
-  const toolLabel = status.tool ? titleCaseTool(status.tool) : ''
+  const line = status.tool ? fill(labels.typingTool, { name, tool: status.tool }) : fill(labels.typing, { name })
 
-  const line = toolLabel
-    ? fill(labels.typingTool, { name, tool: toolLabel })
-    : fill(labels.typing, { name })
-
-  return (
-    <div className="flex items-start gap-3 py-2" data-room-typing={status.kind} data-slot="bots-status-line">
-      <div className={cn(AVATAR_COLUMN, 'mt-0.5')}>{avatar}</div>
-      <Tip label={line}>
-        <div className="inline-flex min-h-7 min-w-0 items-center gap-2 rounded-[var(--okvevo-radius-xs)] bg-(--ui-bg-quaternary) px-3 py-1.5">
-          <span aria-hidden="true" className="inline-flex shrink-0 gap-1">
-            {[0, 160, 320].map(delay => (
-              <span
-                className="size-1.5 animate-pulse rounded-full bg-(--ui-text-secondary)"
-                key={delay}
-                style={{ animationDelay: `${delay}ms` }}
-              />
-            ))}
-          </span>
-          <span
-            className={cn(
-              'min-w-0 truncate text-xs tabular-nums',
-              status.kind === 'stalled' ? STATUS_TONE.stalled : 'text-(--ui-text-secondary)'
-            )}
-          >
-            {`${name} · ${memberStatusText(status, labels)}`}
-          </span>
-        </div>
-      </Tip>
-    </div>
-  )
+  return <div className="flex items-start gap-3 py-2" data-room-typing={status.kind}>
+    <div className={cn(AVATAR_COLUMN, 'mt-0.5')}>{avatar}</div>
+    <Tip label={line}><div className="inline-flex min-w-0 items-center gap-2 rounded-2xl bg-(--ui-bg-quaternary) px-3 py-1.5">
+      <span aria-hidden="true" className="inline-flex shrink-0 gap-1">
+        {[0, 160, 320].map(delay => <span className="size-1.5 animate-pulse rounded-full bg-(--ui-text-secondary)" key={delay} style={{ animationDelay: `${delay}ms` }} />)}
+      </span>
+      <span className={cn('min-w-0 truncate text-xs tabular-nums', status.kind === 'stalled' ? STATUS_TONE.stalled : 'text-(--ui-text-secondary)')}>
+        {`${name} · ${memberStatusText(status, labels)}`}
+      </span>
+    </div></Tip>
+  </div>
 }
 
 /** `Round 2 of 3 · Working: builder (terminal, 1m20s)` while members work, else how it ended. */
@@ -262,23 +191,12 @@ export function RoomCycleFooter({ cycle, labels, text, working }: {
   if (!cycle) {return null}
 
   // A slim strip docked on the composer (RoomComposer `status`), not a line floating in the transcript.
-  return (
-    <div
-      className="flex min-h-7 min-w-0 items-center gap-1.5 rounded-[var(--okvevo-radius-xs)] px-2 pb-1.5 text-xs text-(--ui-text-tertiary)"
-      data-room-cycle={cycle.kind}
-      data-slot="bots-status-line"
-      role="status"
-    >
-      {cycle.kind === 'working' ? (
-        <span aria-hidden="true" className="text-(--ui-accent)">
-          <GlyphSpinner />
-        </span>
-      ) : (
-        <Codicon className="shrink-0" name={cycle.kind === 'settled' ? 'check' : 'circle-slash'} size="0.75rem" />
-      )}
-      <span className="min-w-0 truncate">{text ?? roomCycleText(cycle, labels, working)}</span>
-    </div>
-  )
+  return <div className="flex min-w-0 items-center gap-1.5 px-2 pb-1.5 text-xs text-(--ui-text-tertiary)" data-room-cycle={cycle.kind} role="status">
+    {cycle.kind === 'working'
+      ? <span aria-hidden="true" className="text-(--ui-accent)"><GlyphSpinner /></span>
+      : <Codicon className="shrink-0" name={cycle.kind === 'settled' ? 'check' : 'circle-slash'} size="0.75rem" />}
+    <span className="min-w-0 truncate">{text ?? roomCycleText(cycle, labels, working)}</span>
+  </div>
 }
 
 /** The room header: title (opens details), member avatar stack + status chips, Stop while
@@ -288,7 +206,7 @@ export function RoomHeader({ backLabel, children, onBack, onStop, onTitle, stopD
   stopDisabled?: boolean; stopLabel: string; title: ReactNode; titleExpanded?: boolean; titleLabel?: string; trailing?: ReactNode; working: boolean
 }) {
   // Inner column matches the transcript and composer (max-w-3xl) so every left edge lines up.
-  return <header className="shrink-0 border-b border-(--ui-stroke-secondary) px-4 pb-2.5 pt-2" data-slot="bots-group-header">
+  return <header className="shrink-0 border-b border-(--ui-stroke-secondary) px-4 pb-2.5 pt-2">
     <div className="mx-auto flex w-full max-w-3xl min-w-0 flex-col gap-2">
     <div className="flex min-w-0 items-center gap-1">
       {onBack && <Tip label={backLabel}>

@@ -16,7 +16,6 @@ import { DESKTOP_DOCS_URL } from '@/lib/docs'
 import { openExternalLink } from '@/lib/external-link'
 import { ChevronLeft, ExternalLink, FileText, Loader2, LogIn, RefreshCw, SlidersHorizontal, Wrench } from '@/lib/icons'
 import { LOCAL_ONLY_V1 } from '@/lib/product'
-import { displayText } from '@/okvevo/display-text'
 import { $desktopBoot } from '@/store/boot'
 import { notify, notifyError } from '@/store/notifications'
 import { $desktopOnboarding } from '@/store/onboarding'
@@ -79,7 +78,6 @@ function BootFailureModal({
             // Masks the whole app on boot failure — must stay filled under window
             // glass. Contract: `[data-glass-opaque]` in styles.css.
             data-glass-opaque=""
-            data-slot="boot-failure"
           >
             <DialogPortalContainerContext.Provider value={contentNode}>
               {title ? <DialogPrimitive.Title className="sr-only">{title}</DialogPrimitive.Title> : null}
@@ -547,7 +545,7 @@ export function BootFailureOverlay() {
 
         <div className="grid gap-4 p-5 pt-0">
           <div className="rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-xs text-destructive">
-            {displayText(failureCopy.headline)}
+            {failureCopy.headline}
             {failureCopy.rawDetail ? (
               <details className="mt-2 text-muted-foreground">
                 <summary className="cursor-pointer select-none font-medium">{copy.details}</summary>
@@ -555,7 +553,7 @@ export function BootFailureOverlay() {
                   className="mt-1 max-h-32 overflow-auto whitespace-pre-wrap wrap-break-word font-mono text-[0.6875rem] leading-relaxed"
                   data-selectable-text="true"
                 >
-                  {displayText(failureCopy.rawDetail)}
+                  {failureCopy.rawDetail}
                 </pre>
               </details>
             ) : null}
