@@ -50,6 +50,22 @@ test.describe('Layout v2', () => {
       expect(radii.startStart).not.toBe('0px')
       expect(radii.endStart).not.toBe('0px')
       expect(radii.sashHover).not.toMatch(/#ff6d1f|#ff6f20/i)
+
+      // L3: left = sidebar + account + settings; right = HUD + right-sidebar (no layout/flip).
+      const left = await page.locator('[data-titlebar-cluster="left"] button').evaluateAll(els =>
+        els.map(e => (e.getAttribute('aria-label') || e.textContent || '').toLowerCase())
+      )
+      const right = await page.locator('[data-titlebar-cluster="right"] button').evaluateAll(els =>
+        els.map(e => (e.getAttribute('aria-label') || e.textContent || '').toLowerCase())
+      )
+      const blob = [...left, ...right].join(' ')
+
+      expect(blob).not.toMatch(/layout editor|flip pane/)
+      expect(left.some(l => /sidebar/.test(l))).toBe(true)
+      expect(left.some(l => /sign in|sign out/.test(l))).toBe(true)
+      expect(left.some(l => /settings/.test(l))).toBe(true)
+      expect(right.some(r => /hud/.test(r))).toBe(true)
+      expect(right.some(r => /right sidebar|preview|files/.test(r) || /sidebar/.test(r))).toBe(true)
     })
   })
 

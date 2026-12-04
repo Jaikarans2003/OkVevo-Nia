@@ -381,7 +381,8 @@ export function TitlebarControls({ leftTools = [], tools = [], onOpenSettings }:
   }
 
   // Layout v2 lock: left = toggle/account/settings; right = HUD/right-sidebar.
-  // Hide layout editor + flip panes. HUD moves out of the left system list.
+  // Ignore $titlebarAppActionsSide while locked — account/settings must stay left.
+  // Hide layout editor + flip panes. HUD moves out of the system list onto the right.
   const systemToolsForLeft = layoutLocked
     ? systemTools.filter(tool => tool.id !== 'layout' && tool.id !== 'hud')
     : systemTools
@@ -389,12 +390,13 @@ export function TitlebarControls({ leftTools = [], tools = [], onOpenSettings }:
   const hudTool = systemTools.find(tool => tool.id === 'hud')
 
   const visibleLeftTools = (
-    appActionsSide === 'left'
+    layoutLocked || appActionsSide === 'left'
       ? [sidebarTool, ...systemToolsForLeft, ...leftTools]
       : [sidebarTool, ...leftTools]
   ).filter(visibleTool)
 
-  const visibleSystemTools = appActionsSide === 'right' ? systemToolsForLeft.filter(visibleTool) : []
+  const visibleSystemTools =
+    !layoutLocked && appActionsSide === 'right' ? systemToolsForLeft.filter(visibleTool) : []
   const visiblePaneTools = tools.filter(visibleTool)
 
   const visibleRightFixedTools = (
