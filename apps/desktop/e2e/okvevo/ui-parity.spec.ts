@@ -552,11 +552,12 @@ async function withMock(run: (page: Page) => Promise<void>): Promise<void> {
 
 test('signed-in routes and shell (no chat seed)', async () => {
   await withMock(async page => {
-    await go(page, '#/settings')
+    // Shell + titlebar first — settings overlay unmounts TitlebarControls (A1).
+    await go(page, '#/')
     await checkIds(
       page,
       // Composer-bound IDs (R1/R2/R14/N19/B9/B10/AP7/OK6/OK8/C*) checked in seed test.
-      ['N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'N8', 'A1', 'A2', 'OK1', 'B11', 'D24', 'D29', 'A9', 'A10', 'E1', 'E2', 'E3', 'E4', 'E5', 'E8', 'E10', 'E12', 'D1', 'D2', 'D3', 'D4', 'D5', 'D7', 'D8', 'D9', 'D10', 'D11', 'D13', 'D14', 'D15', 'D16', 'D17', 'D18', 'D19', 'D20', 'D21', 'D22', 'D23', 'D25', 'D26', 'D30', 'M4', 'M5', 'M6', 'M7', 'OK4', 'R10', 'S1', 'S2', 'S3', 'S4', 'S5', 'S10', 'S11', 'S12', 'S13', 'S14', 'S19', 'OK5'],
+      ['N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'N8', 'A1', 'A2', 'OK1', 'B11', 'D24', 'D29', 'A9', 'A10', 'E1', 'E2', 'E3', 'E4', 'E5', 'E8', 'E10', 'E12', 'D1', 'D2', 'D3', 'D4', 'D5', 'D7', 'D8', 'D9', 'D10', 'D11', 'D13', 'D14', 'D15', 'D16', 'D17', 'D18', 'D19', 'D20', 'D21', 'D22', 'D23', 'D25', 'D26', 'D30', 'M4', 'M5', 'M6', 'M7', 'OK4'],
       CHECKS
     )
 
@@ -590,6 +591,7 @@ test('signed-in routes and shell (no chat seed)', async () => {
       ['#/starmap', ['R11']],
       ['#/webhooks', ['R12']],
       ['#/session-import', ['R13']],
+      ['#/settings', ['R10', 'S1', 'S2', 'S3', 'S4', 'S5', 'S10', 'S11', 'S12', 'S13', 'S14', 'S19', 'OK5']],
       ['#/settings?tab=config:safety', ['S6']],
       ['#/settings?tab=config:browser', ['S7']],
       ['#/settings?tab=config:voice', ['S8']],
@@ -633,10 +635,12 @@ test('parity: composer menus (no chat seed)', async () => {
     }
 
     await clearComposer(page)
+    await page.locator('[contenteditable="true"]').first().click({ timeout: 10_000 })
     await page.keyboard.type('@')
     await page.getByRole('listbox').first().waitFor({ timeout: 15_000 })
     await checkIds(page, ['C7', 'OK11', 'B8'], CHECKS)
     await clearComposer(page)
+    await page.locator('[contenteditable="true"]').first().click({ timeout: 10_000 })
     await page.keyboard.type('/')
     await page.getByRole('listbox').first().waitFor({ timeout: 15_000 })
     await checkIds(page, ['C8'], CHECKS)

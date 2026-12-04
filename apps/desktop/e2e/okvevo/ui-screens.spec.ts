@@ -47,7 +47,7 @@ const HOME = os.homedir()
 
 // Dev-harness names, not product copy: the packed app is named OkVevo and
 // lives in ~/.hermes, so these never reach a customer.
-const HARNESS_NAMES = /HermesE2E-\d+|hermes-e2e-[\w.-]+/gi
+const HARNESS_NAMES = /HermesE2E-\d+|hermes-e2e-[\w.-]+|hermes-home/gi
 
 function productHits(hits: BrandHit[]): BrandHit[] {
   return hits

@@ -28,6 +28,7 @@ Pair any `NN-*.png` in both folders. Highlights: new chat / intro, model and sla
 | P8 | Tool / approval / terminal brand leaks | Tool cards, approval, prompt overlays, ANSI, display sanitizer | Unit 61/61; judge PASS |
 | P9 | Need gates + baselines + pack | Parity/brand/fonts/a11y specs; darwin+win32 baselines; CI pack; merge drill 23 | P9 end judge PASS |
 | P10 | Docs / rule / handover | UI-CONTRACT, SYNC, PATCHES (already ledgered), `okvevo-ui.mdc`, this REPORT | Checklist complete |
+| Layout v2 + R1 | Glass shell, 1-tab strip hide, layout lock, Sessions\|Bots pills, statusbar rail, intro GIF once; R1 path paint | `okvevo.css` / titlebar / sidebar / intro / `layout-v2.spec`; PATCHES + overrides | e2e parity→layout-v2; visual/final judges; merge drill **20** |
 
 ## 4. What stayed Hermes vs what is OkVevo
 
@@ -47,24 +48,34 @@ Pair any `NN-*.png` in both folders. Highlights: new chat / intro, model and sla
 | Branding | `python3 scripts/okvevo/check_branding.py` | Pass |
 | Upstream delta | `scripts/okvevo/check_upstream_delta.sh` | Pass |
 | Contrast | `node scripts/okvevo/check_contrast.mjs` | 34/34 |
-| Parity (e2e = end-to-end) | `npx playwright test e2e/okvevo/ui-parity.spec.ts` | Pass ×3 |
-| Brand runtime | `… no-upstream-brand.spec.ts` | Pass ×3 |
-| Fonts | `… ubuntu-fonts.spec.ts` | 5/5 |
-| Accessibility | `… a11y.spec.ts` | 2/2 ×3 |
-| Visual contract | `npm run test:e2e:ui-contract` | Darwin + Win32 regenerated |
-| Packaged | Actions pack run `46852247957` | Mac 3 pass / 2 skip; Win 1 / 4; Win sign-in green |
+| Parity (e2e = end-to-end) | `npx playwright test e2e/okvevo/ui-parity.spec.ts` | **9/9** (2026-12-04; shell on `#/` then settings) |
+| Brand runtime | `… no-upstream-brand.spec.ts` | **7/7** |
+| Fonts | `… ubuntu-fonts.spec.ts` | **5/5** |
+| Accessibility | `… a11y.spec.ts` | **2/2** |
+| Layout v2 | `… layout-v2.spec.ts` | **2/2** (radii/sash + reduced-motion still) |
+| Visual contract | `npm run test:e2e:ui-contract` | Darwin + Win32 regenerated (CI) |
+| Packaged | Actions pack on PR #103 tip | See Checks; Win packed-chat e2eroom = button after L2 |
 
 Intentional unit failures: classic-skin / theme / catalog / onboarding / tool-group tests that expect old Hermes paints — see `P9.1-STATIC.md`.
 
 ## 6. Merge drill
 
-| | P1 baseline | P9.8 |
-| --- | --- | --- |
-| Tag | `v0.23.5` | `v0.23.5` |
-| Conflicts | 18 | **23** |
-| Unledgered | 0 | 0 |
+| | P1 baseline | P9.8 | R1 |
+| --- | --- | --- | --- |
+| Tag | `v0.23.5` | `v0.23.5` | `v0.23.5` |
+| Conflicts | 18 | **23** | **20** (hard ≤23 OK; aim ≤18 missed by 2 files) |
+| Unledgered | 0 | 0 | 0 |
 
-+5 vs baseline (all already in `PATCHES.md`): `markdown-text.tsx`, `boot-failure-overlay.tsx`, `create-dialog.tsx`, `group-mention-text.tsx`, `group-room-ui.tsx`. Detail: `P9-MERGE-DRILL.md`.
+R1 cleared 3 of the P9.8 +5 set (`boot-failure-overlay.tsx`, `group-mention-text.tsx`, `group-room-ui.tsx`). Detail: `R1-MERGE-DRILL.md` / `P9-MERGE-DRILL.md`.
+
+**Merge-drill note for PR:** hard gate ≤23 met; soft aim ≤18 missed by **2** files (`markdown-text.tsx`, `create-dialog.tsx`). No further code change this PR — next upstream sync takes those paths (below).
+
+### Above the 18 target (sync note only — no code change now)
+
+| File | Can move? | Next upstream sync |
+| --- | --- | --- |
+| `markdown-text.tsx` | Path paint already lives in Vite override `remark-soft-breaks` (`remarkDisplayPaths`). Not CSS. | Take upstream wholesale; keep path paint via the override only. |
+| `create-dialog.tsx` | Theme slot/size → CSS + 1–2-line micro KEEP. `provisionOkvevoProfile` must stay a KEEP-PATCH (behavior). Full-file override is worse. | Take upstream; re-apply provision + restore `data-slot` / `size={80}` if still needed for CSS. |
 
 ## 7. Override and patch ledger
 

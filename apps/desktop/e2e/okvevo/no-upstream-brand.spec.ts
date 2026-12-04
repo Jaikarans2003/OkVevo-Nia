@@ -27,7 +27,8 @@ import { allowErrorBanners, expect, test } from '../test'
 import { type BrandHit, findUpstreamBrand, UPSTREAM_BRAND } from './brand-detector'
 
 const HOME = os.homedir()
-const HARNESS_NAMES = /HermesE2E-\d+|hermes-e2e-[\w.-]+/gi
+// hermes-home = createSandbox() data dir (fixtures.ts) — not user-facing product copy.
+const HARNESS_NAMES = /HermesE2E-\d+|hermes-e2e-[\w.-]+|hermes-home/gi
 const SEED_PROMPT = /E2E_CALL\(/i
 /** Wire protocol handle — allowed in UI; Matrix `@hermes:` placeholders are rewritten. */
 const WIRE_HANDLE = /@hermes\b/gi

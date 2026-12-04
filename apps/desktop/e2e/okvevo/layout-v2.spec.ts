@@ -12,27 +12,26 @@ import type { Page } from '@playwright/test'
 import { type MockBackendFixture, setupMockBackend, waitForAppReady } from '../fixtures'
 import { expect, test } from '../test'
 
-async function ready(page: Page): Promise<void> {
-  await waitForAppReady(page)
-  await page.waitForTimeout(500)
+async function withMock(run: (page: Page) => Promise<void>): Promise<void> {
+  let fx: MockBackendFixture | null = null
+
+  process.env.OKVEVO_BUILD_CHANNEL = 'internal'
+
+  try {
+    fx = await setupMockBackend({ extraConfig: 'approvals:\n  mode: manual\n' })
+    delete process.env.OKVEVO_BUILD_CHANNEL
+    await waitForAppReady(fx, 120_000)
+    await run(fx.page)
+  } finally {
+    delete process.env.OKVEVO_BUILD_CHANNEL
+    await fx?.cleanup()
+  }
 }
 
 test.describe('Layout v2', () => {
-  let mock: MockBackendFixture
-
-  test.beforeAll(async () => {
-    mock = await setupMockBackend()
-  })
-
-  test.afterAll(async () => {
-    await mock?.dispose()
-  })
-
   test('main zone has start-edge radii; sash hover is not orange accent', async () => {
-    const { app, page } = await mock.launch()
-
-    try {
-      await ready(page)
+    await withMock(async page => {
+      await page.waitForTimeout(500)
 
       const main = page.locator('[data-tree-group="grp-main"]').first()
 
@@ -51,18 +50,13 @@ test.describe('Layout v2', () => {
       expect(radii.startStart).not.toBe('0px')
       expect(radii.endStart).not.toBe('0px')
       expect(radii.sashHover).not.toMatch(/#ff6d1f|#ff6f20/i)
-    } finally {
-      await app.close()
-    }
+    })
   })
 
   test('reduced motion serves intro still', async () => {
-    const { app, page } = await mock.launch()
-
-    try {
-      await ready(page)
+    await withMock(async page => {
       await page.emulateMedia({ reducedMotion: 'reduce' })
-      await page.waitForTimeout(300)
+      await page.waitForTimeout(500)
 
       const img = page.locator('[data-slot="aui_intro"] img').first()
 
@@ -75,8 +69,6 @@ test.describe('Layout v2', () => {
       await expect
         .poll(async () => img.evaluate(el => (el as HTMLImageElement).currentSrc), { timeout: 10_000 })
         .toMatch(/okvevo-intro-still/i)
-    } finally {
-      await app.close()
-    }
+    })
   })
 })
