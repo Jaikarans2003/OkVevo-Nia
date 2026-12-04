@@ -101,6 +101,7 @@ R1 cleared 3 of the P9.8 +5 set (`boot-failure-overlay.tsx`, `group-mention-text
 
 ## 10. Blockers / follow-ups
 
+- Fixed 2026-12-04: macOS `contract-bots-darwin.png` was a duplicate of chat (Bots click too soft). Spec now waits for `bots-roster`; snapshot regenerated.
 - Mock e2e: second chat send can crash the workspace tile (`getSnapshot`). Real app fine — investigate mock path post-launch.
 - Merge conflict count 18→23; all ledgered. Next real sync should prefer overrides for the +5 files.
 - Mac sign-in packed job may cancel on GitHub arm64 capacity — re-run if needed.
