@@ -1584,14 +1584,19 @@
 }
 
 /*
- * Layout v2/v3 — pane-id selectors (F0).
+ * Layout v2/v3 — pane-id selectors (F0) + 5.1 elevated chat card.
  * Never key off data-tree-group='grp-*' (Advanced-only / drag-randomized).
  * Stable pane ids: workspace, sessions, hermes-bots:pane, files, review, terminal.
  */
 [data-tree-group]:has([data-tree-tab='workspace']) {
-  border-start-start-radius: var(--okvevo-radius-lg);
-  border-end-start-radius: var(--okvevo-radius-lg);
+  /* Opaque elevated card on the panel (not body gradient); sidebars paint under corners. */
+  background: var(--okvevo-surface-raised);
+  border: 1px solid color-mix(in srgb, var(--okvevo-line-subtle) 55%, transparent);
+  border-radius: var(--okvevo-radius-lg);
+  box-shadow: var(--okvevo-shadow-overlay);
   overflow: hidden;
+  position: relative;
+  z-index: 1;
 }
 
 /*
@@ -1639,4 +1644,50 @@
 [data-slot='bots-roster'] [data-roster-key],
 [data-slot='bots-roster'] [data-slot='bots-group-row'] {
   border-radius: var(--okvevo-radius-pill);
+}
+
+/*
+ * Layout v3 / 5.1 motion — OkVevo-owned only (transitions-agent@0.12.0 scan).
+ * Named properties only; no `transition: all`. Reduced motion → instant.
+ */
+[data-slot='sidebar'],
+[data-sidebar='sidebar'],
+[data-slot='right-sidebar'],
+[data-tree-group]:has([data-tree-tab='workspace']),
+[data-slot='composer-root'],
+[data-slot='composer-surface'],
+[data-slot='aui_user-message-root'] .composer-human-message {
+  transition-property: opacity, transform, background-color, border-color, box-shadow;
+  transition-duration: var(--okvevo-dur-base);
+  transition-timing-function: var(--okvevo-ease-out);
+}
+
+[data-slot='sidebar'] [data-slot='sidebar-menu-button'],
+[data-sidebar='sidebar'] [data-slot='sidebar-menu-button'],
+[data-slot='bots-roster'] [data-roster-key],
+[data-slot='bots-roster'] [data-slot='bots-group-row'],
+[data-tree-tab][data-state='active'],
+[data-tree-tab][aria-selected='true'] {
+  transition-property: background-color, color, opacity, border-color;
+  transition-duration: var(--okvevo-dur-fast);
+  transition-timing-function: var(--okvevo-ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot='sidebar'],
+  [data-sidebar='sidebar'],
+  [data-slot='right-sidebar'],
+  [data-tree-group]:has([data-tree-tab='workspace']),
+  [data-slot='composer-root'],
+  [data-slot='composer-surface'],
+  [data-slot='aui_user-message-root'] .composer-human-message,
+  [data-slot='sidebar'] [data-slot='sidebar-menu-button'],
+  [data-sidebar='sidebar'] [data-slot='sidebar-menu-button'],
+  [data-slot='bots-roster'] [data-roster-key],
+  [data-slot='bots-roster'] [data-slot='bots-group-row'],
+  [data-tree-tab][data-state='active'],
+  [data-tree-tab][aria-selected='true'] {
+    transition-duration: var(--okvevo-dur-instant) !important;
+    animation-duration: var(--okvevo-dur-instant) !important;
+  }
 }
