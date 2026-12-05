@@ -1577,15 +1577,19 @@
   animation-timing-function: var(--okvevo-ease-out);
 }
 
-/* —— Layout v2 L2: opaque main, left logical radii; main 1-tab strip hide —— */
-[data-tree-group='grp-main'] {
+/*
+ * Layout v2/v3 — pane-id selectors (F0).
+ * Never key off data-tree-group='grp-*' (Advanced-only / drag-randomized).
+ * Stable pane ids: workspace, sessions, hermes-bots:pane, files, review, terminal.
+ */
+[data-tree-group]:has([data-tree-tab='workspace']) {
   border-start-start-radius: var(--okvevo-radius-lg);
   border-end-start-radius: var(--okvevo-radius-lg);
   overflow: hidden;
 }
 
-/* Main zone only — never touch sidebar Sessions|Bots strip (grp-sessions). */
-[data-zone-tabstrip='grp-main']:not(:has([data-tree-tab] ~ [data-tree-tab])) {
+/* Main/workspace 1-tab strip hide — F3 widens to all non-sidebar zones. */
+[data-zone-tabstrip]:has([data-tree-tab='workspace']):not(:has([data-tree-tab] ~ [data-tree-tab])) {
   visibility: hidden;
 }
 
@@ -1595,8 +1599,9 @@
   outline-offset: 2px;
 }
 
-/* —— Layout v2 L4: Sessions | Bots Title Case pill row (non-orange active) —— */
-[data-zone-tabstrip='grp-sessions'] {
+/* Sessions | Bots strip — pane tabs, not grp-sessions. */
+[data-zone-tabstrip]:has([data-tree-tab='sessions']),
+[data-zone-tabstrip]:has([data-tree-tab='hermes-bots:pane']) {
   /* Kill orange underline accent; pill uses selected surface + weight cue. */
   --pane-tab-active-accent: transparent;
   --pane-tab-active-bg: var(--okvevo-surface-selected);
@@ -1605,18 +1610,22 @@
   padding-block: 4px;
 }
 
-[data-zone-tabstrip='grp-sessions'] [data-slot='pane-tab'] {
+[data-zone-tabstrip]:has([data-tree-tab='sessions']) [data-slot='pane-tab'],
+[data-zone-tabstrip]:has([data-tree-tab='hermes-bots:pane']) [data-slot='pane-tab'] {
   border-radius: var(--okvevo-radius-pill);
   min-height: 24px;
 }
 
-[data-zone-tabstrip='grp-sessions'] [data-slot='pane-tab'][data-active='true'] {
+[data-zone-tabstrip]:has([data-tree-tab='sessions']) [data-slot='pane-tab'][data-active='true'],
+[data-zone-tabstrip]:has([data-tree-tab='hermes-bots:pane']) [data-slot='pane-tab'][data-active='true'] {
   font-weight: 600;
   color: var(--okvevo-text-primary);
 }
 
-[data-zone-tabstrip='grp-sessions'] [data-slot='pane-tab'] .uppercase,
-[data-zone-tabstrip='grp-sessions'] [data-slot='pane-tab'] span.uppercase {
+[data-zone-tabstrip]:has([data-tree-tab='sessions']) [data-slot='pane-tab'] .uppercase,
+[data-zone-tabstrip]:has([data-tree-tab='sessions']) [data-slot='pane-tab'] span.uppercase,
+[data-zone-tabstrip]:has([data-tree-tab='hermes-bots:pane']) [data-slot='pane-tab'] .uppercase,
+[data-zone-tabstrip]:has([data-tree-tab='hermes-bots:pane']) [data-slot='pane-tab'] span.uppercase {
   text-transform: none;
   letter-spacing: normal;
 }

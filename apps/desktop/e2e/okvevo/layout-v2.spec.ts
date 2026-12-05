@@ -33,7 +33,8 @@ test.describe('Layout v2', () => {
     await withMock(async page => {
       await page.waitForTimeout(500)
 
-      const main = page.locator('[data-tree-group="grp-main"]').first()
+      // Pane-id locator (F0) — works in Simple (random g-…) and Advanced (grp-*).
+      const main = page.locator('[data-tree-group]:has([data-tree-tab="workspace"])').first()
 
       await expect(main).toBeVisible({ timeout: 30_000 })
 
