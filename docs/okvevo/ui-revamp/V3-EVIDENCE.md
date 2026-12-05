@@ -278,3 +278,263 @@ Isolated profiles only (`HERMES_DESKTOP_USER_DATA_DIR` + `HERMES_HOME` temp dirs
 }
 ```
 
+# Layout v3 evidence (after)
+
+Generated: 2026-12-05T12:44:43.781Z
+Executable: `/Users/karan/Documents/ManarthaVarsityProjects/OkVevo/Tech/Nia/.worktrees/okvevo-ui-revamp/apps/desktop/release/mac-arm64/OkVevo.app/Contents/MacOS/OkVevo`
+Phase: **after**
+
+Isolated profiles only (`HERMES_DESKTOP_USER_DATA_DIR` + `HERMES_HOME` temp dirs).
+
+## Mode: simple
+
+- Shell shot: `v3-evidence/after/simple-shell.png`
+- Splash shot: `v3-evidence/after/simple-splash.png`
+- Composer focus shot: `v3-evidence/after/simple-composer-focus.png`
+- Viewport: 1008×661
+
+| ID | Finding |
+|---|---|
+| F0 | hasGrpMain=true; hasGrpSessions=true; workspaceGroup=grp-main; sessionsGroup=grp-sessions; botsGroup=grp-sessions; groups=["grp-sessions","grp-main","grp-main","grp-review","grp-files","grp-terminal"] |
+| F1 | splashText="Connecting…"; decode/CONNECTING=true; bootPresent=true |
+| F2 | --translucency-glass-keep="25%"; intensity var="" |
+| F3 | strips=[{"id":"grp-sessions","tabCount":2,"tabIds":["sessions","hermes-bots:pane"],"contentsSpans":0,"visibility":"visible","display":"none","height":0},{"id":"grp-main","tabCount":1,"tabIds":["workspace"],"contentsSpans":0,"visibility":"visible","display":"flex","height":33.99857711791992},{"id":"grp-terminal","tabCount":1,"tabIds":["terminal"],"contentsSpans":0,"visibility":"visible","display":"flex","height":0}] |
+| F5 | rightOpen attr=null; collapsedSample=[] |
+| F6 | titlebarIcons=[] |
+| F7 | composerBorder="rgb(71, 71, 71)"; focusedBorder="rgb(71, 71, 71)"; outline="rgb(228, 221, 216) none 2.72727px" |
+| F8 | --pane-tab-active-accent="transparent" |
+| F9 | wordmarkTransform=null; overflow=null; text=""; --dt-user-bubble="#333" |
+| F10 | avatarTabs=[]; dialogText="" |
+
+```json
+{
+  "groups": [
+    {
+      "id": "grp-sessions",
+      "tag": "DIV"
+    },
+    {
+      "id": "grp-main",
+      "tag": "DIV"
+    },
+    {
+      "id": "grp-main",
+      "tag": "DIV"
+    },
+    {
+      "id": "grp-review",
+      "tag": "DIV"
+    },
+    {
+      "id": "grp-files",
+      "tag": "DIV"
+    },
+    {
+      "id": "grp-terminal",
+      "tag": "DIV"
+    }
+  ],
+  "strips": [
+    {
+      "id": "grp-sessions",
+      "tabCount": 2,
+      "tabIds": [
+        "sessions",
+        "hermes-bots:pane"
+      ],
+      "contentsSpans": 0,
+      "visibility": "visible",
+      "display": "none",
+      "height": 0
+    },
+    {
+      "id": "grp-main",
+      "tabCount": 1,
+      "tabIds": [
+        "workspace"
+      ],
+      "contentsSpans": 0,
+      "visibility": "visible",
+      "display": "flex",
+      "height": 33.99857711791992
+    },
+    {
+      "id": "grp-terminal",
+      "tabCount": 1,
+      "tabIds": [
+        "terminal"
+      ],
+      "contentsSpans": 0,
+      "visibility": "visible",
+      "display": "flex",
+      "height": 0
+    }
+  ],
+  "bootConnectingPresent": true,
+  "bootText": "Connecting…",
+  "decodePresent": true,
+  "glassKeep": "25%",
+  "glassIntensity": "",
+  "rightOpen": null,
+  "collapsedSample": [],
+  "titlebarIcons": [],
+  "composerBorderColor": "rgb(71, 71, 71)",
+  "composerOutline": "rgb(228, 221, 216) none 2.72727px",
+  "wordmarkTransform": null,
+  "wordmarkOverflow": null,
+  "wordmarkText": "",
+  "userBubbleVar": "#333",
+  "paneAccent": "transparent",
+  "dialogText": "",
+  "avatarTabs": [],
+  "workspaceGroupId": "grp-main",
+  "sessionsGroupId": "grp-sessions",
+  "botsGroupId": "grp-sessions",
+  "hasGrpMain": true,
+  "hasGrpSessions": true,
+  "focusVisibleRuleLikely": true,
+  "viewport": {
+    "w": 1008,
+    "h": 661
+  },
+  "composerFocusedBorder": "rgb(71, 71, 71)",
+  "composerFocusShot": "/Users/karan/Documents/ManarthaVarsityProjects/OkVevo/Tech/Nia/.worktrees/okvevo-ui-revamp/docs/okvevo/ui-revamp/v3-evidence/after/simple-composer-focus.png",
+  "mode": "simple",
+  "phase": "after",
+  "splashText": "Connecting…",
+  "splashShot": "/Users/karan/Documents/ManarthaVarsityProjects/OkVevo/Tech/Nia/.worktrees/okvevo-ui-revamp/docs/okvevo/ui-revamp/v3-evidence/after/simple-splash.png",
+  "shellShot": "/Users/karan/Documents/ManarthaVarsityProjects/OkVevo/Tech/Nia/.worktrees/okvevo-ui-revamp/docs/okvevo/ui-revamp/v3-evidence/after/simple-shell.png",
+  "sandbox": {
+    "hermesHome": "/var/folders/ld/h_lk_06j5531w4c01qj4hpw40000gn/T/okvevo-v3-simple-CYISDm/home/.hermes",
+    "userDataDir": "/var/folders/ld/h_lk_06j5531w4c01qj4hpw40000gn/T/okvevo-v3-simple-CYISDm/user-data",
+    "root": "/var/folders/ld/h_lk_06j5531w4c01qj4hpw40000gn/T/okvevo-v3-simple-CYISDm"
+  }
+}
+```
+
+## Mode: advanced
+
+- Shell shot: `v3-evidence/after/advanced-shell.png`
+- Splash shot: `v3-evidence/after/advanced-splash.png`
+- Composer focus shot: `v3-evidence/after/advanced-composer-focus.png`
+- Viewport: 1008×661
+
+| ID | Finding |
+|---|---|
+| F0 | hasGrpMain=true; hasGrpSessions=true; workspaceGroup=grp-main; sessionsGroup=grp-sessions; botsGroup=grp-sessions; groups=["grp-sessions","grp-main","grp-main","grp-review","grp-files","grp-terminal"] |
+| F1 | splashText="Connecting…"; decode/CONNECTING=true; bootPresent=true |
+| F2 | --translucency-glass-keep="25%"; intensity var="" |
+| F3 | strips=[{"id":"grp-sessions","tabCount":2,"tabIds":["sessions","hermes-bots:pane"],"contentsSpans":0,"visibility":"visible","display":"none","height":0},{"id":"grp-main","tabCount":1,"tabIds":["workspace"],"contentsSpans":0,"visibility":"visible","display":"flex","height":33.99857711791992},{"id":"grp-terminal","tabCount":1,"tabIds":["terminal"],"contentsSpans":0,"visibility":"visible","display":"flex","height":0}] |
+| F5 | rightOpen attr=null; collapsedSample=[] |
+| F6 | titlebarIcons=[] |
+| F7 | composerBorder="rgb(71, 71, 71)"; focusedBorder="rgb(71, 71, 71)"; outline="rgb(228, 221, 216) none 2.72727px" |
+| F8 | --pane-tab-active-accent="transparent" |
+| F9 | wordmarkTransform=null; overflow=null; text=""; --dt-user-bubble="#333" |
+| F10 | avatarTabs=[]; dialogText="" |
+
+```json
+{
+  "groups": [
+    {
+      "id": "grp-sessions",
+      "tag": "DIV"
+    },
+    {
+      "id": "grp-main",
+      "tag": "DIV"
+    },
+    {
+      "id": "grp-main",
+      "tag": "DIV"
+    },
+    {
+      "id": "grp-review",
+      "tag": "DIV"
+    },
+    {
+      "id": "grp-files",
+      "tag": "DIV"
+    },
+    {
+      "id": "grp-terminal",
+      "tag": "DIV"
+    }
+  ],
+  "strips": [
+    {
+      "id": "grp-sessions",
+      "tabCount": 2,
+      "tabIds": [
+        "sessions",
+        "hermes-bots:pane"
+      ],
+      "contentsSpans": 0,
+      "visibility": "visible",
+      "display": "none",
+      "height": 0
+    },
+    {
+      "id": "grp-main",
+      "tabCount": 1,
+      "tabIds": [
+        "workspace"
+      ],
+      "contentsSpans": 0,
+      "visibility": "visible",
+      "display": "flex",
+      "height": 33.99857711791992
+    },
+    {
+      "id": "grp-terminal",
+      "tabCount": 1,
+      "tabIds": [
+        "terminal"
+      ],
+      "contentsSpans": 0,
+      "visibility": "visible",
+      "display": "flex",
+      "height": 0
+    }
+  ],
+  "bootConnectingPresent": true,
+  "bootText": "Connecting…",
+  "decodePresent": true,
+  "glassKeep": "25%",
+  "glassIntensity": "",
+  "rightOpen": null,
+  "collapsedSample": [],
+  "titlebarIcons": [],
+  "composerBorderColor": "rgb(71, 71, 71)",
+  "composerOutline": "rgb(228, 221, 216) none 2.72727px",
+  "wordmarkTransform": null,
+  "wordmarkOverflow": null,
+  "wordmarkText": "",
+  "userBubbleVar": "#333",
+  "paneAccent": "transparent",
+  "dialogText": "",
+  "avatarTabs": [],
+  "workspaceGroupId": "grp-main",
+  "sessionsGroupId": "grp-sessions",
+  "botsGroupId": "grp-sessions",
+  "hasGrpMain": true,
+  "hasGrpSessions": true,
+  "focusVisibleRuleLikely": true,
+  "viewport": {
+    "w": 1008,
+    "h": 661
+  },
+  "composerFocusedBorder": "rgb(71, 71, 71)",
+  "composerFocusShot": "/Users/karan/Documents/ManarthaVarsityProjects/OkVevo/Tech/Nia/.worktrees/okvevo-ui-revamp/docs/okvevo/ui-revamp/v3-evidence/after/advanced-composer-focus.png",
+  "mode": "advanced",
+  "phase": "after",
+  "splashText": "Connecting…",
+  "splashShot": "/Users/karan/Documents/ManarthaVarsityProjects/OkVevo/Tech/Nia/.worktrees/okvevo-ui-revamp/docs/okvevo/ui-revamp/v3-evidence/after/advanced-splash.png",
+  "shellShot": "/Users/karan/Documents/ManarthaVarsityProjects/OkVevo/Tech/Nia/.worktrees/okvevo-ui-revamp/docs/okvevo/ui-revamp/v3-evidence/after/advanced-shell.png",
+  "sandbox": {
+    "hermesHome": "/var/folders/ld/h_lk_06j5531w4c01qj4hpw40000gn/T/okvevo-v3-advanced-iWd8ds/home/.hermes",
+    "userDataDir": "/var/folders/ld/h_lk_06j5531w4c01qj4hpw40000gn/T/okvevo-v3-advanced-iWd8ds/user-data",
+    "root": "/var/folders/ld/h_lk_06j5531w4c01qj4hpw40000gn/T/okvevo-v3-advanced-iWd8ds"
+  }
+}
+```
+

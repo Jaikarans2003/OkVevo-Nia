@@ -6,10 +6,11 @@
 import * as fs from 'node:fs'
 import * as os from 'node:os'
 import * as path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 import { _electron, type ElectronApplication, expect, type Page, test } from '@playwright/test'
 
-const DESKTOP_ROOT = path.resolve(__dirname, '../..')
+const DESKTOP_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const MODE_KEY = 'hermes.desktop.interfaceMode.v1'
 
 function createSandbox(label: string) {

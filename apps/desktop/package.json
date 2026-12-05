@@ -2,7 +2,7 @@
   "name": "hermes",
   "productName": "OkVevo",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.103-ui-revamp.da85f8b2ca",
   "description": "Native desktop shell for OkVevo.",
   "author": "Azonova Technologies Pvt Ltd",
   "repository": {
