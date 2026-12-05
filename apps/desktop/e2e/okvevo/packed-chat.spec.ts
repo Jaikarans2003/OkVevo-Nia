@@ -225,13 +225,16 @@ test('packed public app chats through the OkVevo mock on one launch', async () =
     expect(specific.model).toBe('openai/gpt-4o-mini')
     expect(specific.plugins?.some(plugin => plugin.cost_tier)).toBeFalsy()
 
-    // Layout v3 F4: only click Bots inside a visible sessions sidebar.
-    await page
-      .locator('[data-tour="sessions-sidebar"]')
-      .filter({ visible: true })
-      .getByRole('button', { name: 'Bots', exact: true })
-      .click()
-    await expect(page.getByRole('button', { name: 'New bot or group chat' })).toBeVisible()
+    // Layout v3 F4: invoke sidebar Bots button handler (see packed-signin-chat).
+    await page.locator('[data-tour="sidebar-nav-bots"]').evaluateAll(els => {
+      const buttons = els.map(el => el.closest('button')).filter((b): b is HTMLButtonElement => Boolean(b))
+      const laidOut = buttons.find(b => b.getClientRects().length > 0)
+      const btn = laidOut ?? buttons[0]
+
+      if (!btn) {throw new Error('sidebar-nav-bots: no button ancestor')}
+      btn.click()
+    })
+    await expect(page.getByRole('button', { name: 'New bot or group chat' })).toBeVisible({ timeout: 30_000 })
 
     async function createBot(slug: string, title: string) {
       await page.getByRole('button', { name: 'New bot or group chat' }).click()

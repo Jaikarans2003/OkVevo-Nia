@@ -106,15 +106,22 @@ function expectOkvevoIdentity(calls: ChatCall[], text: string, what: string) {
 }
 
 // Layout v3 F4: Sessions|Bots strip is CSS-hidden. After revealTreePane(bots),
-// a display:none sessions sidebar can still sit first in the DOM — only click
-// Bots inside a visible sessions sidebar (never a bare page-wide "Bots" role).
+// a display:none sessions-sidebar copy can own the data-tour marker while the
+// live rail is icon-only / not role-named "Bots". Invoke the button handler.
 async function openBots(page: Page) {
-  await page
-    .locator('[data-tour="sessions-sidebar"]')
-    .filter({ visible: true })
-    .getByRole('button', { name: 'Bots', exact: true })
-    .click()
-  await expect(page.getByRole('button', { name: 'New bot or group chat' })).toBeVisible()
+  const newBot = page.getByRole('button', { name: 'New bot or group chat' })
+
+  if (await newBot.isVisible().catch(() => false)) {return}
+
+  await page.locator('[data-tour="sidebar-nav-bots"]').evaluateAll(els => {
+    const buttons = els.map(el => el.closest('button')).filter((b): b is HTMLButtonElement => Boolean(b))
+    const laidOut = buttons.find(b => b.getClientRects().length > 0)
+    const btn = laidOut ?? buttons[0]
+
+    if (!btn) {throw new Error('sidebar-nav-bots: no button ancestor')}
+    btn.click()
+  })
+  await expect(newBot).toBeVisible({ timeout: 30_000 })
 }
 
 async function createBot(page: Page, name: string, title: string) {

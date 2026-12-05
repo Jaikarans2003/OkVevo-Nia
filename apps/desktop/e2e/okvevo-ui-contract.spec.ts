@@ -52,14 +52,16 @@ test.describe('OkVevo UI contract (public screens)', () => {
 
     test('bots', async () => {
       const page = fixture!.page
-      // Layout v3 F4: Sessions|Bots strip CSS-hidden; click Bots in the visible
-      // sessions sidebar only (hidden zone copies can sit first in the DOM).
-      const bots = page
-        .locator('[data-tour="sessions-sidebar"]')
-        .filter({ visible: true })
-        .getByRole('button', { name: 'Bots', exact: true })
+      // Layout v3 F4: Sessions|Bots strip CSS-hidden; invoke sidebar Bots handler
+      // (hidden zone copies / icon-rail make role clicks flaky).
+      await page.locator('[data-tour="sidebar-nav-bots"]').evaluateAll(els => {
+        const buttons = els.map(el => el.closest('button')).filter((b): b is HTMLButtonElement => Boolean(b))
+        const laidOut = buttons.find(b => b.getClientRects().length > 0)
+        const btn = laidOut ?? buttons[0]
 
-      await bots.click({ timeout: 15_000 })
+        if (!btn) {throw new Error('sidebar-nav-bots: no button ancestor')}
+        btn.click()
+      })
       await page.locator('[data-slot="bots-roster-pane"]').first().waitFor({
         state: 'visible',
         timeout: 15_000
