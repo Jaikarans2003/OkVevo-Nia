@@ -317,7 +317,7 @@ corresponding list **exactly**.
 - `apps/desktop/src/plugins/hermes-bots/roster-pane.tsx` — one import line: the group list comes from okvevo-groups-all-profiles
 - `apps/desktop/src/plugins/hermes-bots/bot-row.tsx` — Addendum 3 waived shell: row chrome via `[data-slot=bots-roster] [data-roster-key]` CSS; P6.6 micro edit: `data-bot-dm` / `data-bot-dm-preview` when preview is bot-to-bot (same layout as 1:1)
 - `apps/desktop/src/plugins/hermes-bots/edit-profile-dialog.tsx` — P6.2 micro edit: `data-slot=bots-bot-profile` + basic width `max-w-md` (DESIGN §11.2); advanced config waived via CSS
-- `apps/desktop/src/okvevo/overrides/plugins/hermes-bots/create-dialog.tsx` — bots create chrome (Vite shadow; upstream path at v0.23.5 for merge budget)
+- `apps/desktop/src/plugins/hermes-bots/create-dialog.tsx`
 - `apps/desktop/src/sdk/index.ts`
 - `apps/desktop/src/plugins/hermes-bots/chat-empty.tsx` — P6.4 micro edit: `data-slot=bots-canonical-chat-empty` (was `bot_chat_empty`); empty chrome via CSS; live turns reuse P5 thread/composer
 - `apps/desktop/src/plugins/hermes-bots/canonical-group-workspace.tsx` — P6.5 micro edit: `data-slot=bots-group-chat`
@@ -343,7 +343,7 @@ corresponding list **exactly**.
 - `apps/desktop/src/components/desktop-install-overlay.tsx`
 - `apps/desktop/src/components/onboarding/index.tsx`
 - `apps/desktop/src/lib/boot-failure.ts` — OkVevo wordmark and heading on the v0.23.0 load-failure screen
-- `apps/desktop/src/okvevo/overrides/components/boot-failure-overlay.tsx` — LOCAL_ONLY_V1 cloud-down hide + displayText on failure headline/rawDetail paint (Vite shadow; upstream path at v0.23.5 for merge budget)
+- `apps/desktop/src/components/boot-failure-overlay.tsx` — LOCAL_ONLY_V1 cloud-down hide (R1 tip; Layout v3 displayText deferred to keep merge ≤23)
 - `apps/desktop/src/app/command-palette/index.tsx` — P7.6 micro edit: `data-slot=command-palette` on HUD content; shell waived
 - `apps/desktop/src/components/notifications.tsx` — P7.7: OkVevo toast stack surface + `notification-stack`/`toast` slots; shell waived
 - `apps/desktop/src/okvevo/overrides/components/ui/context-menu.tsx` — P5.3 ActionsMenu dep
@@ -645,8 +645,8 @@ corresponding list **exactly**.
 - `apps/desktop/src/app/capabilities/catalog/catalog-card.tsx` — P8/P9 brand leaf (OkVevo catalog chrome)
 - `apps/desktop/src/app/capabilities/catalog/catalog-filter-bar.tsx` — P8/P9 brand leaf (OkVevo catalog chrome)
 - `apps/desktop/src/app/capabilities/catalog/catalog-list-row.tsx` — P8/P9 brand leaf (OkVevo catalog chrome)
-- `apps/desktop/src/okvevo/overrides/app/chat/sidebar/index.tsx` — Layout v2 statusbar rail footer + Layout v3 F4 Bots row → revealTreePane('hermes-bots:pane') (Vite shadow; upstream path left at v0.23.5 for merge budget)
-- `apps/desktop/src/okvevo/overrides/plugins/hermes-bots/roster-pane-toolbar.tsx` — Layout v3 F4 Sessions → host.revealPane('sessions') (Vite shadow; strip CSS-hidden)
+- `apps/desktop/src/app/chat/sidebar/index.tsx` — Layout v2 statusbar rail footer; Layout v3 F4 Bots row → revealTreePane('hermes-bots:pane') (strip CSS-hidden)
+- `apps/desktop/src/plugins/hermes-bots/roster-pane-toolbar.tsx` — Layout v3 F4 Sessions button → host.revealPane('sessions')
 - `apps/desktop/src/app/chat/sidebar/profile-switcher.tsx` — P9.5 Add/Import profile hit target ≥ 24×24
 - `apps/desktop/src/app/contrib/controller.tsx` — Layout v2 titlebar cluster + $okvevoLayoutLock wire
 - `apps/desktop/src/app/profiles/index.tsx` — P8/P9 brand leaf (profiles surface copy)

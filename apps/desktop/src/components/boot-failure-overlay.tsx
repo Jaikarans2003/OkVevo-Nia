@@ -4,6 +4,7 @@ import { type ComponentProps, lazy, type ReactNode, Suspense, useEffect, useStat
 
 import { Button } from '@/components/ui/button'
 import { DialogCloseButton } from '@/components/ui/dialog'
+import { DialogPortalContainerContext } from '@/components/ui/dialog-portal-context'
 import { ErrorIcon } from '@/components/ui/error-state'
 import { Loader } from '@/components/ui/loader'
 import { LogView } from '@/components/ui/log-view'
@@ -14,12 +15,12 @@ import { reestablishCloudAgentSession } from '@/lib/cloud-agent-session'
 import { DESKTOP_DOCS_URL } from '@/lib/docs'
 import { openExternalLink } from '@/lib/external-link'
 import { ChevronLeft, ExternalLink, FileText, Loader2, LogIn, RefreshCw, SlidersHorizontal, Wrench } from '@/lib/icons'
+import { LOCAL_ONLY_V1 } from '@/lib/product'
 import { $desktopBoot } from '@/store/boot'
 import { notify, notifyError } from '@/store/notifications'
 import { $desktopOnboarding } from '@/store/onboarding'
 
 import { classifyLocalBootFailure, type LocalBootFailureCopy, localBootFailureCopy } from './boot-failure-cause'
-import { BootFailureModal } from './boot-failure-modal'
 import type { RemoteReauth } from './boot-failure-reauth'
 import {
   deriveProviderShape,
@@ -45,6 +46,49 @@ type RecoveryView = 'connect' | 'recovery'
 // Repair re-runs the installer) are no-ops for that case — the only fix is to
 // re-establish the remote session. The detection + copy helpers live in
 // ./boot-failure-reauth so they're unit-testable without a React render.
+
+// Recovery surface for a hard boot failure (gateway never came up, backend
+// exited during startup, bootstrap latched, …). Without this the app shell
+// renders dead — "gateway offline", no composer, only a toast — with no way
+// to retry, repair the install, switch the gateway, or find the logs.
+function BootFailureModal({
+  children,
+  onDismiss,
+  title
+}: {
+  children: ReactNode
+  onDismiss: () => void
+  title?: string
+}) {
+  const [contentNode, setContentNode] = useState<HTMLDivElement | null>(null)
+
+  return (
+    <DialogPrimitive.Root
+      onOpenChange={open => {
+        if (!open) {
+          onDismiss()
+        }
+      }}
+      open
+    >
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Content aria-describedby={undefined} aria-modal="true" asChild ref={setContentNode}>
+          <div
+            className="fixed inset-0 z-(--z-setup) flex items-center justify-center bg-(--ui-chat-surface-background) p-6"
+            // Masks the whole app on boot failure — must stay filled under window
+            // glass. Contract: `[data-glass-opaque]` in styles.css.
+            data-glass-opaque=""
+          >
+            <DialogPortalContainerContext.Provider value={contentNode}>
+              {title ? <DialogPrimitive.Title className="sr-only">{title}</DialogPrimitive.Title> : null}
+              {children}
+            </DialogPortalContainerContext.Provider>
+          </div>
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
+  )
+}
 
 /** What the app shows over a failed startup: sign-in instructions for a signed-out Webapp tab,
  * recovery steps for everything else. */
@@ -275,7 +319,7 @@ export function BootFailureOverlay() {
       // reports an outcome, handled in its own branch.
       let error: string | undefined
 
-      if (connectionConfig?.mode === 'cloud' && desktop?.cloud) {
+      if (!LOCAL_ONLY_V1 && connectionConfig?.mode === 'cloud' && desktop?.cloud) {
         // The ladder drops this gateway's lapsed cookies itself — logging out
         // here as well would fire the IPC twice for the cloud path.
         const outcome = await reestablishCloudAgentSession(desktop, remoteReauth.url)
@@ -300,7 +344,7 @@ export function BootFailureOverlay() {
       }
 
       if (connected) {
-        if (connectionConfig?.mode === 'cloud') {
+        if (!LOCAL_ONLY_V1 && connectionConfig?.mode === 'cloud') {
           await desktop?.resetBootstrap().catch(() => undefined)
         }
 
@@ -385,7 +429,9 @@ export function BootFailureOverlay() {
   // the structured isCloudBackendDown/statusCode it carries through boot
   // progress. When set, the recovery screen leads with the cloud-specific
   // guidance instead of the generic remote-failure copy (#85335).
-  const cloudDown = Boolean(boot.isCloudBackendDown)
+  // LOCAL_ONLY_V1 hides Hermes Cloud. A leftover cloud connection must not
+  // open the Nous Cloud recovery screen.
+  const cloudDown = !LOCAL_ONLY_V1 && Boolean(boot.isCloudBackendDown)
 
   if (remoteReauth) {
     actions = [
@@ -411,17 +457,11 @@ export function BootFailureOverlay() {
       {
         key: 'portal',
         label: copy.cloudDownCheckPortal,
-        onClick: () => openExternalLink('https://portal.nousresearch.com'),
+        onClick: () => openExternalLink('https://www.okvevo.com'),
         icon: <ExternalLink />
       },
       localAction,
       { ...retryAction, variant: 'secondary' },
-      {
-        key: 'discord',
-        label: copy.cloudDownDiscord,
-        onClick: () => openExternalLink('https://discord.gg/NousResearch'),
-        variant: 'ghost'
-      },
       { ...settingsAction, variant: 'ghost' }
     ]
     hint = copy.cloudDownHint

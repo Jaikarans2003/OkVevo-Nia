@@ -1,4 +1,12 @@
-import type { ProfilesCreateResult } from '@hermes/plugin-sdk'
+/**
+ * The two creation dialogs: New Bot, and the group-chat creation flow the
+ * roster's group button opens (plus the per-bot group membership dialog it
+ * sits beside).
+ *
+ * New Bot creates its profile LAZILY, so it owns the single-flight guard and
+ * the name pattern that gates the draft.
+ */
+
 import {
   Badge,
   Button,
@@ -15,7 +23,7 @@ import {
   GlyphSpinner,
   host,
   Input,
-  PROFILE_ID_ARG_RE,
+  provisionOkvevoProfile,
   queryClient,
   RowButton,
   SearchField,
@@ -30,14 +38,6 @@ import {
   useI18n,
   useValue
 } from '@hermes/plugin-sdk'
-/**
- * The two creation dialogs: New Bot, and the group-chat creation flow the
- * roster's group button opens (plus the per-bot group membership dialog it
- * sits beside).
- *
- * New Bot creates its profile LAZILY, so it owns the single-flight guard and
- * the name pattern that gates the draft.
- */
 import { useEffect, useRef, useState } from 'react'
 
 import { avatarColor, blobatarSvg, botAppearance, BotFace } from './avatar'
@@ -45,29 +45,31 @@ import { isBackfilledFacePng } from './avatar-image'
 import { AvatarPicker } from './avatar-picker'
 import { $selectedBot } from './bot-state'
 import { createCanonicalChat } from './canonical-chat'
-import { canonicalMemberName } from './canonical-group-activity'
 import {
   botOnConnection,
   connectionName,
   groupCreationEngine,
-  groupSeatsPeers,
-  revalidateGroupCreation,
+  groupCreationSource,
+  groupExecutionMode,
+  groupNeedsDesktopCourier,
   seatableGroupBots,
   useGroupCapability
 } from './canonical-group-capabilities'
-import type { GroupCreationPlan } from './canonical-group-capabilities'
-import { createGroupAcrossConnections, peerSetupText, usePeerTargets } from './canonical-group-peers'
+import type { GroupCapabilityState, GroupCreationEngine } from './canonical-group-capabilities'
 import { refreshGatewayGroupRooms, registerCanonicalGroup } from './canonical-group-registry'
 import type { CanonicalGroupOrigin } from './canonical-group-registry'
-import { canonicalGroupCreateError, canonicalGroupCreateNotice, createCanonicalGroup } from './canonical-groups'
-import type { GroupCreationIntent } from './canonical-groups'
+import { canonicalGroupCreateError, canonicalGroupRequest, createCanonicalGroup } from './canonical-groups'
+import type { CanonicalGroupRoute } from './canonical-groups'
 import { $botMeta, $lastRoster, botHandle, botRosterKey, filterBots, ROSTER_KEY, saveBotMeta } from './data'
 import { labeled, ResizableFrame } from './dialog-parts'
-import { GROUP_CHAT_MAX_MEMBERS, uniqueGroupChatName } from './group-chat'
+import { GROUP_CHAT_MAX_MEMBERS, mintGroupRoomId, uniqueGroupChatName, updateGroupChat } from './group-chat'
+import type { GroupChatRoom } from './group-chat'
+import { GroupImageControls } from './group-chat-parts'
 import { memberMachineOffline, setGroupMembership } from './group-chat-view-members'
 import {
   botGroups,
   durableGroupChatMembers,
+  groupMembershipPatch,
   knownGroups,
   liveGroupChatNames
 } from './group-membership'
@@ -84,8 +86,11 @@ import type {
 import { CapabilitiesView, capabilitiesViewRoutesConnections, CheckList } from './profile-config'
 import { deleteBot } from './profile-ops'
 import { botRosterMeta } from './routing'
+import { HubSkillsSection } from './skills-hub'
 import { composeSoul } from './soul'
 import type { BotMeta, ConnectionRow, RosterRow } from './types'
+
+const NAME_RE = /^[a-z0-9][a-z0-9_-]{0,63}$/
 
 /** Share one in-flight async operation across concurrent callers. Failures
  * clear the slot so a later attempt can retry. */
@@ -252,47 +257,17 @@ function slugTaken(roster: RosterRow[], slug: string, target: string, draft: nul
  *  (`draftTargetRef`, recorded with it): the "Create on" picker may point
  *  elsewhere by then, and a same-named bot there is not the draft. Each discard,
  *  and the dialog unmounting, bumps `draftGenRef` so an in-flight create
- *  deletes its own draft and configures nothing. `draftReceiptRef` is what
- *  the flight that recorded the draft learned: the connection it was created
- *  on and its creation warnings. Every discard drops it, and a submit
- *  publishes the warnings only while the receipt is still the recorded one. */
-interface DraftReceipt {
-  owner: string
-  warning: null | { message: string; title: string }
-}
-
-/** A creation warning names the profile and the machine it was created on
- *  (no machine on a legacy gateway without connection ids: never guess 'local'). */
-function creationWarningTitle(profile: string, connectionId: string, connections: ConnectionRow[] | null) {
-  const machine = (connections || []).find(c => c.id === connectionId)?.label
-
-  return connectionId ? `${profile} — ${machine ? `${machine} (${connectionId})` : connectionId}` : profile
-}
-
-/** The bot's live roster row on the connection it was created on (what Edit
- *  Profile gets from the roster). Until the roster lists it: `fallback` while
- *  that connection is still the active one, else a row pinned to it, so a
- *  same-named bot on the gateway switched to is never the one edited. */
-function liveRosterRow(name: string, connectionId: string, fallback: RosterRow): RosterRow {
-  const key = botRosterKey({ connectionId: connectionId || undefined, name })
-  const live = $lastRoster.get().find(row => botRosterKey(row) === key)
-  const active = String(host.state?.connectionId?.get?.() || '').trim()
-
-  return live ?? (connectionId && connectionId !== active ? { ...fallback, connectionId, sourceScoped: true } : fallback)
-}
-
+ *  deletes its own draft and configures nothing. */
 function useDraftProfile(
   createdRef: { current: null | string },
   flightRef: { current: Promise<null | string> | null }
 ) {
   const draftGenRef = useRef(0)
   const draftTargetRef = useRef('')
-  const draftReceiptRef = useRef<DraftReceipt | null>(null)
 
   const discardDraft = () => {
     const draft = createdRef.current
     draftGenRef.current += 1
-    draftReceiptRef.current = null
     createdRef.current = flightRef.current = null
 
     if (draft) {
@@ -307,7 +282,7 @@ function useDraftProfile(
     []
   )
 
-  return { discardDraft, draftGenRef, draftTargetRef, draftReceiptRef }
+  return { discardDraft, draftGenRef, draftTargetRef }
 }
 
 export function CreateAgentDialog({ open, onClose, onConfigureModel, roster }: CreateAgentDialogProps) {
@@ -323,7 +298,7 @@ export function CreateAgentDialog({ open, onClose, onConfigureModel, roster }: C
   // button + MCP setup buttons). Distinct from createdRef on purpose:
   // createdRef must stay a slug string for its sibling consumers.
   const flightRef = useRef<Promise<null | string> | null>(null)
-  const { discardDraft, draftGenRef, draftTargetRef, draftReceiptRef } = useDraftProfile(createdRef, flightRef)
+  const { discardDraft, draftGenRef, draftTargetRef } = useDraftProfile(createdRef, flightRef)
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   // Default shapes mode: deterministic blob face drawn from the agent's name
@@ -401,7 +376,7 @@ export function CreateAgentDialog({ open, onClose, onConfigureModel, roster }: C
   const [error, setError] = useState<null | string>(null)
   const { slug, title: botTitle } = botProfileIdentity(name, title)
   const descriptionText = [botTitle, description].filter(Boolean).join(' — ')
-  const valid = slug.length > 0 && PROFILE_ID_ARG_RE.test(slug)
+  const valid = slug.length > 0 && NAME_RE.test(slug)
 
   // Once the draft profile is materialized (Capabilities tab / MCP setup) it
   // shows up in the roster — its OWN slug must not read as "taken".
@@ -440,7 +415,8 @@ export function CreateAgentDialog({ open, onClose, onConfigureModel, roster }: C
     setTargetConnection('')
     setBusy(false)
     setError(null)
-    createdRef.current = flightRef.current = draftReceiptRef.current = null
+    createdRef.current = null
+    flightRef.current = null
   }
 
   // Capability catalog for the tabs: the profile doesn't exist yet, so show
@@ -545,7 +521,7 @@ export function CreateAgentDialog({ open, onClose, onConfigureModel, roster }: C
     const target = createTarget
 
     const flight = singleFlight(flightRef, async () => {
-      const created = await requestForTarget<ProfilesCreateResult>('profiles.create', {
+      await requestForTarget('profiles.create', {
         name: slug,
         description: descriptionText,
         // Clone sources are profiles of the TARGET backend. The picker's
@@ -554,11 +530,9 @@ export function CreateAgentDialog({ open, onClose, onConfigureModel, roster }: C
         // the remote box doesn't have.
         clone_from: cloneFrom === '__none__' ? null : remoteTarget ? 'default' : cloneFrom,
         no_skills: noSkills,
-        // Shared (not copied) auth keeps ONE OAuth/token pool with the default
-        // profile, so refreshes can't invalidate each other. A named clone source (for a
-        // fresh profile: a named launch profile) with its own auth.json has its logins copied
-        // instead (single-use OAuth still read from the default profile). Older gateways
-        // ignore the param and copy.
+        // Shared (not copied) auth keeps ONE OAuth/token pool with the main
+        // profile, so refreshes can't invalidate each other. Older gateways
+        // ignore the param and copy — still functional, just forked.
         share_auth: shareAuth,
         soul: composeSoul({
           name: slug,
@@ -590,12 +564,9 @@ export function CreateAgentDialog({ open, onClose, onConfigureModel, roster }: C
 
       createdRef.current = slug
       draftTargetRef.current = target
-      const owner = target || activeConnectionId
-      draftReceiptRef.current = {
-        owner,
-        warning: created?.warnings?.length
-          ? { title: creationWarningTitle(slug, owner, connections), message: created.warnings.join('\n') }
-          : null
+
+      if (!remoteTarget) {
+        await provisionOkvevoProfile(slug)
       }
 
       // Apply capability picks from the Advanced tabs (best-effort; the
@@ -690,10 +661,6 @@ export function CreateAgentDialog({ open, onClose, onConfigureModel, roster }: C
         return
       }
 
-      // Kept even if the dialog closes during readiness; a discard drops it.
-      const receipt = draftReceiptRef.current
-      const createdOn = receipt?.owner ?? activeConnectionId
-
       // The intro turn is a real model call. Probe the new profile's route
       // first so a bot whose machine has no usable credential lands as
       // "created, needs a model" instead of a doomed "No LLM provider" turn.
@@ -713,27 +680,15 @@ export function CreateAgentDialog({ open, onClose, onConfigureModel, roster }: C
         ...(remoteTarget ? { connectionId: targetConnection, remoteSource: true } : {})
       }
 
-      // Not for a draft a target change discarded while readiness ran.
-      if (receipt?.warning && draftReceiptRef.current === receipt) {
-        host.notify({ kind: 'warning', title: receipt.warning.title, message: receipt.warning.message, persistent: true })
-      }
-
-      // Persistent: opening the chat clears ordinary notices.
       host.notify(
         needsModel
           ? {
               kind: 'warning',
               title: createdMessage,
               message: b.editor.needsModel,
-              persistent: true,
               detail: readiness?.error,
               ...(!remoteTarget && onConfigureModel
-                ? {
-                    action: {
-                      label: b.editor.configureModel,
-                      onClick: () => onConfigureModel(liveRosterRow(slugCreated, createdOn, bot))
-                    }
-                  }
+                ? { action: { label: b.editor.configureModel, onClick: () => onConfigureModel(bot) } }
                 : {})
             }
           : { kind: 'success', message: createdMessage }
@@ -1055,6 +1010,24 @@ export function CreateAgentDialog({ open, onClose, onConfigureModel, roster }: C
                     <div className="text-[0.65rem] leading-4 text-(--ui-text-quaternary)">
                       {b.editor.catalogHint(caps.source)}
                     </div>
+                    <HubSkillsSection
+                      onInstalled={name =>
+                        setCaps(prev =>
+                          !prev || prev.skills.some(s => s.name === name)
+                            ? prev
+                            : {
+                                ...prev,
+                                skills: [
+                                  ...prev.skills,
+                                  {
+                                    name,
+                                    enabled: true
+                                  }
+                                ]
+                              }
+                        )
+                      }
+                    />
                   </div>
                 )
               ) : advTab === 'toolsets' ? (
@@ -1183,15 +1156,12 @@ export function CreateAgentDialog({ open, onClose, onConfigureModel, roster }: C
 interface GroupDialogProps {
   bot: RosterRow
   onClose: () => void
-  /** Called with the group chat New group chat created for a new name. */
-  onCreated?: (group: string, origin: CanonicalGroupOrigin) => void
 }
 
 /** Assign a bot to a group-chat membership without replacing its others.
- *  Existing groups are independent toggles. A new name is a new group chat, so
- *  Create & join opens New group chat with this bot and the name filled in: a
- *  gateway runs it, and nothing here makes a Desktop-run room. */
-export function GroupDialog({ bot, onClose, onCreated }: GroupDialogProps) {
+ *  Existing groups are independent toggles; the input creates and joins a new
+ *  one. Canonical groups + the legacy scalar projection ride ui_meta. */
+export function GroupDialog({ bot, onClose }: GroupDialogProps) {
   const b = useBots()
   const meta = useValue($botMeta)
   const [name, setName] = useState('')
@@ -1202,13 +1172,7 @@ export function GroupDialog({ bot, onClose, onCreated }: GroupDialogProps) {
   const botName = displayName(bot, botRosterMeta(bot, meta))
   // Its groups[] also live on its own machine: a change saved while that
   // machine is offline would land only here and be undone on reconnect.
-  const row = roster.find(candidate => botRosterKey(candidate) === botRosterKey(bot)) || bot
-  const locked = memberMachineOffline(row, connectionId)
-  const [creating, setCreating] = useState<null | string>(null)
-
-  if (creating !== null) {
-    return <CreateGroupChatDialog onClose={onClose} onCreated={onCreated} open roster={roster} seed={{ bots: [row], name: creating }} />
-  }
+  const locked = memberMachineOffline(roster.find(row => botRosterKey(row) === botRosterKey(bot)) || bot, connectionId)
 
   const setMembership = async (group: string, enabled: boolean) => {
     try {
@@ -1219,7 +1183,7 @@ export function GroupDialog({ bot, onClose, onCreated }: GroupDialogProps) {
       return false
     }
 
-    host.notify({ kind: 'info', message: enabled ? b.group.memberAdded(botName, group) : b.group.memberRemoved(botName, group) })
+    host.notify({ kind: 'info', message: enabled ? `${botName} added to “${group}”` : `${botName} removed from “${group}”` })
 
     return true
   }
@@ -1271,7 +1235,8 @@ export function GroupDialog({ bot, onClose, onCreated }: GroupDialogProps) {
             const trimmed = name.trim()
 
             if (trimmed && !locked) {
-              setCreating(trimmed)
+              void setMembership(trimmed, true)
+              setName('')
             }
           }}
         >
@@ -1279,11 +1244,11 @@ export function GroupDialog({ bot, onClose, onCreated }: GroupDialogProps) {
             autoFocus
             disabled={locked}
             onChange={event => setName(event.target.value)}
-            placeholder={groups.length ? b.group.newGroup : b.group.namePlaceholder}
+            placeholder={groups.length ? 'New group…' : 'Group name (e.g. Research)'}
             value={name}
           />
           <Button disabled={locked || !name.trim()} size="sm" type="submit">
-            {b.group.createAndJoin}
+            Create & join
           </Button>
         </form>
         {current.length ? (
@@ -1317,101 +1282,154 @@ interface CreateGroupChatDialogProps {
   onCreated?: (group: string, origin: CanonicalGroupOrigin) => void
   open: boolean
   roster: RosterRow[]
-  /** The bots and name a draft opens with (Manage groups' Create & join). */
-  seed?: { bots: RosterRow[]; name: string }
 }
 
-interface GroupPlanNoteProps {
+/** Write a Desktop-driven room (every selection on a legacy gateway, or one
+ *  spanning connections) and return its unique name. Nothing is written once
+ *  `sourceCurrent` turns false. */
+function persistDesktopDrivenGroup(
+  base: string,
+  selected: RosterRow[],
+  allMeta: Record<string, BotMeta>,
+  image: null | string,
+  sourceCurrent: () => boolean,
+  unavailable: string,
   connectionId: null | string
-  plan: GroupCreationPlan
-  owner: string
+): string {
+  // Creating a group is always a FRESH room. Without this, re-creating a
+  // group under an existing name (easy — the default name is just the
+  // member names) silently reopens the old room with its full log, which
+  // reads as "not a fresh group" (db's Aug 2026 report). Uniquify against
+  // both live rooms and any bot's current grouping, then mint a fresh
+  // roomId: member sessions are titled by that roomId, so a
+  // disbanded-and-recreated group with the SAME display name still gets
+  // new sessions instead of resuming the old room's by title.
+  const taken = new Set(liveGroupChatNames())
+
+  for (const meta of Object.values($botMeta.get() || {})) {
+    for (const existing of botGroups(meta)) {
+      taken.add(existing)
+    }
+  }
+
+  const groupName = uniqueGroupChatName(base, taken)
+  const roomId = mintGroupRoomId()
+
+  if (!sourceCurrent()) {
+    throw new Error(unavailable)
+  }
+
+  for (const bot of selected) {
+    void saveBotMeta(bot, groupMembershipPatch(botRosterMeta(bot, allMeta), groupName, true))
+  }
+
+  // Persist every machine identity, including today's active source. That
+  // member becomes remote after a source switch and cannot rely on the new
+  // gateway's name-keyed bot metadata to remain seated in this room.
+  const roomMembers = durableGroupChatMembers(selected)
+  updateGroupChat(groupName, (room: GroupChatRoom) => {
+    room.members = roomMembers
+    room.roomId = roomId
+
+    // Recorded once: later membership edits must not re-decide who drives it.
+    if (groupNeedsDesktopCourier(selected, connectionId)) {
+      room.engine = 'desktop'
+    }
+
+    if (image) {
+      room.image = image
+    }
+
+    return room
+  })
+
+  return groupName
+}
+
+interface GroupEngineNoteProps {
+  connectionId: null | string
+  engine: GroupCreationEngine | null
   selected: RosterRow[]
 }
 
-/** Before creation: where the group chat will run, or exactly what is missing and on which
- *  computer. Every new group chat runs on a gateway; nothing falls back to this Desktop. */
-function GroupPlanNote({ connectionId, plan, owner, selected }: GroupPlanNoteProps) {
+/** Says, before creation, when a selection makes a Desktop-driven room or
+ *  cannot be created from this connection at all. */
+function GroupEngineNote({ connectionId, engine, selected }: GroupEngineNoteProps) {
   const b = useBots()
-  const { engine, reason } = plan
-  const where = plan.connection || owner
-  const local = (plan.connectionId ?? connectionId) === 'local'
+  const desktopDriven = engine === 'desktop' && groupNeedsDesktopCourier(selected, connectionId)
 
-  // The dialog's status line already says the owner can't run group chats right now.
-  if (engine === 'gateway' || reason === 'owner_unavailable') {return null}
-
-  const text = engine === 'gateway-peer' ? b.crossGateway.gatewayPeer(owner, (connectionId ?? '') === 'local')
-    : engine === 'checking' ? b.crossGateway.checkingPeers
-      : engine === 'elsewhere' ? b.crossGateway.selectionElsewhere(connectionName(selected[0]))
-        : groupPlanProblem(reason, where, local, b)
-
-  return <p className="text-xs text-(--ui-text-secondary)" data-group-engine={engine} role="note">{text}</p>
-}
-
-function groupPlanProblem(reason: string | undefined, where: string, local: boolean, b: ReturnType<typeof useBots>): string {
-  const place = local ? b.bot.thisDevice : where
-
-  const words: Record<string, string> = {
-    unreachable: b.crossGateway.peerCheckFailed(where, local),
-    owner_update_required: b.crossGateway.ownerUpdateRequired(place),
-    peer_owner_unavailable: b.crossGateway.ownerCannotSeatPeers(place),
-    route_unavailable: b.crossGateway.peerRouteMissing,
-    profile_unseatable: b.canonical.createOtherConnection,
-    peer_gateway_changed: b.crossGateway.peerGatewayChanged(place)
+  if (engine !== 'elsewhere' && !desktopDriven) {
+    return null
   }
 
-  return words[reason ?? ''] ?? peerSetupText(reason ?? '', place, b.canonical)
+  return (
+    <p className="text-xs text-(--ui-text-secondary)" data-group-engine={engine} role="note">
+      {engine === 'elsewhere' ? b.crossGateway.selectionElsewhere(connectionName(selected[0])) : b.crossGateway.desktopDriven}
+    </p>
+  )
+}
+
+async function revalidateGroupCreationMode(
+  route: CanonicalGroupRoute,
+  capability: GroupCapabilityState | null,
+  source: string,
+  unavailableMessage: string
+) {
+  const sourceCurrent = groupCreationSource(route, capability?.activationEpoch ?? -1)
+
+  if (!capability || capability.source !== source || !sourceCurrent()) {
+    throw new Error(unavailableMessage)
+  }
+
+  const mode = capability.mode
+
+  if (mode !== 'canonical' && mode !== 'legacy') {
+    throw new Error(unavailableMessage)
+  }
+
+  const freshMode = groupExecutionMode(await canonicalGroupRequest<unknown>(route, 'groups.capabilities'))
+
+  if (!sourceCurrent() || freshMode !== mode) {
+    throw new Error(unavailableMessage)
+  }
+
+  return { mode, sourceCurrent }
 }
 
 /** Discord-style group chat creation: pick 2+ routable bots via checkboxes
- *  (with search), name the group, create. Every group chat is created on and run
- *  by this connection's gateway, which keeps it running with Desktop closed; bots
- *  on other computers are seated through their own gateways. When that is not
- *  possible the dialog says what is missing on which computer and offers Retry. */
-export function CreateGroupChatDialog({ open, roster, onClose, onCreated, seed }: CreateGroupChatDialogProps) {
+ *  (with search), name the group, create. A selection on the current connection
+ *  becomes a gateway-owned room there; one that reaches another connection (or
+ *  any selection on a legacy gateway) becomes a Desktop-driven room, whose
+ *  memberships append to each bot's group list and sync through ui_meta. */
+export function CreateGroupChatDialog({ open, roster, onClose, onCreated }: CreateGroupChatDialogProps) {
   const { t } = useI18n()
   const b = useBots()
   const allMeta: Record<string, BotMeta> = useValue($botMeta)
-  const [peerCheck, setPeerCheck] = useState(0)
-  const { capability, connectionId, mode, observedRoute, seatable, source } = useGroupCapability(open, peerCheck)
+  const { capability, connectionId, mode, observedRoute, seatable, source } = useGroupCapability(open)
 
-  const intent = useRef<GroupCreationIntent>({})
   const [query, setQuery] = useState('')
   const [checked, setChecked] = useState<Record<string, boolean>>({})
   const [name, setName] = useState('')
-  const [notice, setNotice] = useState('')
-  // A notice speaks for the draft that asked; a late answer must not land on a newer one.
-  const draft = useRef(0)
-
-  const newDraft = () => {
-    draft.current += 1
-    setNotice('')
-  }
+  const [image, setImage] = useState<null | string>(null)
 
   // Reset per open so a cancelled draft doesn't leak into the next one.
-  // eslint-disable-next-line no-restricted-syntax -- Clears a dialog-owned request intent; no reactive state is copied.
   useEffect(() => {
     if (open) {
-      intent.current = {}
-      newDraft()
       setQuery('')
-      setChecked(Object.fromEntries((seed?.bots ?? []).map(bot => [botRosterKey(bot), true])))
-      setName(seed?.name ?? '')
+      setChecked({})
+      setName('')
+      setImage(null)
     }
-    // The seed is read once per open: a re-render must not wipe the person's picks.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
 
   // An outage placeholder or a bot the authority will not seat is never offered.
   const selectableRoster = seatableGroupBots(roster, { connectionId, mode, seatable })
 
   const selected = selectableRoster.filter(bot => checked[botRosterKey(bot)])
-  const targets = usePeerTargets(selectableRoster, connectionId, open && groupSeatsPeers(capability?.snapshot), peerCheck)
-  const plan = groupCreationEngine(mode, selected, connectionId, capability?.snapshot, targets)
-  const engine = plan.engine
-
-  const owner = selectableRoster.find(bot => botOnConnection(bot, connectionId))?.connectionLabel ||
-    (connectionId === 'local' ? b.bot.thisDevice : connectionId || b.bot.thisDevice)
-
+  // A selection spanning connections cannot be owned by one gateway: the room
+  // runs on this Desktop, which carries each member's turn home. A selection
+  // wholly on ANOTHER connection can be owned by neither side from here.
+  const engine = mode === 'canonical' || mode === 'legacy' ? groupCreationEngine(mode, selected, connectionId) : null
   const spansConnections = selectableRoster.some(bot => !botOnConnection(bot, connectionId))
   const visible: RosterRow[] = filterBots(selectableRoster, allMeta, query)
   const atCap = selected.length >= GROUP_CHAT_MAX_MEMBERS
@@ -1421,25 +1439,18 @@ export function CreateGroupChatDialog({ open, roster, onClose, onCreated, seed }
     : b.group.nameLabel
 
   const canCreate = selected.length >= 2 && Boolean(name.trim() || selected.length) &&
-    ['gateway', 'gateway-peer'].includes(engine)
-
-  const select = (bot: RosterRow, value: boolean) => {
-    newDraft()
-    setChecked(prev => ({ ...prev, [botRosterKey(bot)]: value }))
-  }
+    engine !== null && engine !== 'elsewhere'
 
   const creating = useRef(false)
 
   const create = async () => {
     if (creating.current) {return}
     creating.current = true
-    const submitted = draft.current
-    setNotice('')
 
     try {
-    const entered = name.trim().slice(0, 64)
+    const base = (name.trim() || placeholder).slice(0, 64)
 
-    if (selected.length < 2) {
+    if (selected.length < 2 || !base) {
       return
     }
 
@@ -1449,47 +1460,40 @@ export function CreateGroupChatDialog({ open, roster, onClose, onCreated, seed }
       throw new Error(b.canonical.driverUnavailable)
     }
 
-    const { plan: fresh, targets: freshTargets, sourceCurrent } = await revalidateGroupCreation(
-      route, capability, source, selected, engine, b.canonical.driverUnavailable).catch(error => {
-        setPeerCheck(value => value + 1)
-        throw error
-      })
+    const { mode: currentMode, sourceCurrent } = await revalidateGroupCreationMode(route, capability, source, b.canonical.driverUnavailable)
 
-    if (!sourceCurrent()) {throw new Error(b.canonical.driverUnavailable)}
-
-    const members = durableGroupChatMembers(selected)
-
-    // Keyed on the name as entered, blank included: the Bots' names that fill a blank one change
-    // with the roster, so the sent name is chosen once, inside the frozen request.
-    const fallback = placeholder.slice(0, 64)
-
-    const created = fresh.engine === 'gateway-peer'
-      ? await createGroupAcrossConnections(route, entered, members, freshTargets, intent.current, typed => typed || fallback)
-      : { ...await createCanonicalGroup(route, entered, members, intent.current,
-        typed => uniqueGroupChatName(typed || fallback, new Set(liveGroupChatNames()))), unjoined: [] }
-
-    // Creation already succeeded; leave it on its owner without adopting a stale result.
-    if (!sourceCurrent()) {return}
-    intent.current = {}
-
-    const key = registerCanonicalGroup(route, created.room, { created: true })
-    refreshGatewayGroupRooms()
-    onClose()
-    onCreated?.(key, 'key')
-
-    // The room is made either way; say who is missing so a seat that failed is never silent.
-    if (created.unjoined.length) {
-      host.notify({ kind: 'warning', message: b.canonical.createdNotJoined
-        .replace('{names}', created.unjoined.map(({ member }) => canonicalMemberName(member)).join(', ')) })
+    if (!sourceCurrent()) {
+      throw new Error(b.canonical.driverUnavailable)
     }
-    } catch (error) {
-      const next = canonicalGroupCreateNotice(error, b.canonical)
 
-      if (!next) {
-        host.notify({ kind: 'error', message: canonicalGroupCreateError(error, b.canonical) })
-      } else if (draft.current === submitted) {
-        setNotice(next)
-      }
+    const engine = groupCreationEngine(currentMode, selected, route.connectionId)
+
+    if (engine === 'elsewhere') {
+      throw new Error(b.crossGateway.selectionElsewhere(connectionName(selected[0])))
+    }
+
+    if (engine === 'gateway') {
+      const created = await createCanonicalGroup(route, base, durableGroupChatMembers(selected))
+
+      // Creation already succeeded; leave it on its owner without adopting a stale result.
+      if (!sourceCurrent()) {return}
+      const key = registerCanonicalGroup(route, created.room)
+      refreshGatewayGroupRooms()
+      onClose()
+      onCreated?.(key, 'key')
+
+      return
+    }
+
+    const groupName = persistDesktopDrivenGroup(base, selected, allMeta, image, sourceCurrent, b.canonical.driverUnavailable, route.connectionId)
+    host.notify({
+      kind: 'info',
+      message: `“${groupName}” created with ${selected.length} bots`
+    })
+    onClose()
+    onCreated?.(groupName, 'name')
+    } catch (error) {
+      host.notify({ kind: 'error', message: canonicalGroupCreateError(error, b.canonical) })
     } finally { creating.current = false }
   }
 
@@ -1505,12 +1509,10 @@ export function CreateGroupChatDialog({ open, roster, onClose, onCreated, seed }
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle>{b.group.newTitle}</DialogTitle>
-          <DialogDescription>{b.crossGateway.pickBots(GROUP_CHAT_MAX_MEMBERS)} {b.crossGateway.gatewayMembership}</DialogDescription>
+          <DialogDescription>{`Pick 2–${GROUP_CHAT_MAX_MEMBERS} bots. Local memberships sync through each Bot profile; cross-machine members stay scoped to this room.`}</DialogDescription>
         </DialogHeader>
         {mode === 'unavailable' && <p role="status">{b.canonical.driverUnavailable}</p>}
-        <GroupPlanNote connectionId={connectionId} owner={owner} plan={plan} selected={selected} />
-        {engine === 'unavailable' &&
-          <Button onClick={() => setPeerCheck(value => value + 1)} size="sm" variant="ghost">{t.common.retry}</Button>}
+        <GroupEngineNote connectionId={connectionId} engine={engine} selected={selected} />
         {/* TODO(bot-mode-types): this search box never takes focus when the dialog
             opens — SearchField accepts no `autoFocus` prop and forwards no extra
             props, so the `autoFocus` that used to sit here was inert. */}
@@ -1533,7 +1535,12 @@ export function CreateGroupChatDialog({ open, roster, onClose, onCreated, seed }
               >
                 <Tip label={b.group.removeFromSelection}>
                   <RowButton
-                    onClick={() => select(bot, false)}
+                    onClick={() =>
+                      setChecked(prev => ({
+                        ...prev,
+                        [botRosterKey(bot)]: false
+                      }))
+                    }
                   >
                     {displayName(bot, botRosterMeta(bot, allMeta))}
                     <Codicon className="text-[0.6rem]" name="close" />
@@ -1572,7 +1579,7 @@ export function CreateGroupChatDialog({ open, roster, onClose, onCreated, seed }
                       <div className="truncate text-xs text-foreground">{displayName(bot, meta)}</div>
                       <div className="truncate text-[0.625rem] text-(--ui-text-quaternary)">
                         {currentGroups.length
-                          ? `@${botHandle(bot.name, bot)} · ${b.group.memberGroups(currentGroups.map(group => `“${group}”`).join(', '))}`
+                          ? `@${botHandle(bot.name, bot)} · in ${currentGroups.map(group => `“${group}”`).join(', ')}`
                           : `@${botHandle(bot.name, bot)}`}
                       </div>
                     </div>
@@ -1584,19 +1591,30 @@ export function CreateGroupChatDialog({ open, roster, onClose, onCreated, seed }
                     <Checkbox
                       checked={isChecked}
                       disabled={disabled}
-                      onCheckedChange={value => select(bot, Boolean(value))}
+                      onCheckedChange={value =>
+                        setChecked(prev => ({
+                          ...prev,
+                          [botRosterKey(bot)]: Boolean(value)
+                        }))
+                      }
                     />
                   </label>
                 )
               })
             ) : (
               <div className="px-1.5 py-3 text-center text-xs text-(--ui-text-tertiary)">
-                {query.trim() ? b.group.noBotsMatch(query.trim()) : b.group.createBotFirst}
+                {query.trim() ? `No bots match “${query.trim()}”` : 'No bots yet — create one first.'}
               </div>
             )}
           </div>
         </div>
         <div className="grid gap-2">
+          <GroupImageControls
+            image={image}
+            onImage={setImage}
+            seedMembers={selected.map(bot => displayName(bot, botRosterMeta(bot, allMeta)))}
+            seedName={name.trim() || (selected.length ? placeholder : '')}
+          />
           <form
             onSubmit={event => {
               event.preventDefault()
@@ -1606,16 +1624,12 @@ export function CreateGroupChatDialog({ open, roster, onClose, onCreated, seed }
             <Input
               aria-label={b.group.nameLabel}
               maxLength={64}
-              onChange={event => {
-                setName(event.target.value)
-                newDraft()
-              }}
+              onChange={event => setName(event.target.value)}
               placeholder={placeholder}
               value={name}
             />
           </form>
         </div>
-        {notice && <p className="text-xs text-(--ui-text-secondary)" role="status">{notice}</p>}
         <DialogFooter>
           <Button onClick={onClose} variant="secondary">
             {t.common.cancel}
@@ -1623,7 +1637,7 @@ export function CreateGroupChatDialog({ open, roster, onClose, onCreated, seed }
           <Button
             disabled={!canCreate}
             onClick={create}
-          >{`${b.group.createAction}${selected.length ? ` (${selected.length})` : ''}`}</Button>
+          >{`Create Group${selected.length ? ` (${selected.length})` : ''}`}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

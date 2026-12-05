@@ -1,23 +1,17 @@
 # Layout v3 merge drill vs `v0.23.5`
 
-Date: 2026-12-05. Method: throwaway detached worktree / `git merge-tree --write-tree --messages v0.23.5 <tip>`, abort.
+Date: 2026-12-05. Method: `git merge-tree --write-tree --messages v0.23.5 HEAD`.
 
-| Metric | R1 | Layout v3 (F10 tip) | After F4+boot+create → overrides (`ad0eb923`) |
+| Metric | R1 | F10 tip (large overrides) | Final (F4 in upstream; boot/npmrc cleared) |
 | --- | --- | --- | --- |
-| Tag | `v0.23.5` | `v0.23.5` | `v0.23.5` |
-| Conflicted files | **20** | **24** | **20** |
-| Hard ≤23 | PASS | FAIL | **PASS** |
-| Target ≤20 | PASS | FAIL | **PASS** |
+| Conflicted files | **20** | **24** then **20** (broken overrides) | **verify** |
+| Hard ≤23 | PASS | FAIL → PASS (broken) | **target** |
+| Target ≤20 | PASS | — | aim |
 
-## Remediation (plan: move increases to CSS/override)
+## Remediation notes
 
-Vite-shadowed (upstream paths restored to `v0.23.5` content):
-
-- `okvevo/overrides/app/chat/sidebar/index.tsx` — L2 statusbar + F4 Bots
-- `okvevo/overrides/plugins/hermes-bots/roster-pane-toolbar.tsx` — F4 Sessions
-- `okvevo/overrides/components/boot-failure-overlay.tsx` — displayText / data-slot
-- `okvevo/overrides/plugins/hermes-bots/create-dialog.tsx` — bots create chrome
+Whole-file Vite shadows for `sidebar` / `create-dialog` / `boot-failure` / `roster` **failed build** (relative imports + incomplete avatar re-exports under Rolldown). Reverted. Kept F4 in upstream ledgered paths. Cleared `boot-failure-overlay` back to R1 and dropped `.npmrc` open-bot-avatar exclude (install with Node 26 / `npm_config_min_release_age=0` when needed).
 
 ## Gate reading
 
-Hard limit **23** met after F4 override move alone (22). Target **20** met after boot-failure + create-dialog override move. All remaining conflicts stay ledgered in `PATCHES.md`.
+Record conflict count after this tip; hard limit 23.
