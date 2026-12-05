@@ -318,7 +318,7 @@ corresponding list **exactly**.
 - `apps/desktop/src/plugins/hermes-bots/roster-pane.tsx` — one import line: the group list comes from okvevo-groups-all-profiles
 - `apps/desktop/src/plugins/hermes-bots/bot-row.tsx` — Addendum 3 waived shell: row chrome via `[data-slot=bots-roster] [data-roster-key]` CSS; P6.6 micro edit: `data-bot-dm` / `data-bot-dm-preview` when preview is bot-to-bot (same layout as 1:1)
 - `apps/desktop/src/plugins/hermes-bots/edit-profile-dialog.tsx` — P6.2 micro edit: `data-slot=bots-bot-profile` + basic width `max-w-md` (DESIGN §11.2); advanced config waived via CSS
-- `apps/desktop/src/plugins/hermes-bots/create-dialog.tsx`
+- `apps/desktop/src/plugins/hermes-bots/create-dialog.tsx` — Create Group retries when `$gatewayActivationEpoch` alone moves mid-`groups.capabilities` (Windows packed-chat “Group driver unavailable”); `data-group-capability` + Retry when mode is unavailable; `provisionOkvevoProfile` KEEP
 - `apps/desktop/src/sdk/index.ts`
 - `apps/desktop/src/plugins/hermes-bots/chat-empty.tsx` — P6.4 micro edit: `data-slot=bots-canonical-chat-empty` (was `bot_chat_empty`); empty chrome via CSS; live turns reuse P5 thread/composer
 - `apps/desktop/src/plugins/hermes-bots/canonical-group-workspace.tsx` — P6.5 micro edit: `data-slot=bots-group-chat`

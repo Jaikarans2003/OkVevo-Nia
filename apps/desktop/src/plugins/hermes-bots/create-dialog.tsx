@@ -20,6 +20,7 @@ import {
   DialogHeader,
   DialogTitle,
   DisclosureCaret,
+  gatewayActivationEpoch,
   GlyphSpinner,
   host,
   Input,
@@ -55,7 +56,7 @@ import {
   seatableGroupBots,
   useGroupCapability
 } from './canonical-group-capabilities'
-import type { GroupCapabilityState, GroupCreationEngine } from './canonical-group-capabilities'
+import type { GroupCreationEngine, GroupExecutionMode } from './canonical-group-capabilities'
 import { refreshGatewayGroupRooms, registerCanonicalGroup } from './canonical-group-registry'
 import type { CanonicalGroupOrigin } from './canonical-group-registry'
 import { canonicalGroupCreateError, canonicalGroupRequest, createCanonicalGroup } from './canonical-groups'
@@ -1369,31 +1370,69 @@ function GroupEngineNote({ connectionId, engine, selected }: GroupEngineNoteProp
   )
 }
 
+/** Live re-probe of `groups.capabilities`, retrying when multiplex only bumps
+ *  `$gatewayActivationEpoch` on the same route (Windows packed-chat race). A
+ *  real connection/profile/gateway move, or a mode flip vs the UI that armed
+ *  Create, still fails closed. */
 async function revalidateGroupCreationMode(
   route: CanonicalGroupRoute,
-  capability: GroupCapabilityState | null,
-  source: string,
+  expectedMode: Extract<GroupExecutionMode, 'canonical' | 'legacy'>,
   unavailableMessage: string
 ) {
-  const sourceCurrent = groupCreationSource(route, capability?.activationEpoch ?? -1)
+  for (let attempt = 0; attempt < 8; attempt++) {
+    if (
+      route.connectionId !== host.state.connectionId.get() ||
+      route.profile !== host.state.profile.get() ||
+      host.state.gateway.get() !== 'open'
+    ) {
+      throw new Error(unavailableMessage)
+    }
 
-  if (!capability || capability.source !== source || !sourceCurrent()) {
-    throw new Error(unavailableMessage)
+    const epoch = gatewayActivationEpoch()
+    const sourceCurrent = groupCreationSource(route, epoch)
+    let freshMode
+
+    try {
+      freshMode = groupExecutionMode(await canonicalGroupRequest<unknown>(route, 'groups.capabilities'))
+    } catch {
+      throw new Error(unavailableMessage)
+    }
+
+    // Activation moved under us on the same route — wait for the next settle.
+    if (!sourceCurrent()) {
+      continue
+    }
+
+    if (freshMode !== expectedMode) {
+      throw new Error(unavailableMessage)
+    }
+
+    // Drain activation microtasks queued during the RPC (nested queueMicrotask
+    // chains from multiplex) before arming Create on this fence.
+    let settled = epoch
+    for (let drain = 0; drain < 8; drain++) {
+      await Promise.resolve()
+      const now = gatewayActivationEpoch()
+      if (now === settled) {
+        break
+      }
+      settled = now
+    }
+
+    if (settled !== epoch) {
+      continue
+    }
+
+    const armed = groupCreationSource(route, epoch)
+
+    if (!armed()) {
+      continue
+    }
+
+    return { mode: freshMode, sourceCurrent: armed }
   }
 
-  const mode = capability.mode
-
-  if (mode !== 'canonical' && mode !== 'legacy') {
-    throw new Error(unavailableMessage)
-  }
-
-  const freshMode = groupExecutionMode(await canonicalGroupRequest<unknown>(route, 'groups.capabilities'))
-
-  if (!sourceCurrent() || freshMode !== mode) {
-    throw new Error(unavailableMessage)
-  }
-
-  return { mode, sourceCurrent }
+  throw new Error(unavailableMessage)
 }
 
 /** Discord-style group chat creation: pick 2+ routable bots via checkboxes
@@ -1405,7 +1444,8 @@ export function CreateGroupChatDialog({ open, roster, onClose, onCreated }: Crea
   const { t } = useI18n()
   const b = useBots()
   const allMeta: Record<string, BotMeta> = useValue($botMeta)
-  const { capability, connectionId, mode, observedRoute, seatable, source } = useGroupCapability(open)
+  const [probeKey, setProbeKey] = useState(0)
+  const { connectionId, mode, observedRoute, seatable } = useGroupCapability(open, probeKey)
 
   const [query, setQuery] = useState('')
   const [checked, setChecked] = useState<Record<string, boolean>>({})
@@ -1419,6 +1459,7 @@ export function CreateGroupChatDialog({ open, roster, onClose, onCreated }: Crea
       setChecked({})
       setName('')
       setImage(null)
+      setProbeKey(0)
     }
   }, [open])
 
@@ -1456,42 +1497,54 @@ export function CreateGroupChatDialog({ open, roster, onClose, onCreated }: Crea
 
     const route = observedRoute
 
-    if (!route) {
+    if (!route || (mode !== 'canonical' && mode !== 'legacy')) {
       throw new Error(b.canonical.driverUnavailable)
     }
 
-    const { mode: currentMode, sourceCurrent } = await revalidateGroupCreationMode(route, capability, source, b.canonical.driverUnavailable)
+    // Same-route activation can still move between a settled revalidate and the
+    // create RPC; retry the whole arming step rather than toasting unavailable.
+    for (let attempt = 0; attempt < 8; attempt++) {
+      const { mode: currentMode, sourceCurrent } = await revalidateGroupCreationMode(
+        route,
+        mode,
+        b.canonical.driverUnavailable
+      )
 
-    if (!sourceCurrent()) {
-      throw new Error(b.canonical.driverUnavailable)
-    }
+      if (!sourceCurrent()) {
+        continue
+      }
 
-    const engine = groupCreationEngine(currentMode, selected, route.connectionId)
+      const creationEngine = groupCreationEngine(currentMode, selected, route.connectionId)
 
-    if (engine === 'elsewhere') {
-      throw new Error(b.crossGateway.selectionElsewhere(connectionName(selected[0])))
-    }
+      if (creationEngine === 'elsewhere') {
+        throw new Error(b.crossGateway.selectionElsewhere(connectionName(selected[0])))
+      }
 
-    if (engine === 'gateway') {
-      const created = await createCanonicalGroup(route, base, durableGroupChatMembers(selected))
+      if (creationEngine === 'gateway') {
+        const created = await createCanonicalGroup(route, base, durableGroupChatMembers(selected))
 
-      // Creation already succeeded; leave it on its owner without adopting a stale result.
-      if (!sourceCurrent()) {return}
-      const key = registerCanonicalGroup(route, created.room)
-      refreshGatewayGroupRooms()
+        // Creation already succeeded; leave it on its owner without adopting a stale result.
+        if (!sourceCurrent()) {return}
+        const key = registerCanonicalGroup(route, created.room)
+        refreshGatewayGroupRooms()
+        onClose()
+        onCreated?.(key, 'key')
+
+        return
+      }
+
+      const groupName = persistDesktopDrivenGroup(base, selected, allMeta, image, sourceCurrent, b.canonical.driverUnavailable, route.connectionId)
+      host.notify({
+        kind: 'info',
+        message: `“${groupName}” created with ${selected.length} bots`
+      })
       onClose()
-      onCreated?.(key, 'key')
+      onCreated?.(groupName, 'name')
 
       return
     }
 
-    const groupName = persistDesktopDrivenGroup(base, selected, allMeta, image, sourceCurrent, b.canonical.driverUnavailable, route.connectionId)
-    host.notify({
-      kind: 'info',
-      message: `“${groupName}” created with ${selected.length} bots`
-    })
-    onClose()
-    onCreated?.(groupName, 'name')
+    throw new Error(b.canonical.driverUnavailable)
     } catch (error) {
       host.notify({ kind: 'error', message: canonicalGroupCreateError(error, b.canonical) })
     } finally { creating.current = false }
@@ -1506,12 +1559,19 @@ export function CreateGroupChatDialog({ open, roster, onClose, onCreated }: Crea
       }}
       open={open}
     >
-      <DialogContent className="max-w-md">
+      <DialogContent className="max-w-md" data-group-capability={mode}>
         <DialogHeader>
           <DialogTitle>{b.group.newTitle}</DialogTitle>
           <DialogDescription>{`Pick 2–${GROUP_CHAT_MAX_MEMBERS} bots. Local memberships sync through each Bot profile; cross-machine members stay scoped to this room.`}</DialogDescription>
         </DialogHeader>
-        {mode === 'unavailable' && <p role="status">{b.canonical.driverUnavailable}</p>}
+        {mode === 'unavailable' && (
+          <div className="grid gap-2">
+            <p role="status">{b.canonical.driverUnavailable}</p>
+            <Button onClick={() => setProbeKey(value => value + 1)} type="button" variant="outline">
+              {t.common.retry}
+            </Button>
+          </div>
+        )}
         <GroupEngineNote connectionId={connectionId} engine={engine} selected={selected} />
         {/* TODO(bot-mode-types): this search box never takes focus when the dialog
             opens — SearchField accepts no `autoFocus` prop and forwards no extra

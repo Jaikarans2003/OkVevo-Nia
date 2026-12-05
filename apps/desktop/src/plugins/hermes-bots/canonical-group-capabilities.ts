@@ -124,8 +124,9 @@ export interface GroupCapabilityState {
 }
 
 /** `groups.capabilities` for the active source while `active`, keyed by that
- *  source so an answer from a source the window has left is never used. */
-export function useGroupCapability(active: boolean) {
+ *  source so an answer from a source the window has left is never used.
+ *  `probeKey` re-runs the probe (Create dialog Retry) without closing. */
+export function useGroupCapability(active: boolean, probeKey = 0) {
   const connectionId = useValue(host.state.connectionId)
   const profile = useValue(host.state.profile)
   const gateway = useValue(host.state.gateway)
@@ -161,7 +162,7 @@ export function useGroupCapability(active: boolean) {
     )
 
     return () => { cancelled = true }
-  }, [activationEpoch, active, connectionId, gateway, profile, source])
+  }, [activationEpoch, active, connectionId, gateway, probeKey, profile, source])
 
   const current = capability?.source === source ? capability : null
 

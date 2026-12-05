@@ -304,7 +304,7 @@ it('rechecks the current mode before creating after a mixed legacy selection', a
   expect(onClose).not.toHaveBeenCalled()
 })
 
-it.each(['profile', 'gateway', 'same-route-activation'] as const)('rejects a %s change queued after fresh capability validation', async kind => {
+it.each(['profile', 'gateway'] as const)('rejects a %s change queued after fresh capability validation', async kind => {
   let capabilityReads = 0
   const onCreated = vi.fn()
   const onClose = vi.fn()
@@ -342,7 +342,43 @@ it.each(['profile', 'gateway', 'same-route-activation'] as const)('rejects a %s 
   expect(onClose).not.toHaveBeenCalled()
 })
 
-it.each(['profile', 'gateway', 'same-route-activation'] as const)('does not persist a legacy group after a %s change queued after fresh capability validation', async kind => {
+it('retries when only the activation epoch moves on the same route', async () => {
+  let capabilityReads = 0
+  const onCreated = vi.fn()
+  const onClose = vi.fn()
+  request.mockImplementation(async (_route, method, params) => {
+    if (method === 'groups.capabilities') {
+      capabilityReads += 1
+
+      if (capabilityReads === 2) {
+        queueMicrotask(() => queueMicrotask(() => queueMicrotask(() => queueMicrotask(() => moveSource('same-route-activation')))))
+      }
+
+      return { driver: true, persistent_process: true }
+    }
+
+    if (method === 'groups.create') {
+      return { room: { room_id: params.room_id, name: params.name, members: params.members } }
+    }
+
+    throw new Error(`Unexpected RPC: ${method}`)
+  })
+
+  render(<CreateGroupChatDialog onClose={onClose} onCreated={onCreated} open roster={roster} />)
+  await waitFor(() => expect(capabilityReads).toBe(1))
+
+  for (const checkbox of screen.getAllByRole('checkbox').slice(0, 2)) {fireEvent.click(checkbox)}
+  const submit = screen.getByRole('button', { name: 'Create Group (2)' })
+  await waitFor(() => expect((submit as HTMLButtonElement).disabled).toBe(false))
+
+  await act(async () => { fireEvent.click(submit) })
+  await waitFor(() => expect(request.mock.calls.filter(call => call[1] === 'groups.create')).toHaveLength(1))
+  expect(notify).not.toHaveBeenCalledWith({ kind: 'error', message: unavailable })
+  expect(onClose).toHaveBeenCalled()
+  expect(onCreated).toHaveBeenCalled()
+})
+
+it.each(['profile', 'gateway'] as const)('does not persist a legacy group after a %s change queued after fresh capability validation', async kind => {
   let capabilityReads = 0
   const onCreated = vi.fn()
   const onClose = vi.fn()
@@ -380,6 +416,39 @@ it.each(['profile', 'gateway', 'same-route-activation'] as const)('does not pers
   expect(notify).toHaveBeenCalledWith({ kind: 'error', message: unavailable })
   expect(onCreated).not.toHaveBeenCalled()
   expect(onClose).not.toHaveBeenCalled()
+})
+
+it('retries legacy persist when only the activation epoch moves on the same route', async () => {
+  let capabilityReads = 0
+  const onCreated = vi.fn()
+  const onClose = vi.fn()
+  request.mockImplementation(async (_route, method) => {
+    if (method === 'groups.capabilities') {
+      capabilityReads += 1
+
+      if (capabilityReads === 2) {
+        queueMicrotask(() => queueMicrotask(() => queueMicrotask(() => queueMicrotask(() => moveSource('same-route-activation')))))
+      }
+
+      return legacy
+    }
+
+    if (method === 'profiles.configure') {return {}}
+
+    throw new Error(`Unexpected RPC: ${method}`)
+  })
+
+  render(<CreateGroupChatDialog onClose={onClose} onCreated={onCreated} open roster={roster} />)
+  await waitFor(() => expect(capabilityReads).toBe(1))
+
+  for (const checkbox of screen.getAllByRole('checkbox').slice(0, 2)) {fireEvent.click(checkbox)}
+  const submit = screen.getByRole('button', { name: 'Create Group (2)' })
+  await waitFor(() => expect((submit as HTMLButtonElement).disabled).toBe(false))
+
+  await act(async () => { fireEvent.click(submit) })
+  await waitFor(() => expect(updateGroupChat).toHaveBeenCalled())
+  expect(notify).not.toHaveBeenCalledWith({ kind: 'error', message: unavailable })
+  expect(onClose).toHaveBeenCalled()
 })
 
 function moveSource(kind: 'profile' | 'gateway' | 'same-route-activation') {

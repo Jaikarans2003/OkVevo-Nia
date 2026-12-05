@@ -302,15 +302,12 @@ test('packed public app chats through the OkVevo mock on one launch', async () =
 
     await room.getByRole('textbox', { name: 'Group name' }).fill('e2eroom')
     const createGroup = room.getByRole('button', { name: 'Create Group (2)' })
+    // Same ready signal the Create dialog uses: settled canonical/legacy mode
+    // (Create enabled). UI retries mid-click activation epoch bumps itself.
+    await expect(room).toHaveAttribute('data-group-capability', /canonical|legacy/, { timeout: 60_000 })
     await expect(createGroup).toBeEnabled({ timeout: 60_000 })
-    // Win CI: multiplex/activation can invalidate groups.capabilities mid-click
-    // ("Group driver unavailable"); retry until the dialog closes.
-    await expect(async () => {
-      if (!(await room.isVisible().catch(() => false))) {return}
-      await expect(createGroup).toBeEnabled({ timeout: 15_000 })
-      await createGroup.click()
-      await expect(room).toBeHidden({ timeout: 20_000 })
-    }).toPass({ timeout: 120_000 })
+    await createGroup.click()
+    await expect(room).toBeHidden({ timeout: 60_000 })
     // Layout v2: groups live in the Bots roster as buttons; the main 1-tab
     // strip is CSS-hidden, so do not look for role=tab here.
     const groupRow = page.getByRole('button', { name: /e2eroom/ }).first()
