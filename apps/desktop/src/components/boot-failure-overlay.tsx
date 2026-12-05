@@ -79,7 +79,6 @@ function BootFailureModal({
             // Masks the whole app on boot failure — must stay filled under window
             // glass. Contract: `[data-glass-opaque]` in styles.css.
             data-glass-opaque=""
-            data-slot="boot-failure"
           >
             <DialogPortalContainerContext.Provider value={contentNode}>
               {title ? <DialogPrimitive.Title className="sr-only">{title}</DialogPrimitive.Title> : null}
@@ -546,7 +545,7 @@ export function BootFailureOverlay() {
         </div>
 
         <div className="grid gap-4 p-5 pt-0">
-          <div className="rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-xs text-destructive">
+          <div className="rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-xs text-destructive" data-slot="boot-failure">
             {displayText(failureCopy.headline)}
             {failureCopy.rawDetail ? (
               <details className="mt-2 text-muted-foreground">

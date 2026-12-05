@@ -7,8 +7,6 @@
  */
 import type * as UpstreamIcons from '@upstream/lib/icons'
 import type * as UpstreamRemarkSoftBreaks from '@upstream/lib/remark-soft-breaks'
-import type * as UpstreamAvatar from '@upstream/plugins/hermes-bots/avatar'
-import type * as UpstreamAvatarPicker from '@upstream/plugins/hermes-bots/avatar-picker'
 
 import type * as UpstreamComposerControls from '@/app/chat/composer/control-classes'
 import type * as UpstreamRowGeometry from '@/app/chat/sidebar/row-geometry'
@@ -107,8 +105,6 @@ import type * as OverrideTooltip from './components/ui/tooltip'
 import type * as OverrideTooltipPlacement from './components/ui/tooltip-placement'
 import type * as OverrideIcons from './lib/icons'
 import type * as OverrideRemarkSoftBreaks from './lib/remark-soft-breaks'
-import type * as OverrideAvatar from './plugins/hermes-bots/avatar'
-import type * as OverrideAvatarPicker from './plugins/hermes-bots/avatar-picker'
 
 type _layoutConstants = ExpectTrue<
   AssertOverrideContract<typeof UpstreamLayoutConstants, typeof OverrideLayoutConstants>
@@ -172,8 +168,6 @@ type _composerControls = ExpectTrue<
   AssertOverrideContract<typeof UpstreamComposerControls, typeof OverrideComposerControls>
 >
 type _wordmark = ExpectTrue<AssertOverrideContract<typeof UpstreamWordmark, typeof OverrideWordmark>>
-type _avatar = ExpectTrue<AssertOverrideContract<typeof UpstreamAvatar, typeof OverrideAvatar>>
-type _avatarPicker = ExpectTrue<AssertOverrideContract<typeof UpstreamAvatarPicker, typeof OverrideAvatarPicker>>
 
 /** Keeps this module in the `tsc` graph. */
 export type OverrideContractsReady =
@@ -225,5 +219,3 @@ export type OverrideContractsReady =
   | _composerDock
   | _composerControls
   | _wordmark
-  | _avatar
-  | _avatarPicker

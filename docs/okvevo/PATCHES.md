@@ -88,8 +88,6 @@ to `apps/desktop/src/`. Empty until Phase 4+ lands real overrides.
 - `components/chat/wordmark.tsx` — blob `6be1230e8c3795898b227d3f0ed0c9f50cb61afe`
 - `app/layout-constants.ts` — blob `60249b3925914c8f1a758f1115fef7fb66fb9b5b`
 - `lib/remark-soft-breaks.ts` — blob `c4a17a90789695681521aec880c0f97033810836`
-- `plugins/hermes-bots/avatar.tsx` — blob `c4e0cea5ec37240bc304428f520a779065712ad9` (Layout v3 F10: re-export + OkVevo BotFace)
-- `plugins/hermes-bots/avatar-picker.tsx` — blob `f0f8772ad529892b5b2713dfac3ea6ce2c50db9e` (Layout v3 F10: re-export + OkVevo AvatarPicker)
 <!-- /okvevo-overrides -->
 
 ## Dependencies (sync)
@@ -346,7 +344,7 @@ corresponding list **exactly**.
 - `apps/desktop/src/components/desktop-install-overlay.tsx`
 - `apps/desktop/src/components/onboarding/index.tsx`
 - `apps/desktop/src/lib/boot-failure.ts` — OkVevo wordmark and heading on the v0.23.0 load-failure screen
-- `apps/desktop/src/components/boot-failure-overlay.tsx` — LOCAL_ONLY_V1 cloud-down hide (R1 tip; Layout v3 displayText deferred to keep merge ≤23)
+- `apps/desktop/src/components/boot-failure-overlay.tsx` — LOCAL_ONLY_V1 cloud-down hide; `displayText` on failure copy; `data-slot="boot-failure"` on red box (merge-clean vs v0.23.5)
 - `apps/desktop/src/app/command-palette/index.tsx` — P7.6 micro edit: `data-slot=command-palette` on HUD content; shell waived
 - `apps/desktop/src/components/notifications.tsx` — P7.7: OkVevo toast stack surface + `notification-stack`/`toast` slots; shell waived
 - `apps/desktop/src/okvevo/overrides/components/ui/context-menu.tsx` — P5.3 ActionsMenu dep
@@ -664,8 +662,8 @@ corresponding list **exactly**.
 - `apps/desktop/electron/bootstrap-runner.test.ts` — bootstrap pin args + HERMES_REPO_URL → OkVevo-Nia
 - `apps/desktop/src/okvevo/overrides/app/layout-constants.ts` — dock minHeight floor 700 via Vite shadow
 - `apps/desktop/src/okvevo/overrides/lib/remark-soft-breaks.ts` — inject remarkDisplayPaths into soft-breaks chain
-- `apps/desktop/src/okvevo/overrides/plugins/hermes-bots/avatar.tsx` — F10 Vite shadow; explicit re-exports + OkVevo BotFace
-- `apps/desktop/src/okvevo/overrides/plugins/hermes-bots/avatar-picker.tsx` — F10 Vite shadow; OkVevo AvatarPicker
+- `apps/desktop/src/plugins/hermes-bots/avatar.tsx` — F10 KEEP-PATCH: `export { BotFace } from '@/okvevo/bot-face'`
+- `apps/desktop/src/plugins/hermes-bots/avatar-picker.tsx` — F10 KEEP-PATCH: `export { AvatarPicker } from '@/okvevo/avatar-picker'`
 - `apps/desktop/src/okvevo/remark-display-paths.test.ts` — remark plugin maps data-folder paths only
 - `apps/desktop/src/okvevo/remark-display-paths.ts` — AST walk for displayPaths in markdown paint
 - `apps/desktop/e2e/okvevo/packed-layout-v2.spec.ts` — Layout v3 F11 packed Simple/Advanced pane-id gate
