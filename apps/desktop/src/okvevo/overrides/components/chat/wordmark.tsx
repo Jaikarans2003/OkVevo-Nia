@@ -12,25 +12,26 @@ import { cn } from '@/lib/utils'
  */
 export function Wordmark({
   className,
-  fitMin = '2.75rem',
+  fitMin: _fitMin,
   text,
   width = 'calc(100% - 1rem)'
 }: {
   className?: string
-  /** Floor for the fitted font size, as a CSS length. */
+  /** Kept for API compat; Layout v3 F9 uses a fixed heading size (no fit-text clip). */
   fitMin?: string
   text: string
   /** How much of the column the lettering spans. */
   width?: string
 }) {
+  void _fitMin
   return (
     <p
       aria-label={text}
       className={cn(
-        'wordmark fit-text mx-auto font-medium tracking-[-0.02em] text-(--okvevo-text-primary)',
+        'wordmark mx-auto text-[length:var(--okvevo-type-display,1.75rem)] font-medium leading-tight tracking-[-0.02em] text-(--okvevo-text-primary)',
         className
       )}
-      style={{ '--fit-min': fitMin, width } as CSSProperties}
+      style={{ width } as CSSProperties}
     >
       <span>
         <span>{text}</span>
