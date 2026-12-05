@@ -2,7 +2,6 @@
   "name": "hermes",
   "productName": "OkVevo",
   "private": true,
-  "version": "0.1.0",
   "description": "Native desktop shell for OkVevo.",
   "author": "Azonova Technologies Pvt Ltd",
   "repository": {
@@ -102,6 +101,7 @@
     "@nanostores/react": "1.1.0",
     "@nous-research/ui": "0.19.1",
     "@novnc/novnc": "1.7.0",
+    "@phosphor-icons/react": "2.1.10",
     "@simple-git/argv-parser": "2.0.1",
     "@streamdown/code": "1.1.1",
     "@streamdown/math": "1.0.3",
@@ -139,6 +139,7 @@
     "motion": "12.43.0",
     "nanostores": "1.4.2",
     "node-pty": "1.1.0",
+    "open-bot-avatar": "0.5.2",
     "pele": "1.13.0",
     "proxy-from-env": "2.1.0",
     "qrcode": "1.5.4",
@@ -202,5 +203,6 @@
     "vitest": "4.1.12",
     "wait-on": "9.5.1",
     "ws": "8.22.0"
-  }
+  },
+  "version": "0.1.103-ui-revamp.2c77f48d8c"
 }

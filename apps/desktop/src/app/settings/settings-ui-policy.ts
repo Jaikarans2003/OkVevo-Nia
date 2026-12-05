@@ -20,13 +20,14 @@ import { setDisableF12 } from '@/store/disable-f12'
 import { setEmbedMode } from '@/store/embed-consent'
 import { setIntroSplash } from '@/store/intro-splash'
 import { setBinding } from '@/store/keybinds'
-import { setFileBrowserOpen } from '@/store/layout'
+import { $okvevoLayoutLock, setFileBrowserOpen } from '@/store/layout'
 import { $petInfo, setPetInfo } from '@/store/pet'
 import { $petGallery } from '@/store/pet-gallery'
 import { setReactionsEnabled } from '@/store/reactions-enabled'
 import { setReasoningCollapsedByDefault } from '@/store/reasoning-disclosure'
 import { $statusbarVisible } from '@/store/statusbar-prefs'
 import { setTipsEnabled } from '@/store/tips'
+import { setTitlebarAppActionsSide } from '@/store/titlebar-app-actions'
 import { setToursEnabled } from '@/store/tours'
 import { $translucencyBook, GLASS_SUPPORTED } from '@/store/translucency'
 import { setVibeHeartsEnabled } from '@/store/vibe-hearts-enabled'
@@ -88,9 +89,11 @@ export function isPublicHiddenToolProvider(toolset: string, name: string): boole
     // resurrect off-gateway generation.
     return true
   }
+
   if (toolset === 'web') {
     return name === 'Tavily'
   }
+
   return false
 }
 
@@ -208,12 +211,19 @@ export function isSettingsViewVisible(view: SettingsView): boolean {
   return true
 }
 
+/**
+ * Layout v3 F2: glass rail intensity (keep = 100 − intensity in glassSurfaceKeep).
+ * Start at 75; OS-composited contrast (screencapture) picks the highest pass.
+ */
+const LOCKED_GLASS_INTENSITY = 75
+
 function lockedTranslucencyValues(): TranslucencyValues {
   return {
-    intensity: GLASS_SUPPORTED ? 100 : 0,
+    intensity: GLASS_SUPPORTED ? LOCKED_GLASS_INTENSITY : 0,
     fade: 0,
-    material: isWindowsPlatform() ? 'titlebar' : 'header',
-    scope: 'window'
+    // Windows: titlebar→mica (never acrylic). Mac: under-window vibrancy.
+    material: isWindowsPlatform() ? 'titlebar' : 'under-window',
+    scope: 'sidebar'
   }
 }
 
@@ -320,6 +330,9 @@ function persistLockedYamlPrefs(): void {
 
 export function applyLockedDesktopPrefs(): void {
   $translucencyBook.set(lockedTranslucencyBook())
+  $okvevoLayoutLock.set(true)
+  setTitlebarAppActionsSide('left')
+  setBinding('view.flipPanes', [])
   setBackdrop(false)
   setIntroSplash(true)
   setComposerPopoutGesturesEnabled(true)

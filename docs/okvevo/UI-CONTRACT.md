@@ -9,10 +9,12 @@ and live in git; update only with an explicit `--update-snapshots` commit.
 | Token class | Owner |
 |-------------|--------|
 | Colors, theme CSS variables | `apps/desktop/src/themes/presets.ts` (+ shared palettes) |
-| Brand palette orange | `brand/nia.json` `palette.orange` = `#ff6f20` — desktop presets must match (no second orange) |
+| OkVevo surface / type / motion CSS | `apps/desktop/src/okvevo/okvevo.css` (`--okvevo-*`, Ubuntu faces) |
+| Brand palette orange | `brand/nia.json` `palette.orange` = `#ff6d1f` (OkVevo-Web accent; was `#ff6f20`) — desktop presets must match (no second orange) |
 | Product / agent names | `okvevo/config/identity.json` |
 | Logo / icon paths | `brand/` asset overlay (`brand/assets/…`, `brand/nia.json`) |
 | User-facing copy overrides | `brand/locales/desktop/okvevo-overrides.ts` (merged in `apps/desktop/src/i18n/catalog.ts`) |
+| Icons | Phosphor via `apps/desktop/src/okvevo/overrides/lib/icons.ts` + Codicon override |
 | Radii / composer chrome | CSS vars (e.g. `--composer-corner-radius`); locked prefs in `settings-ui-policy.ts` |
 
 Prefer upstream components reading CSS variables / brand helpers so new screens
@@ -25,9 +27,11 @@ inherit OkVevo styling. Do not invent a second token tree.
 | Text | `brand/locales/desktop/okvevo-overrides.ts` |
 | Images | `brand/` asset overlay |
 | Visibility | `apps/desktop/src/app/settings/settings-ui-policy.ts` |
+| Vite module shadows | `apps/desktop/src/okvevo/overrides/**` (mirror of `src/`; SHA-checked vs `PATCHES.md`) |
 
 Editing an upstream component is last resort — list it in `docs/okvevo/PATCHES.md`
-with a reason (KEEP-PATCH cap still applies).
+with a reason (KEEP-PATCH cap still applies). Theme-layer CSS on waived Hermes shells
+is allowed when the shell stays presentation-only (see ui-revamp Addendum 3).
 
 ## Element inventory
 
@@ -43,7 +47,7 @@ with a reason (KEEP-PATCH cap still applies).
 | Hidden settings | `settings-ui-policy.ts` | `settings-ui-policy.test.ts`; TESTING.md step 3 |
 | Icons / BrandMark | Hooks: `before-build` → `overlayBrandAssets`; `after-pack` `restoreLegacyMacIcon` + `set-exe-identity` via `okvevo-brand-paths.mjs`; `electron-builder` mac/dmg/win/nsis → `brand/assets/…`; `brand-mark.tsx` imports brand `okvevo.png`; bootstrap DMG volume → `brand/.../packaging/dmg-volume.icns` | `asset_spec.py --check`; `overlay-brand-assets.test.mjs`; `after-pack.test.mjs`; `ci-assert-packaged-icons.mjs` after Mac+Windows pack |
 | DMG Finder window | `dmg-layout.json` → `okvevo-dmg-layout.mjs` → electron-builder `dmg`; watercolor 1x+2x under `brand/.../packaging/` | `ci-assert-dmg-layout.mjs`; TESTING.md DMG light+dark mount |
-| Brand orange | `brand/nia.json` `palette.orange` = `#ff6f20`; desktop presets match | `presets.test.ts` ↔ brand palette assert |
+| Brand orange | `brand/nia.json` `palette.orange` = `#ff6d1f`; desktop presets match | `presets.test.ts` ↔ brand palette assert |
 
 Cross-links: `DESKTOP-PARITY.md`, `TESTING.md`, `SYNC.md`.
 
@@ -60,7 +64,22 @@ onboarding is hidden when BYOK chrome is off. Packed portal OAuth is covered by
 
 Spec: `apps/desktop/e2e/okvevo-ui-contract.spec.ts` (+ existing boot/chat/onboarding
 snapshots). Baselines committed under `e2e/okvevo-ui-contract.spec.ts-snapshots/`
-(`-darwin` / `-win32`).
+(`-darwin` / `-win32`). Win32 regen: Actions workflow `okvevo-ui-visual-baselines.yml`.
+
+## Extra e2e gates (ui-revamp)
+
+| Gate | Spec | Asserts |
+|------|------|---------|
+| Inventory parity | `e2e/okvevo/ui-parity.spec.ts` | Every FEATURE-INVENTORY control reachable |
+| No upstream brand | `e2e/okvevo/no-upstream-brand.spec.ts` | No user-visible Hermes/Nous; no Tabler/Codicon/Lucide classes |
+| Ubuntu fonts | `e2e/okvevo/ubuntu-fonts.spec.ts` | Computed `font-family` + `document.fonts.check` |
+| Accessibility | `e2e/okvevo/a11y.spec.ts` | Focus visible/unobscured; targets ≥ 24×24; contrast script |
+
+Harness note: mock multi-send can crash the workspace tile (`getSnapshot`); one
+mock turn per launch. Real staging app is fine.
+
+About / attribution: Hermes notice stays in About / LICENSE — never strip it.
+User-facing product name is **OkVevo** only (no **Nia** in UI copy).
 
 ## On every upstream sync
 

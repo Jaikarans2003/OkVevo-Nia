@@ -10,6 +10,7 @@
  */
 
 import { isByokChromeVisible } from '@/lib/build-channel'
+import { displayText } from '@/okvevo/display-text'
 
 export const PUBLIC_ERROR_COPY = {
   credits:
@@ -165,22 +166,23 @@ export function friendlyErrorText(raw: string): string {
   }
 
   if (isKnownFriendlyError(text)) {
-    return text
+    return displayText(text)
   }
 
   const category = categorizePublicError(text)
 
-  return category ? PUBLIC_ERROR_COPY[category] : PUBLIC_ERROR_COPY.fallback
+  return displayText(category ? PUBLIC_ERROR_COPY[category] : PUBLIC_ERROR_COPY.fallback)
 }
 
 /**
  * Channel-gated default-deny for error/notice/approval surfaces on public
- * builds. Internal builds return the input unchanged. Never applied to
- * assistant prose — a user asking "what is fal.ai?" must get a real answer.
+ * builds. Internal builds keep category mapping off but still run the
+ * display-only brand/path sanitizer (PROMPT §5). Never applied to assistant
+ * prose — a user asking "what is fal.ai?" must get a real answer.
  */
 export function publicErrorText(raw: string): string {
   if (isByokChromeVisible()) {
-    return raw
+    return displayText(raw)
   }
 
   return friendlyErrorText(raw)
