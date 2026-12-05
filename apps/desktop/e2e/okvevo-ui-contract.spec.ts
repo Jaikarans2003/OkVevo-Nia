@@ -52,9 +52,12 @@ test.describe('OkVevo UI contract (public screens)', () => {
 
     test('bots', async () => {
       const page = fixture!.page
-      // Layout v3 F4: Sessions|Bots strip is CSS-hidden; open via sidebar Bots row
-      // only (data-tour marker — never a bare "Bots" role that can hit the strip).
-      const bots = page.locator('[data-tour="sidebar-nav-bots"]').first()
+      // Layout v3 F4: Sessions|Bots strip CSS-hidden; click Bots in the visible
+      // sessions sidebar only (hidden zone copies can sit first in the DOM).
+      const bots = page
+        .locator('[data-tour="sessions-sidebar"]')
+        .filter({ visible: true })
+        .getByRole('button', { name: 'Bots', exact: true })
 
       await bots.click({ timeout: 15_000 })
       await page.locator('[data-slot="bots-roster-pane"]').first().waitFor({

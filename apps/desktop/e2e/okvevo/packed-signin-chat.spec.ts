@@ -105,10 +105,15 @@ function expectOkvevoIdentity(calls: ChatCall[], text: string, what: string) {
   expect(sent.some(body => body.includes('hermes-agent.nousresearch.com')), `${what}: upstream help guidance leaked`).toBe(false)
 }
 
-// Layout v3 F4: Sessions|Bots strip is CSS-hidden; open via sidebar Bots row
-// (data-tour marker — never a bare "Bots" role that can miss the strip).
+// Layout v3 F4: Sessions|Bots strip is CSS-hidden. After revealTreePane(bots),
+// a display:none sessions sidebar can still sit first in the DOM — only click
+// Bots inside a visible sessions sidebar (never a bare page-wide "Bots" role).
 async function openBots(page: Page) {
-  await page.locator('[data-tour="sidebar-nav-bots"]').first().click()
+  await page
+    .locator('[data-tour="sessions-sidebar"]')
+    .filter({ visible: true })
+    .getByRole('button', { name: 'Bots', exact: true })
+    .click()
   await expect(page.getByRole('button', { name: 'New bot or group chat' })).toBeVisible()
 }
 
