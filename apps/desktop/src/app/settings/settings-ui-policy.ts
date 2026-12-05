@@ -211,8 +211,11 @@ export function isSettingsViewVisible(view: SettingsView): boolean {
   return true
 }
 
-/** Layout v2: glass rail only; intensity 12–15 keeps primary/secondary ≥ contrast. */
-const LOCKED_GLASS_INTENSITY = 14
+/**
+ * Layout v3 F2: glass rail intensity (keep = 100 − intensity in glassSurfaceKeep).
+ * Start at 75; OS-composited contrast (screencapture) picks the highest pass.
+ */
+const LOCKED_GLASS_INTENSITY = 75
 
 function lockedTranslucencyValues(): TranslucencyValues {
   return {
