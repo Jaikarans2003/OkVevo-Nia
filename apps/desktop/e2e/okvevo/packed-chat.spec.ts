@@ -226,15 +226,23 @@ test('packed public app chats through the OkVevo mock on one launch', async () =
     expect(specific.plugins?.some(plugin => plugin.cost_tier)).toBeFalsy()
 
     // Layout v3 F4: invoke sidebar Bots button handler (see packed-signin-chat).
-    await page.locator('[data-tour="sidebar-nav-bots"]').evaluateAll(els => {
-      const buttons = els.map(el => el.closest('button')).filter((b): b is HTMLButtonElement => Boolean(b))
-      const laidOut = buttons.find(b => b.getClientRects().length > 0)
-      const btn = laidOut ?? buttons[0]
+    async function openBots() {
+      const newBot = page.getByRole('button', { name: 'New bot or group chat' })
 
-      if (!btn) {throw new Error('sidebar-nav-bots: no button ancestor')}
-      btn.click()
-    })
-    await expect(page.getByRole('button', { name: 'New bot or group chat' })).toBeVisible({ timeout: 30_000 })
+      if (await newBot.isVisible().catch(() => false)) {return}
+
+      await page.locator('[data-tour="sidebar-nav-bots"]').evaluateAll(els => {
+        const buttons = els.map(el => el.closest('button')).filter((b): b is HTMLButtonElement => Boolean(b))
+        const laidOut = buttons.find(b => b.getClientRects().length > 0)
+        const btn = laidOut ?? buttons[0]
+
+        if (!btn) {throw new Error('sidebar-nav-bots: no button ancestor')}
+        btn.click()
+      })
+      await expect(newBot).toBeVisible({ timeout: 30_000 })
+    }
+
+    await openBots()
 
     async function createBot(slug: string, title: string) {
       await page.getByRole('button', { name: 'New bot or group chat' }).click()
@@ -278,7 +286,7 @@ test('packed public app chats through the OkVevo mock on one launch', async () =
     await expect(page.getByText('Please sign in again')).toHaveCount(0)
     await shot(page, 'bot-after-expiry.png')
 
-    await bots.click()
+    await openBots()
     await createBot('e2etwo', 'E2E Two')
     await page.getByRole('button', { name: 'New bot or group chat' }).click()
     await page.getByRole('menuitem', { name: 'New Group Chat' }).click()
