@@ -52,13 +52,25 @@ test.describe('Layout v2', () => {
       expect(radii.endStart).not.toBe('0px')
       expect(radii.sashHover).not.toMatch(/#ff6d1f|#ff6f20/i)
 
+      // 5.1 elevated opaque card (pane-id)
+      const card = await main.evaluate(el => {
+        const s = getComputedStyle(el)
+
+        return { bg: s.backgroundColor, z: s.zIndex, border: s.borderTopWidth }
+      })
+
+      expect(card.border).not.toBe('0px')
+      expect(card.z === 'auto' || Number(card.z) >= 1).toBe(true)
+
       // L3: left = sidebar + account + settings; right = HUD + right-sidebar (no layout/flip).
       const left = await page.locator('[data-titlebar-cluster="left"] button').evaluateAll(els =>
         els.map(e => (e.getAttribute('aria-label') || e.textContent || '').toLowerCase())
       )
+
       const right = await page.locator('[data-titlebar-cluster="right"] button').evaluateAll(els =>
         els.map(e => (e.getAttribute('aria-label') || e.textContent || '').toLowerCase())
       )
+
       const blob = [...left, ...right].join(' ')
 
       expect(blob).not.toMatch(/layout editor|flip pane/)
