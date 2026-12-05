@@ -7,8 +7,10 @@
  * the layout tree is deferred via queueMicrotask because policy runs at
  * main.tsx before the default tree is declared in controller.
  */
+import { setTerminalTakeover } from '@/app/right-sidebar/store'
 import { $layoutEditMode } from '@/components/pane-shell/edit-mode'
 import { hasDeclaredDefaultTree, resetLayoutTree } from '@/components/pane-shell/tree/store'
+import { setFileBrowserOpen } from '@/store/layout'
 import { $petInfo, setPetInfo } from '@/store/pet'
 import { $petGallery } from '@/store/pet-gallery'
 
@@ -27,6 +29,9 @@ $layoutEditMode.listen(value => {
 queueMicrotask(() => {
   if (hasDeclaredDefaultTree()) {
     resetLayoutTree()
+    // F5: match applyLockedDesktopPrefs — right panel + terminal stay closed after boot reset.
+    setFileBrowserOpen(false)
+    setTerminalTakeover(false)
   }
 })
 

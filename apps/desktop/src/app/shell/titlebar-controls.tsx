@@ -399,11 +399,19 @@ export function TitlebarControls({ leftTools = [], tools = [], onOpenSettings }:
     !layoutLocked && appActionsSide === 'right' ? systemToolsForLeft.filter(visibleTool) : []
   const visiblePaneTools = tools.filter(visibleTool)
 
+  // F5: under layout lock, right-sidebar toggle shows in Simple and Advanced
+  // (bypass advanced tier). HUD stays Advanced-only via visibleTool.
   const visibleRightFixedTools = (
     layoutLocked
       ? [hudTool, rightSidebarTool].filter((tool): tool is TitlebarTool => Boolean(tool))
       : [flipTool, rightSidebarTool]
-  ).filter(visibleTool)
+  ).filter(tool => {
+    if (layoutLocked && tool.id === 'right-sidebar') {
+      return !tool.hidden
+    }
+
+    return visibleTool(tool)
+  })
 
   return (
     <>

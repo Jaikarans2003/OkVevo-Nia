@@ -282,7 +282,7 @@ corresponding list **exactly**.
 - `apps/desktop/src/app/settings/helpers.test.ts`
 - `apps/desktop/src/app/settings/index.tsx` — P7.2 micro edit: `data-slot=settings-page` + `data-settings-tab`; shell waived
 - `apps/desktop/src/app/settings/model-settings.tsx`
-- `apps/desktop/src/app/settings/okvevo-locked-prefs.ts`
+- `apps/desktop/src/app/settings/okvevo-locked-prefs.ts` — Layout v3 F5: after resetLayoutTree close right panel + terminal takeover
 - `apps/desktop/src/app/settings/providers-settings.test.tsx`
 - `apps/desktop/src/app/settings/settings-search.test.ts`
 - `apps/desktop/src/app/settings/settings-search.ts`
@@ -292,7 +292,7 @@ corresponding list **exactly**.
 - `apps/desktop/src/app/shell/model-catalog-menu.test.tsx`
 - `apps/desktop/src/app/shell/model-catalog-menu.tsx`
 - `apps/desktop/src/app/shell/model-menu-panel.tsx` — Addendum 3 waived shell: theme via CSS token remap
-- `apps/desktop/src/app/shell/titlebar-controls.tsx` — P7.3 micro edit: `tour: 'sign-in'` on OkVevo auth tool; shell waived
+- `apps/desktop/src/app/shell/titlebar-controls.tsx` — P7.3 micro edit: `tour: 'sign-in'` on OkVevo auth tool; Layout v3 F5 right-sidebar toggle under layout lock in both modes
 - `apps/desktop/src/app/shell/titlebar.ts`
 - `apps/desktop/src/components/assistant-ui/thread/assistant-message.test.tsx`
 - `apps/desktop/src/components/assistant-ui/thread/assistant-message.tsx`
@@ -638,7 +638,8 @@ corresponding list **exactly**.
 - `apps/desktop/src/app/capabilities/catalog/catalog-card.tsx` — P8/P9 brand leaf (OkVevo catalog chrome)
 - `apps/desktop/src/app/capabilities/catalog/catalog-filter-bar.tsx` — P8/P9 brand leaf (OkVevo catalog chrome)
 - `apps/desktop/src/app/capabilities/catalog/catalog-list-row.tsx` — P8/P9 brand leaf (OkVevo catalog chrome)
-- `apps/desktop/src/app/chat/sidebar/index.tsx` — Layout v2 Sessions|Bots pills + statusbar rail footer mount
+- `apps/desktop/src/app/chat/sidebar/index.tsx` — Layout v2 statusbar rail footer; Layout v3 F4 Bots row → revealTreePane('hermes-bots:pane') (strip CSS-hidden)
+- `apps/desktop/src/plugins/hermes-bots/roster-pane-toolbar.tsx` — Layout v3 F4 Sessions button → revealTreePane('sessions') (only allowed new upstream lines with sidebar Bots row)
 - `apps/desktop/src/app/chat/sidebar/profile-switcher.tsx` — P9.5 Add/Import profile hit target ≥ 24×24
 - `apps/desktop/src/app/contrib/controller.tsx` — Layout v2 titlebar cluster + $okvevoLayoutLock wire
 - `apps/desktop/src/app/profiles/index.tsx` — P8/P9 brand leaf (profiles surface copy)
