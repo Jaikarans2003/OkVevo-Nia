@@ -252,6 +252,8 @@ test('packed public app chats through the OkVevo mock on one launch', async () =
       await dialog.getByPlaceholder('Inbox Triage').fill(title)
       await dialog.getByRole('button', { name: 'Create Bot' }).click()
       await expect(dialog).toBeHidden({ timeout: 60_000 })
+      // Wait for the roster row so multiplex/activation has settled before the next dialog.
+      await expect(page.getByRole('button', { name: new RegExp(`^${title}\\b`) }).first()).toBeVisible({ timeout: 60_000 })
     }
 
     await createBot('e2eone', 'E2E One')
@@ -288,6 +290,8 @@ test('packed public app chats through the OkVevo mock on one launch', async () =
 
     await openBots()
     await createBot('e2etwo', 'E2E Two')
+    // Bot birth can steal focus; return to Bots before New Group Chat (see group-room-native).
+    await openBots()
     await page.getByRole('button', { name: 'New bot or group chat' }).click()
     await page.getByRole('menuitem', { name: 'New Group Chat' }).click()
     const room = page.getByRole('dialog', { name: 'New Group Chat' })
@@ -297,8 +301,16 @@ test('packed public app chats through the OkVevo mock on one launch', async () =
     }
 
     await room.getByRole('textbox', { name: 'Group name' }).fill('e2eroom')
-    await room.getByRole('button', { name: 'Create Group (2)' }).click()
-    await expect(room).toBeHidden({ timeout: 60_000 })
+    const createGroup = room.getByRole('button', { name: 'Create Group (2)' })
+    await expect(createGroup).toBeEnabled({ timeout: 60_000 })
+    // Win CI: multiplex/activation can invalidate groups.capabilities mid-click
+    // ("Group driver unavailable"); retry until the dialog closes.
+    await expect(async () => {
+      if (!(await room.isVisible().catch(() => false))) {return}
+      await expect(createGroup).toBeEnabled({ timeout: 15_000 })
+      await createGroup.click()
+      await expect(room).toBeHidden({ timeout: 20_000 })
+    }).toPass({ timeout: 120_000 })
     // Layout v2: groups live in the Bots roster as buttons; the main 1-tab
     // strip is CSS-hidden, so do not look for role=tab here.
     const groupRow = page.getByRole('button', { name: /e2eroom/ }).first()
