@@ -988,16 +988,26 @@ export function BillingSettings() {
   // Public OkVevo: OkVevo listener only. Hermes/Nous billing stays on the internal channel.
   if (!isByokChromeVisible()) {
     return (
-      <SettingsContent>
-        <BillingHeader />
-        <OkvevoAccountChrome />
-      </SettingsContent>
+      <div data-slot="settings-billing">
+        <SettingsContent>
+          <BillingHeader />
+          <OkvevoAccountChrome />
+        </SettingsContent>
+      </div>
     )
   }
 
   if (import.meta.env.DEV) {
-    return <BillingSettingsWithDevFixtures />
+    return (
+      <div data-slot="settings-billing">
+        <BillingSettingsWithDevFixtures />
+      </div>
+    )
   }
 
-  return <BillingSettingsContent />
+  return (
+    <div data-slot="settings-billing">
+      <BillingSettingsContent />
+    </div>
+  )
 }

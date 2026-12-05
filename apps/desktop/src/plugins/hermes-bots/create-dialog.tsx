@@ -23,6 +23,7 @@ import {
   GlyphSpinner,
   host,
   Input,
+  provisionOkvevoProfile,
   queryClient,
   RowButton,
   SearchField,
@@ -38,8 +39,6 @@ import {
   useValue
 } from '@hermes/plugin-sdk'
 import { useEffect, useRef, useState } from 'react'
-
-import { provisionOkvevoProfile } from '@/lib/okvevo-provision'
 
 import { avatarColor, blobatarSvg, botAppearance, BotFace } from './avatar'
 import { isBackfilledFacePng } from './avatar-image'

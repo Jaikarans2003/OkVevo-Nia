@@ -29,6 +29,8 @@ is_owned() {
     PRE-LIVE-BACKLOG.md) return 0 ;;
     ENVIRONMENT.md) return 0 ;;
     package-lock.json) return 0 ;;
+    # KEEP-PATCH: time-boxed min-release-age-exclude for open-bot-avatar@0.5.2 (see PATCHES Active).
+    .npmrc) return 0 ;;
     # One-line KEEP-PATCH: extends scripts/okvevo/lefthook.yml (brand gates).
     lefthook.yml) return 0 ;;
     # KEEP-PATCH: async auxiliary rebuild keeps the portal org header.
@@ -150,3 +152,6 @@ if failed:
     raise SystemExit(1)
 print(f"No upstream drift vs {tag} outside OkVevo-owned paths.")
 PY
+
+# Vite override SHA ledger + okvevo import gate (judge check 9, automated half).
+node "$ROOT/scripts/okvevo/check_overrides.mjs" --tag "$TAG"

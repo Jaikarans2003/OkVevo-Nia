@@ -674,6 +674,8 @@ function MarkdownTextSurface({
   textDirection
 }: MarkdownTextSurfaceProps) {
   const { status, text } = useMessagePartText()
+  // Path paint for prose is via remarkDisplayPaths (composed in remark-soft-breaks
+  // override). Code fences / links stay raw. TextMessagePartProvider stays raw.
   // List/quote boxes resolve from content under Auto (see the ul/ol/blockquote
   // notes below); an explicit choice replaces that vote rather than nesting it.
   const boxDir = textDirection ?? 'auto'
