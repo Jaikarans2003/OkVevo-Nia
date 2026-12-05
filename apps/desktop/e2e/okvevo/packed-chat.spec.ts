@@ -225,8 +225,8 @@ test('packed public app chats through the OkVevo mock on one launch', async () =
     expect(specific.model).toBe('openai/gpt-4o-mini')
     expect(specific.plugins?.some(plugin => plugin.cost_tier)).toBeFalsy()
 
-    const bots = page.getByRole('button', { name: 'Bots', exact: true }).or(page.getByRole('tab', { name: 'Bots', exact: true })).first()
-    await bots.click()
+    // Layout v3 F4: Sessions|Bots strip is CSS-hidden; open via sidebar Bots row.
+    await page.locator('[data-tour="sidebar-nav-bots"]').first().click()
     await expect(page.getByRole('button', { name: 'New bot or group chat' })).toBeVisible()
 
     async function createBot(slug: string, title: string) {

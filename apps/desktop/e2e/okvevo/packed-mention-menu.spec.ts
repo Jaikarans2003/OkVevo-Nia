@@ -86,8 +86,9 @@ async function expectOkvevoMentionMenu(page: Page, label: string) {
   assertSettledOkvevoMentionText(await listbox.innerText(), label)
 }
 
+// Layout v3 F4: Sessions|Bots strip is CSS-hidden; open via sidebar Bots row.
 async function openBots(page: Page) {
-  await page.getByRole('button', { name: 'Bots', exact: true }).or(page.getByRole('tab', { name: 'Bots', exact: true })).first().click()
+  await page.locator('[data-tour="sidebar-nav-bots"]').first().click()
   await expect(page.getByRole('button', { name: 'New bot or group chat' })).toBeVisible()
 }
 

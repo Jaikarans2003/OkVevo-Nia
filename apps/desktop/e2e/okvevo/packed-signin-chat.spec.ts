@@ -105,9 +105,10 @@ function expectOkvevoIdentity(calls: ChatCall[], text: string, what: string) {
   expect(sent.some(body => body.includes('hermes-agent.nousresearch.com')), `${what}: upstream help guidance leaked`).toBe(false)
 }
 
-// Same Bots selectors as upstream's e2e/group-room-native.spec.ts.
+// Layout v3 F4: Sessions|Bots strip is CSS-hidden; open via sidebar Bots row
+// (data-tour marker — never a bare "Bots" role that can miss the strip).
 async function openBots(page: Page) {
-  await page.getByRole('button', { name: 'Bots', exact: true }).or(page.getByRole('tab', { name: 'Bots', exact: true })).first().click()
+  await page.locator('[data-tour="sidebar-nav-bots"]').first().click()
   await expect(page.getByRole('button', { name: 'New bot or group chat' })).toBeVisible()
 }
 
