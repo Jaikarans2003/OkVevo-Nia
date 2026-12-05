@@ -1,8 +1,8 @@
 # Layout v3 merge drill vs `v0.23.5`
 
-Date: 2026-12-05. Tip: `58b3d3aabc`. Method: `git merge-tree --write-tree --messages v0.23.5 HEAD`.
+Date: 2026-12-05. Tip: `d2f4bc0936`. Method: `git merge-tree --write-tree --messages v0.23.5 HEAD`.
 
-| Metric | R1 | Layout v3 final |
+| Metric | R1 | Layout v3 CI-fix tip |
 | --- | --- | --- |
 | Conflicted files | **20** | **23** |
 | Hard ≤23 | PASS | **PASS** |
@@ -29,11 +29,13 @@ apps/desktop/src/plugins/hermes-bots/create-dialog.tsx
 apps/desktop/src/plugins/hermes-bots/data.ts
 apps/desktop/src/plugins/hermes-bots/i18n.ts
 apps/desktop/src/plugins/hermes-bots/roster-pane-toolbar.tsx
+apps/desktop/src/plugins/hermes-bots/skills-hub-picker.test.tsx
+apps/desktop/src/plugins/hermes-bots/skills-hub.tsx
 apps/desktop/src/sdk/index.ts
 lefthook.yml
-tree.
+package-lock.json
 ```
 
 ## Remediation
 
-Whole-file Vite overrides for sidebar/roster/boot/create **broke the pack build** (relative imports under Rolldown). Kept F4 in upstream. Reset `boot-failure-overlay` to R1 tip to stay at the hard limit.
+F10 no longer uses Vite `@upstream` visual overrides (illegal under `check_overrides` + Rolldown `export *`). BotFace/AvatarPicker are KEEP-PATCH re-exports from `@/okvevo/*`. Boot-failure keeps `displayText` + red-box `data-slot` in a merge-clean shape vs v0.23.5.
