@@ -332,7 +332,7 @@ corresponding list **exactly**.
 - `apps/desktop/src/okvevo/overrides/app/settings/primitives.tsx` — P5.3 ListRow + settings primitives
 - `apps/desktop/src/components/free-tier/sign-in-dialog.tsx` — P7.3 micro edit: `data-sign-in-dialog` on DialogContent; shell waived
 - `apps/desktop/src/components/free-tier/notice-strip.tsx` — P7.3 micro edit: `data-slot=sign-in-notice`; shell waived
-- `apps/desktop/src/components/gateway-connecting-overlay.tsx` — P7.4 micro edit: `data-slot=boot-connecting`; shell waived
+- `apps/desktop/src/components/gateway-connecting-overlay.tsx` — P7.4 + Layout v3 F1: `data-slot=boot-connecting`; splash uses intro `<picture>` GIF/still + visually hidden `Connecting…` (no DecodeText)
 - `apps/desktop/src/components/desktop-install-overlay.tsx`
 - `apps/desktop/src/components/onboarding/index.tsx`
 - `apps/desktop/src/lib/boot-failure.ts` — OkVevo wordmark and heading on the v0.23.0 load-failure screen
