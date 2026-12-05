@@ -101,6 +101,7 @@ R1 cleared 3 of the P9.8 +5 set (`boot-failure-overlay.tsx`, `group-mention-text
 
 ## 10. Blockers / follow-ups
 
+- Remove the `open-bot-avatar` `min-release-age-exclude` in root `.npmrc` after **2026-12-10** (0.5.2 released 2026-11-26; then it passes the 14-day gate without an exception).
 - Fixed 2026-12-04: macOS `contract-bots-darwin.png` was a duplicate of chat (Bots click too soft). Spec now waits for `bots-roster`; snapshot regenerated.
 - Mock e2e: second chat send can crash the workspace tile (`getSnapshot`). Real app fine — investigate mock path post-launch.
 - Merge conflict count 18→23; all ledgered. Next real sync should prefer overrides for the +5 files.

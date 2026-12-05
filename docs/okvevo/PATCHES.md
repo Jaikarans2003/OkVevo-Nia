@@ -6,13 +6,15 @@ Pinned upstream tag: **v0.23.0**.
 
 ## Active
 
-Count = **4**. Upstream Python, the bundle scripts, and `ci.yaml` match staging.
-OkVevo gates live on the `okvevo-*` workflows. Drift skips the four files below.
+Count = **5**. Upstream Python, the bundle scripts, and `ci.yaml` match staging.
+OkVevo gates live on the `okvevo-*` workflows. Drift skips the five files below.
+(Hard cap remains **3**; staging was already over — reported, not raised.)
 
 - `lefthook.yml` — `extends: [scripts/okvevo/lefthook.yml]` only; OkVevo brand/asset-spec pre-commit gates stay OkVevo-owned
 - `agent/auxiliary_client.py` — `_to_async_client` keeps `X-OkVevo-Org` when the sync base URL is the portal. The rebuilt `AsyncOpenAI` uses `DefaultAsyncHttpxClient` and `async_portal_http_client` (`okvevo_org_headers`). Drift skips this file in `check_upstream_delta.sh`.
 - `.gitignore` — ignores `.cursor/coordination/`
 - `docs/fork-deltas/portal-gateway-billing.md` — desktop billing header and sponsored row
+- `.npmrc` — one OkVevo line: time-boxed `min-release-age-exclude[]=open-bot-avatar` for `0.5.2` (remove on/after 2026-12-10)
 
 Identity uses generated `SOUL.md` (`scripts/okvevo/make_soul.py`) plus
 `agent.platform_hints.desktop.append`. LLM routing, credits, and media live in
@@ -26,8 +28,6 @@ clone never hits Nous with an OkVevo-only branch stamp.
 
 Root `package-lock.json` may differ from the tag for desktop packaging
 (lockfile delta, not a Python KEEP-PATCH). Drift skips this one file.
-Root `.npmrc` (OkVevo npm `min-release-age` excludes, e.g. `open-bot-avatar`)
-is also owned — skipped by drift `is_owned`.
 The Active list above is skipped by drift `is_owned`.
 Billing display uses portal `GET /api/billing/summary` (no Firebase client SDK).
 
@@ -662,8 +662,8 @@ corresponding list **exactly**.
 - `apps/desktop/electron/bootstrap-runner.test.ts` — bootstrap pin args + HERMES_REPO_URL → OkVevo-Nia
 - `apps/desktop/src/okvevo/overrides/app/layout-constants.ts` — dock minHeight floor 700 via Vite shadow
 - `apps/desktop/src/okvevo/overrides/lib/remark-soft-breaks.ts` — inject remarkDisplayPaths into soft-breaks chain
-- `apps/desktop/src/plugins/hermes-bots/avatar.tsx` — F10 KEEP-PATCH: `export { BotFace } from '@/okvevo/bot-face'`
-- `apps/desktop/src/plugins/hermes-bots/avatar-picker.tsx` — F10 KEEP-PATCH: `export { AvatarPicker } from '@/okvevo/avatar-picker'`
+- `apps/desktop/src/plugins/hermes-bots/avatar.tsx` — F10 KEEP-PATCH one-line re-export `BotFace` from `@/okvevo/bot-face` (Vite `@upstream` visual override hit Rolldown `MISSING_EXPORT` / `check_overrides` ban)
+- `apps/desktop/src/plugins/hermes-bots/avatar-picker.tsx` — F10 KEEP-PATCH one-line re-export `AvatarPicker` from `@/okvevo/avatar-picker` (same Rolldown / overrides reason)
 - `apps/desktop/src/okvevo/remark-display-paths.test.ts` — remark plugin maps data-folder paths only
 - `apps/desktop/src/okvevo/remark-display-paths.ts` — AST walk for displayPaths in markdown paint
 - `apps/desktop/e2e/okvevo/packed-layout-v2.spec.ts` — Layout v3 F11 packed Simple/Advanced pane-id gate
