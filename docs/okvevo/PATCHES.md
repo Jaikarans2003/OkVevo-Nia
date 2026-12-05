@@ -85,7 +85,14 @@ to `apps/desktop/src/`. Empty until Phase 4+ lands real overrides.
 - `components/chat/wordmark.tsx` — blob `6be1230e8c3795898b227d3f0ed0c9f50cb61afe`
 - `app/layout-constants.ts` — blob `60249b3925914c8f1a758f1115fef7fb66fb9b5b`
 - `lib/remark-soft-breaks.ts` — blob `c4a17a90789695681521aec880c0f97033810836`
+- `plugins/hermes-bots/avatar.tsx` — blob `c4e0cea5ec37240bc304428f520a779065712ad9` (Layout v3 F10: re-export + OkVevo BotFace)
+- `plugins/hermes-bots/avatar-picker.tsx` — blob `f0f8772ad529892b5b2713dfac3ea6ce2c50db9e` (Layout v3 F10: re-export + OkVevo AvatarPicker)
 <!-- /okvevo-overrides -->
+
+## Dependencies (sync)
+
+- `open-bot-avatar@0.5.2` (exact pin) lives in `apps/desktop/package.json`.
+- On a sync conflict in `package.json` or `package-lock.json`, take upstream’s files, re-add only the OkVevo lines listed here, then run `npm install` to regenerate the lockfile. **Never** hand-merge the lockfile.
 
 ## UI/packaging deltas
 
