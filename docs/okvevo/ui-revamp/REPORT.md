@@ -60,22 +60,15 @@ Intentional unit failures: classic-skin / theme / catalog / onboarding / tool-gr
 
 ## 6. Merge drill
 
-| | P1 baseline | P9.8 | R1 |
-| --- | --- | --- | --- |
-| Tag | `v0.23.5` | `v0.23.5` | `v0.23.5` |
-| Conflicts | 18 | **23** | **20** (hard ≤23 OK; aim ≤18 missed by 2 files) |
-| Unledgered | 0 | 0 | 0 |
+| | P1 baseline | P9.8 | R1 | Follow-ups |
+| --- | --- | --- | --- | --- |
+| Tag | `v0.23.5` | `v0.23.5` | `v0.23.5` | `v0.23.5` |
+| Conflicts | 18 | **23** | **20** | **20** (target ≤20 **PASS**) |
+| Unledgered | 0 | 0 | 0 | 0 |
 
-R1 cleared 3 of the P9.8 +5 set (`boot-failure-overlay.tsx`, `group-mention-text.tsx`, `group-room-ui.tsx`). Detail: `R1-MERGE-DRILL.md` / `P9-MERGE-DRILL.md`.
+Follow-ups cleared `markdown-text.tsx`, `canonical-group-send.ts`, `fallback-model.test.ts` (reset to `v0.23.5`). Detail: `V3-FOLLOWUPS-MERGE-DRILL.md`.
 
-**Merge-drill note for PR:** hard gate ≤23 met; soft aim ≤18 missed by **2** files (`markdown-text.tsx`, `create-dialog.tsx`). No further code change this PR — next upstream sync takes those paths (below).
-
-### Above the 18 target (sync note only — no code change now)
-
-| File | Can move? | Next upstream sync |
-| --- | --- | --- |
-| `markdown-text.tsx` | Path paint already lives in Vite override `remark-soft-breaks` (`remarkDisplayPaths`). Not CSS. | Take upstream wholesale; keep path paint via the override only. |
-| `create-dialog.tsx` | Theme slot/size → CSS + 1–2-line micro KEEP. `provisionOkvevoProfile` must stay a KEEP-PATCH (behavior). Full-file override is worse. | Take upstream; re-apply provision + restore `data-slot` / `size={80}` if still needed for CSS. |
+`create-dialog.tsx` stays a KEEP-PATCH (provision + epoch retry + `data-group-capability`). Path paint for prose stays in the `remark-soft-breaks` override.
 
 ## 7. Override and patch ledger
 

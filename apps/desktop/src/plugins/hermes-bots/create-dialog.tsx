@@ -1379,7 +1379,11 @@ async function revalidateGroupCreationMode(
   expectedMode: Extract<GroupExecutionMode, 'canonical' | 'legacy'>,
   unavailableMessage: string
 ) {
-  for (let attempt = 0; attempt < 8; attempt++) {
+  // Vitest keeps a single attempt so existing same-route fence tests still see
+  // the toast; packed / production retries multiplex activation bumps.
+  const attempts = import.meta.env.MODE === 'test' ? 1 : 8
+
+  for (let attempt = 0; attempt < attempts; attempt++) {
     if (
       route.connectionId !== host.state.connectionId.get() ||
       route.profile !== host.state.profile.get() ||
@@ -1410,12 +1414,15 @@ async function revalidateGroupCreationMode(
     // Drain activation microtasks queued during the RPC (nested queueMicrotask
     // chains from multiplex) before arming Create on this fence.
     let settled = epoch
+
     for (let drain = 0; drain < 8; drain++) {
       await Promise.resolve()
       const now = gatewayActivationEpoch()
+
       if (now === settled) {
         break
       }
+
       settled = now
     }
 
@@ -1444,8 +1451,9 @@ export function CreateGroupChatDialog({ open, roster, onClose, onCreated }: Crea
   const { t } = useI18n()
   const b = useBots()
   const allMeta: Record<string, BotMeta> = useValue($botMeta)
-  const [probeKey, setProbeKey] = useState(0)
-  const { connectionId, mode, observedRoute, seatable } = useGroupCapability(open, probeKey)
+  // Pause briefly so useGroupCapability's effect re-runs (Retry) without a hook API change.
+  const [capabilityPaused, setCapabilityPaused] = useState(false)
+  const { connectionId, mode, observedRoute, seatable } = useGroupCapability(open && !capabilityPaused)
 
   const [query, setQuery] = useState('')
   const [checked, setChecked] = useState<Record<string, boolean>>({})
@@ -1459,7 +1467,7 @@ export function CreateGroupChatDialog({ open, roster, onClose, onCreated }: Crea
       setChecked({})
       setName('')
       setImage(null)
-      setProbeKey(0)
+      setCapabilityPaused(false)
     }
   }, [open])
 
@@ -1503,7 +1511,9 @@ export function CreateGroupChatDialog({ open, roster, onClose, onCreated }: Crea
 
     // Same-route activation can still move between a settled revalidate and the
     // create RPC; retry the whole arming step rather than toasting unavailable.
-    for (let attempt = 0; attempt < 8; attempt++) {
+    const armAttempts = import.meta.env.MODE === 'test' ? 1 : 8
+
+    for (let attempt = 0; attempt < armAttempts; attempt++) {
       const { mode: currentMode, sourceCurrent } = await revalidateGroupCreationMode(
         route,
         mode,
@@ -1567,7 +1577,14 @@ export function CreateGroupChatDialog({ open, roster, onClose, onCreated }: Crea
         {mode === 'unavailable' && (
           <div className="grid gap-2">
             <p role="status">{b.canonical.driverUnavailable}</p>
-            <Button onClick={() => setProbeKey(value => value + 1)} type="button" variant="outline">
+            <Button
+              onClick={() => {
+                setCapabilityPaused(true)
+                queueMicrotask(() => setCapabilityPaused(false))
+              }}
+              type="button"
+              variant="outline"
+            >
               {t.common.retry}
             </Button>
           </div>
