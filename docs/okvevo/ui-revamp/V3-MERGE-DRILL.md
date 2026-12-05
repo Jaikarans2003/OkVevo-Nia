@@ -2,12 +2,12 @@
 
 Date: 2026-12-05. Method: throwaway detached worktree / `git merge-tree --write-tree --messages v0.23.5 <tip>`, abort.
 
-| Metric | R1 | Layout v3 (F10 tip) | After F4+boot+create → overrides |
+| Metric | R1 | Layout v3 (F10 tip) | After F4+boot+create → overrides (`ad0eb923`) |
 | --- | --- | --- | --- |
 | Tag | `v0.23.5` | `v0.23.5` | `v0.23.5` |
-| Conflicted files | **20** | **24** | **≤20** (verify on commit) |
-| Hard ≤23 | PASS | FAIL | PASS |
-| Target ≤20 | PASS | FAIL | PASS (after override move) |
+| Conflicted files | **20** | **24** | **20** |
+| Hard ≤23 | PASS | FAIL | **PASS** |
+| Target ≤20 | PASS | FAIL | **PASS** |
 
 ## Remediation (plan: move increases to CSS/override)
 
