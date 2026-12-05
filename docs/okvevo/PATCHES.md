@@ -20,8 +20,9 @@ Identity uses generated `SOUL.md` (`scripts/okvevo/make_soul.py`) plus
 
 `install_script.rs` is **not** patched. Customer packs should use
 `HERMES_DESKTOP_VARIANT=bundled` (agent-payload in extraResources) instead of
-a first-run clone. Unpackaged/dev `bootstrap-runner.ts` still swaps the GitHub
-URL to `Jaikarans2003/OkVevo-Nia`.
+a first-run clone. `bootstrap-runner.ts` `installerEnv` sets
+`HERMES_REPO_URL=https://github.com/Jaikarans2003/OkVevo-Nia.git` so first-run
+clone never hits Nous with an OkVevo-only branch stamp.
 
 Root `package-lock.json` may differ from the tag for desktop packaging
 (lockfile delta, not a Python KEEP-PATCH). Drift skips this one file.
