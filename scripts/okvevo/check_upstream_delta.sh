@@ -29,6 +29,8 @@ is_owned() {
     PRE-LIVE-BACKLOG.md) return 0 ;;
     ENVIRONMENT.md) return 0 ;;
     package-lock.json) return 0 ;;
+    # OkVevo npm engine-strict + min-release-age excludes (e.g. open-bot-avatar pin).
+    .npmrc) return 0 ;;
     # One-line KEEP-PATCH: extends scripts/okvevo/lefthook.yml (brand gates).
     lefthook.yml) return 0 ;;
     # KEEP-PATCH: async auxiliary rebuild keeps the portal org header.

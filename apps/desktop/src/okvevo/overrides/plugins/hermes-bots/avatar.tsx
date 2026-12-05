@@ -1,8 +1,23 @@
 /**
- * Layout v3 F10 — shadow BotFace via open-bot-avatar; keep upstream helpers.
- * Named export after `export *` so OkVevo BotFace wins (plan 5.4).
+ * Layout v3 F10 — OkVevo BotFace via open-bot-avatar; re-export upstream helpers.
+ *
+ * Rolldown does not surface `export * from '@upstream/…'` as named exports to
+ * importers (MISSING_EXPORT in CI pack/baselines). Re-export each symbol
+ * explicitly, then shadow BotFace.
  */
-export * from '@upstream/plugins/hermes-bots/avatar'
+export {
+  AVATAR_PICKER_SHAPES,
+  avatarColor,
+  BLOB_KINDS,
+  blobatarSvg,
+  blobShapeString,
+  botAppearance,
+  defaultShapeFor,
+  isBlobShape,
+  parseBlobShape,
+  startFaceClock,
+  stopFaceClock
+} from '@upstream/plugins/hermes-bots/avatar'
 
-// eslint-disable-next-line perfectionist/sort-exports -- must follow export * to shadow
+// eslint-disable-next-line perfectionist/sort-exports -- must follow upstream re-exports to shadow BotFace
 export { BotFace } from '../../../bot-face'

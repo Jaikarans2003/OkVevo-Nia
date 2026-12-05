@@ -1046,8 +1046,10 @@ export {
   cachedScriptPath,
   cleanInstallerLogLine,
   hasExistingGitCheckout,
+  installerEnv,
   installRefForStamp,
   isPinnedCommit,
+  OKVEVO_REPO_URL,
   // Exposed for testability
   parseStageResult,
   resolveCheckoutHead,

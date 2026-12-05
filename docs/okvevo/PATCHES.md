@@ -26,6 +26,8 @@ clone never hits Nous with an OkVevo-only branch stamp.
 
 Root `package-lock.json` may differ from the tag for desktop packaging
 (lockfile delta, not a Python KEEP-PATCH). Drift skips this one file.
+Root `.npmrc` (OkVevo npm `min-release-age` excludes, e.g. `open-bot-avatar`)
+is also owned — skipped by drift `is_owned`.
 The Active list above is skipped by drift `is_owned`.
 Billing display uses portal `GET /api/billing/summary` (no Firebase client SDK).
 
@@ -654,10 +656,19 @@ corresponding list **exactly**.
 - `apps/desktop/src/i18n/en_catalog.ts` — P9.3d OkVevo catalog English leaf
 - `apps/desktop/src/lib/docs.ts` — P8/P9 docs URL / brand leaf
 - `apps/desktop/src/okvevo/intro-gif.test.ts` — play-once intro GIF ≤5s / no NETSCAPE loop self-check
+- `apps/desktop/src/okvevo/oba-face.ts` — Layout v3 F10 open-bot-avatar encode/decode helpers
+- `apps/desktop/src/okvevo/oba-face.test.ts` — F10 encode/decode self-check
+- `apps/desktop/src/okvevo/bot-face.tsx` — Layout v3 F10 OkVevo BotFace (SVG / mountAvatar)
+- `apps/desktop/src/okvevo/avatar-picker.tsx` — Layout v3 F10 catalog×token picker (no Upload/Generate/Pet)
+- `apps/desktop/e2e/okvevo/v3-evidence-collect.mjs` — Layout v3 packed Simple/Advanced evidence harness
+- `apps/desktop/electron/bootstrap-runner.test.ts` — bootstrap pin args + HERMES_REPO_URL → OkVevo-Nia
 - `apps/desktop/src/okvevo/overrides/app/layout-constants.ts` — dock minHeight floor 700 via Vite shadow
 - `apps/desktop/src/okvevo/overrides/lib/remark-soft-breaks.ts` — inject remarkDisplayPaths into soft-breaks chain
+- `apps/desktop/src/okvevo/overrides/plugins/hermes-bots/avatar.tsx` — F10 Vite shadow; explicit re-exports + OkVevo BotFace
+- `apps/desktop/src/okvevo/overrides/plugins/hermes-bots/avatar-picker.tsx` — F10 Vite shadow; OkVevo AvatarPicker
 - `apps/desktop/src/okvevo/remark-display-paths.test.ts` — remark plugin maps data-folder paths only
 - `apps/desktop/src/okvevo/remark-display-paths.ts` — AST walk for displayPaths in markdown paint
+- `apps/desktop/e2e/okvevo/packed-layout-v2.spec.ts` — Layout v3 F11 packed Simple/Advanced pane-id gate
 <!-- /okvevo-delta:apps/desktop -->
 
 ## Retired

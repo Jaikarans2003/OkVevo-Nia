@@ -52,15 +52,12 @@ test.describe('OkVevo UI contract (public screens)', () => {
 
     test('bots', async () => {
       const page = fixture!.page
-      // Layout v2 Sessions|Bots pills — exact name; wait for roster (soft click left chat).
-      const bots = page
-        .getByRole('button', { name: 'Bots', exact: true })
-        .or(page.getByRole('tab', { name: 'Bots', exact: true }))
-        .or(page.getByText(/^bots$/i))
-        .first()
+      // Layout v3 F4: Sessions|Bots strip is CSS-hidden; open via sidebar Bots row
+      // only (data-tour marker — never a bare "Bots" role that can hit the strip).
+      const bots = page.locator('[data-tour="sidebar-nav-bots"]').first()
 
       await bots.click({ timeout: 15_000 })
-      await page.locator('[data-slot="bots-roster-pane"], [data-slot="bots-roster"]').first().waitFor({
+      await page.locator('[data-slot="bots-roster-pane"]').first().waitFor({
         state: 'visible',
         timeout: 15_000
       })

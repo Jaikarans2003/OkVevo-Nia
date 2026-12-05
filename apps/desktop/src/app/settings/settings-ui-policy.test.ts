@@ -267,7 +267,7 @@ describe('applyLockedDesktopPrefs', () => {
     expect($petInfo.get().enabled).toBe(false)
     expect($petGallery.get()?.enabled).toBe(false)
     expect($translucencyBook.get().mode).toBe(GLASS_SUPPORTED ? 'glass' : 'clear')
-    expect($translucencyBook.get().base.intensity).toBe(GLASS_SUPPORTED ? 14 : 0)
+    expect($translucencyBook.get().base.intensity).toBe(GLASS_SUPPORTED ? 75 : 0)
     expect($translucencyBook.get().base.scope).toBe('sidebar')
     expect($translucencyBook.get().base.material).toMatch(/^(titlebar|under-window)$/)
     expect($okvevoLayoutLock.get()).toBe(true)
