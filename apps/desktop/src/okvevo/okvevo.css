@@ -70,6 +70,8 @@
   --okvevo-surface-hover: #3d3d3d;
   --okvevo-surface-selected: #424242;
   --okvevo-scrim: rgb(0 0 0 / 60%);
+  /* F8: kill orange tab underlines app-wide; selected surfaces use --okvevo-surface-selected. */
+  --pane-tab-active-accent: transparent;
 
   /* —— Text —— */
   --okvevo-text-primary: #e4ddd8;
@@ -184,10 +186,12 @@
   color: var(--okvevo-text-on-accent);
 }
 
-/* Keyboard focus: 2px ring, 2px offset (DESIGN §8). */
-:focus-visible {
-  outline: 2px solid var(--okvevo-focus-ring);
-  outline-offset: 2px;
+/* F7: global keyboard focus lives in @layer base so composer outline-none wins. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--okvevo-focus-ring);
+    outline-offset: 2px;
+  }
 }
 
 /*
@@ -246,7 +250,8 @@
   --conversation-base-line-height: 1.5rem;
   --conversation-turn-gap: 1rem;
   --turn-block-gap: 1.25rem;
-  --dt-user-bubble: color-mix(in srgb, var(--okvevo-surface-raised) 86%, var(--okvevo-accent) 14%);
+  /* F9: neutral user bubble (no orange mix). */
+  --dt-user-bubble: var(--okvevo-surface-raised);
   --dt-user-bubble-border: var(--okvevo-line-subtle);
   --dt-line-height: 1.6;
 }
@@ -263,12 +268,9 @@
   --composer-fill: color-mix(in srgb, var(--okvevo-surface-raised) 92%, transparent);
 }
 
+/* F7: constant light-gray outer border — no accent border on focus. */
 [data-slot='composer-surface'] {
   border-color: var(--okvevo-line-subtle) !important;
-}
-
-[data-slot='composer-surface']:has([data-slot='composer-rich-input']:focus-visible) {
-  border-color: var(--okvevo-accent) !important;
 }
 
 [data-slot='composer-rich-input'] {
@@ -307,11 +309,15 @@
   }
 }
 
-/* Empty-chat wordmark: Ubuntu, not Collapse (styles.css .wordmark). */
+/* Empty-chat wordmark: Ubuntu, Title Case, never clipped (F9). */
 .wordmark {
   font-family: var(--okvevo-font-sans-stack);
   color: var(--okvevo-text-primary);
   mix-blend-mode: normal;
+  text-transform: none;
+  letter-spacing: -0.02em;
+  overflow: visible;
+  white-space: normal;
 }
 
 /*
@@ -1588,8 +1594,15 @@
   overflow: hidden;
 }
 
-/* Main/workspace 1-tab strip hide — F3 widens to all non-sidebar zones. */
-[data-zone-tabstrip]:has([data-tree-tab='workspace']):not(:has([data-tree-tab] ~ [data-tree-tab])) {
+/*
+ * F3: non-sidebar zones with exactly one [data-tree-tab] — hide strip
+ * CONTENTS (tablist), keep drag band / trailing. Count tabs via sibling
+ * tabs OR sibling span.contents wrappers (WorkspaceTabMenu).
+ */
+[data-zone-tabstrip]:not(:has([data-tree-tab='sessions'])):not(:has([data-tree-tab='hermes-bots:pane'])):has(
+    [data-tree-tab]
+  ):not(:has([data-tree-tab] ~ [data-tree-tab])):not(:has(span.contents ~ span.contents))
+  [role='tablist'] {
   visibility: hidden;
 }
 
@@ -1599,35 +1612,10 @@
   outline-offset: 2px;
 }
 
-/* Sessions | Bots strip — pane tabs, not grp-sessions. */
+/* F4: Sessions⇄Bots strip hidden — real entry points are sidebar / roster. */
 [data-zone-tabstrip]:has([data-tree-tab='sessions']),
 [data-zone-tabstrip]:has([data-tree-tab='hermes-bots:pane']) {
-  /* Kill orange underline accent; pill uses selected surface + weight cue. */
-  --pane-tab-active-accent: transparent;
-  --pane-tab-active-bg: var(--okvevo-surface-selected);
-  gap: 4px;
-  padding-inline: 6px;
-  padding-block: 4px;
-}
-
-[data-zone-tabstrip]:has([data-tree-tab='sessions']) [data-slot='pane-tab'],
-[data-zone-tabstrip]:has([data-tree-tab='hermes-bots:pane']) [data-slot='pane-tab'] {
-  border-radius: var(--okvevo-radius-pill);
-  min-height: 24px;
-}
-
-[data-zone-tabstrip]:has([data-tree-tab='sessions']) [data-slot='pane-tab'][data-active='true'],
-[data-zone-tabstrip]:has([data-tree-tab='hermes-bots:pane']) [data-slot='pane-tab'][data-active='true'] {
-  font-weight: 600;
-  color: var(--okvevo-text-primary);
-}
-
-[data-zone-tabstrip]:has([data-tree-tab='sessions']) [data-slot='pane-tab'] .uppercase,
-[data-zone-tabstrip]:has([data-tree-tab='sessions']) [data-slot='pane-tab'] span.uppercase,
-[data-zone-tabstrip]:has([data-tree-tab='hermes-bots:pane']) [data-slot='pane-tab'] .uppercase,
-[data-zone-tabstrip]:has([data-tree-tab='hermes-bots:pane']) [data-slot='pane-tab'] span.uppercase {
-  text-transform: none;
-  letter-spacing: normal;
+  display: none !important;
 }
 
 /* Statusbar lives in the rail footer under Layout v2. */
