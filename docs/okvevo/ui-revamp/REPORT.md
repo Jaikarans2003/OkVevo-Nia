@@ -53,7 +53,7 @@ Pair any `NN-*.png` in both folders. Highlights: new chat / intro, model and sla
 | Fonts | `… ubuntu-fonts.spec.ts` | **5/5** |
 | Accessibility | `… a11y.spec.ts` | **2/2** |
 | Layout v2 | `… layout-v2.spec.ts` | **2/2** (radii/sash + reduced-motion still) |
-| Visual contract | `npm run test:e2e:ui-contract` | Darwin + Win32 regenerated (CI) |
+| Visual contract | `npm run test:e2e:ui-contract` | Darwin + Win32 refreshed from tip CI (`0455e5554d`; L3 + Layout v2 bots/chat) |
 | Packaged | Actions pack on PR #103 tip | See Checks; Win packed-chat e2eroom = button after L2 |
 
 Intentional unit failures: classic-skin / theme / catalog / onboarding / tool-group tests that expect old Hermes paints — see `P9.1-STATIC.md`.
