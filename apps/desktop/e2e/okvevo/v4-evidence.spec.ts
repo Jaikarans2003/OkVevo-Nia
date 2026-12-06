@@ -31,17 +31,16 @@ function logProgress(line: string) {
   fs.appendFileSync(progressPath, `${line}\n`)
 }
 
-async function assertPastSetup(page: Page, target: string) {
-  const body = (await page.locator('body').innerText()).replace(/\s+/g, ' ')
-  expect(body, `setup still visible before ${target}`).not.toContain(SETUP_TEXT)
-  await expect(page.locator(target).first(), `missing target ${target}`).toBeVisible({ timeout: 30_000 })
+async function assertPastSetup(page: Page, label: string, visible: () => Promise<void>) {
+  await expect(page.getByText(SETUP_TEXT), `setup still visible before ${label}`).toHaveCount(0)
+  await visible()
 }
 
-async function shot(page: Page, name: string, target: string) {
-  await assertPastSetup(page, target)
+async function shot(page: Page, name: string, label: string, visible: () => Promise<void>) {
+  await assertPastSetup(page, label, visible)
   const file = path.join(OUT, `${name}.png`)
   await page.screenshot({ path: file, animations: 'disabled', caret: 'hide' })
-  fs.writeFileSync(path.join(OUT, `${name}.ok`), `asserted !${SETUP_TEXT} && ${target}\n`)
+  fs.writeFileSync(path.join(OUT, `${name}.ok`), `asserted !${SETUP_TEXT} && ${label}\n`)
   console.log('wrote', file)
 }
 
@@ -98,27 +97,31 @@ test.describe(`v4 evidence ${PHASE}`, () => {
 
       fs.writeFileSync(path.join(OUT, 'composer-metrics-simple.json'), JSON.stringify(metrics, null, 2))
 
-      await shot(page, 'simple-workspace', '[data-tree-group]:has([data-tree-tab="workspace"])')
-      await shot(page, 'simple-composer', '[data-slot="composer-root"]')
-      await shot(page, 'simple-shell', '[data-slot="sidebar"], [data-sidebar="sidebar"]')
+      const visible = (sel: string) => async () => {
+        await expect(page.locator(sel).first()).toBeVisible({ timeout: 30_000 })
+      }
+
+      await shot(page, 'simple-workspace', 'workspace card', visible('[data-tree-group]:has([data-tree-tab="workspace"])'))
+      await shot(page, 'simple-composer', 'composer', visible('[data-slot="composer-root"]'))
+      await shot(page, 'simple-shell', 'sidebar', visible('[data-slot="sidebar"], [data-sidebar="sidebar"]'))
 
       // G3 footer when statusbar present
       const bar = page.locator('[data-slot="statusbar"]')
 
       if ((await bar.count()) > 0) {
-        await shot(page, 'simple-footer', '[data-slot="statusbar"]')
+        await shot(page, 'simple-footer', 'statusbar', visible('[data-slot="statusbar"]'))
       } else {
         fs.writeFileSync(path.join(OUT, 'simple-footer.skip'), 'statusbar not mounted\n')
       }
 
       // G10 headers
-      await shot(page, 'simple-headers', '[data-slot="sidebar"]')
+      await shot(page, 'simple-headers', 'sidebar headers', visible('[data-slot="sidebar"], [data-sidebar="sidebar"]'))
 
       // B: 30-line draft
       const input = page.locator('[data-slot="composer-rich-input"], [contenteditable="true"]').first()
       await input.click()
       await page.keyboard.type(Array.from({ length: 30 }, (_, i) => `line ${i + 1}`).join('\n'), { delay: 5 })
-      await shot(page, 'simple-composer-30', '[data-slot="composer-root"]')
+      await shot(page, 'simple-composer-30', 'composer 30-line', visible('[data-slot="composer-root"]'))
       // clear
       await page.keyboard.press(process.platform === 'darwin' ? 'Meta+A' : 'Control+A')
       await page.keyboard.press('Backspace')
@@ -128,36 +131,38 @@ test.describe(`v4 evidence ${PHASE}`, () => {
         location.hash = '#/capabilities'
       })
       await page.waitForTimeout(1200)
-      await shot(page, 'simple-capabilities', '[data-slot="capabilities-page"]')
+      await shot(page, 'simple-capabilities', 'capabilities page', visible('[data-slot="capabilities-page"]'))
 
       // Messaging
       await page.evaluate(() => {
         location.hash = '#/messaging'
       })
       await page.waitForTimeout(1200)
-      await shot(page, 'simple-messaging', 'section')
+      await shot(page, 'simple-messaging', 'messaging section', async () => {
+        await expect(page.locator('section').first()).toBeVisible({ timeout: 30_000 })
+      })
 
       // About
       await page.evaluate(() => {
         location.hash = '#/settings/about'
       })
       await page.waitForTimeout(1500)
-      await shot(
-        page,
-        'simple-about',
-        '#setting-field-about\\.updates, [data-slot="settings-page"], text=Company, text=Version'
-      )
+      await shot(page, 'simple-about', 'About Company/Version', async () => {
+        await expect(page.getByText('Company').or(page.getByText('Version')).first()).toBeVisible({
+          timeout: 30_000
+        })
+      })
 
       // Advanced / Terminal
       await page.evaluate(() => {
         location.hash = '#/settings/config'
       })
       await page.waitForTimeout(1500)
-      await shot(
-        page,
-        'simple-advanced',
-        '[data-slot="settings-page"], text=Terminal, text=Execution backend, section'
-      )
+      await shot(page, 'simple-advanced', 'Advanced/Terminal settings', async () => {
+        await expect(
+          page.getByText('Terminal').or(page.getByText('Execution backend')).or(page.locator('section')).first()
+        ).toBeVisible({ timeout: 30_000 })
+      })
 
       // G14 sample — inject tool fixture into a transcript surface if present; else record harness note
       const sample = JSON.parse(
@@ -184,8 +189,8 @@ test.describe(`v4 evidence ${PHASE}`, () => {
         location.hash = '#/'
       })
       await page.waitForTimeout(1200)
-      await shot(page, 'advanced-workspace', '[data-tree-group]:has([data-tree-tab="workspace"])')
-      await shot(page, 'advanced-shell', '[data-slot="sidebar"], [data-sidebar="sidebar"]')
+      await shot(page, 'advanced-workspace', 'advanced workspace', visible('[data-tree-group]:has([data-tree-tab="workspace"])'))
+      await shot(page, 'advanced-shell', 'advanced sidebar', visible('[data-slot="sidebar"], [data-sidebar="sidebar"]'))
 
       // G1 glass note — OS screencapture optional
       fs.writeFileSync(
