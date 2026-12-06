@@ -32,7 +32,7 @@ import { capitalize, firstStringField, normalize } from '@/lib/text'
 import { CONNECTION_CARD_KEY, isCardTool, isFileEditTool, isSilentTool } from '@/lib/tool-render-class'
 import { envelopeErrorText, toolResultRecord } from '@/lib/tool-result-metadata'
 import { extractToolErrorMessage, formatToolResultSummary } from '@/lib/tool-result-summary'
-import { plainToolLabel } from '@/okvevo/tool-labels'
+import { failedToolLabel, plainToolLabel } from '@/okvevo/tool-labels'
 
 import { skillActivityTitle } from '../skill-activity'
 
@@ -242,27 +242,27 @@ const PREFIX_META: { icon?: string; labelKey: string; prefix: string; tone: Tool
 ]
 
 function toolMeta(name: string): ToolMeta {
+  // G14: collapsed chrome always uses the signed-off plain label table.
+  const action = titleForTool(name)
+
   if (isToolTitleKey(name)) {
     const meta = TOOL_META[name]
 
     return {
-      done: translateNow(`assistant.tool.titles.${name}.done`),
-      pending: translateNow(`assistant.tool.titles.${name}.pending`),
-      pendingAction: translateNow(`assistant.tool.titles.${name}.pendingAction`),
+      done: action,
+      pending: action,
+      pendingAction: translateNow('assistant.tool.actions.running'),
       icon: meta.icon,
       tone: meta.tone
     }
   }
 
-  const action = titleForTool(name)
   const prefix = PREFIX_META.find(p => name.startsWith(p.prefix))
 
   if (prefix) {
-    const prefixLabel = translateNow(`assistant.tool.prefixes.${prefix.labelKey}`)
-
     return {
-      done: translateNow('assistant.tool.titleTemplates.prefixedDone', prefixLabel, action),
-      pending: translateNow('assistant.tool.titleTemplates.runningPrefixedTool', prefixLabel, action),
+      done: action,
+      pending: action,
       pendingAction: translateNow('assistant.tool.actions.running'),
       icon: prefix.icon,
       tone: prefix.tone
@@ -271,7 +271,7 @@ function toolMeta(name: string): ToolMeta {
 
   return {
     done: action,
-    pending: translateNow('assistant.tool.titleTemplates.runningTool', action),
+    pending: action,
     pendingAction: translateNow('assistant.tool.actions.running'),
     tone: 'default'
   }
@@ -1516,9 +1516,12 @@ export function buildToolView(part: ToolPart, inlineDiff: string): ToolView {
 
   const unavailable = part.result === undefined && part.completedAt !== undefined
 
+  // G14: collapsed chrome is the signed-off plain label only; expanded body stays raw.
   const title = unavailable
     ? translateNow(part.interrupted ? 'assistant.tool.resultInterrupted' : 'assistant.tool.resultUnavailable')
-    : titleParts.title
+    : status === 'error'
+      ? failedToolLabel(part.toolName)
+      : plainToolLabel(part.toolName)
 
   const titleEnriched = title !== baseTitle
   const baseSubtitle = error || toolSubtitle(part, argsRecord, resultRecord)
