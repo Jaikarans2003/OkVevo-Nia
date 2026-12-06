@@ -671,6 +671,41 @@ corresponding list **exactly**.
 - `apps/desktop/src/okvevo/remark-display-paths.test.ts` — remark plugin maps data-folder paths only
 - `apps/desktop/src/okvevo/remark-display-paths.ts` — AST walk for displayPaths in markdown paint
 - `apps/desktop/e2e/okvevo/packed-layout-v2.spec.ts` — Layout v3 F11 packed Simple/Advanced pane-id gate
+- `apps/desktop/e2e/okvevo/fixtures/tool-cards-sample.json` — UI v4.7 G14 recorded tool-card sample (no live AI)
+- `apps/desktop/e2e/okvevo/v4-evidence-collect.mjs` — UI v4 packed BEFORE/AFTER evidence collect harness
+- `apps/desktop/e2e/okvevo/v4-evidence.spec.ts` — UI v4.7 mock-backend asserted evidence suite
+- `apps/desktop/src/app/settings/okvevo-locked-prefs.test.ts` — UI v4 locked-prefs guards unit coverage
+- `apps/desktop/src/okvevo/avatars/gallery/LICENSE` — UI v4 G9 avatar gallery license
+- `apps/desktop/src/okvevo/avatars/gallery/SOURCE.md` — UI v4 G9 avatar gallery provenance
+- `apps/desktop/src/okvevo/avatars/gallery/book.json` — UI v4 G9 avatar shape
+- `apps/desktop/src/okvevo/avatars/gallery/brain.json` — UI v4 G9 avatar shape
+- `apps/desktop/src/okvevo/avatars/gallery/bull.json` — UI v4 G9 avatar shape
+- `apps/desktop/src/okvevo/avatars/gallery/bunny.json` — UI v4 G9 avatar shape
+- `apps/desktop/src/okvevo/avatars/gallery/camera.json` — UI v4 G9 avatar shape
+- `apps/desktop/src/okvevo/avatars/gallery/cat.json` — UI v4 G9 avatar shape
+- `apps/desktop/src/okvevo/avatars/gallery/cloud.json` — UI v4 G9 avatar shape
+- `apps/desktop/src/okvevo/avatars/gallery/colors.json` — UI v4 G9 avatar colour tokens
+- `apps/desktop/src/okvevo/avatars/gallery/egg.json` — UI v4 G9 avatar shape
+- `apps/desktop/src/okvevo/avatars/gallery/ghost.json` — UI v4 G9 avatar shape
+- `apps/desktop/src/okvevo/avatars/gallery/magnifier.json` — UI v4 G9 avatar shape
+- `apps/desktop/src/okvevo/avatars/gallery/paint-brush.json` — UI v4 G9 avatar shape
+- `apps/desktop/src/okvevo/avatars/gallery/palette.json` — UI v4 G9 avatar shape
+- `apps/desktop/src/okvevo/avatars/gallery/rocket.json` — UI v4 G9 avatar shape
+- `apps/desktop/src/okvevo/avatars/gallery/shield.json` — UI v4 G9 avatar shape
+- `apps/desktop/src/okvevo/avatars/gallery/star.json` — UI v4 G9 avatar shape
+- `apps/desktop/src/okvevo/avatars/gallery/witch-hat.json` — UI v4 G9 avatar shape
+- `apps/desktop/src/okvevo/bots-group-epoch-retry.test.tsx` — OkVevo bots group epoch retry unit
+- `apps/desktop/src/okvevo/oba-face.v4.test.ts` — UI v4 G9 materials / picker face unit
+- `apps/desktop/src/okvevo/okvevo-locked-prefs-guards.test.ts` — UI v4 G2/G4/G13 prefs guards
+- `apps/desktop/src/okvevo/okvevo-v4-css.test.ts` — UI v4 CSS contract (glass/footer/composer/about)
+- `apps/desktop/src/okvevo/overrides/api/messaging.test.ts` — UI v4 G6 messaging allowlist unit
+- `apps/desktop/src/okvevo/overrides/api/messaging.ts` — UI v4 G6 channel allowlist override
+- `apps/desktop/src/okvevo/overrides/components/assistant-ui/tool/fallback-model/index.ts` — UI v4 G14 tool fallback labels
+- `apps/desktop/src/okvevo/overrides/components/assistant-ui/tool/run-summary.okvevo.test.ts` — UI v4 G14 run-summary unit
+- `apps/desktop/src/okvevo/overrides/components/assistant-ui/tool/run-summary.ts` — UI v4 G14 run-summary override
+- `apps/desktop/src/okvevo/overrides/components/assistant-ui/tool/skill-activity.ts` — UI v4 G14 skill-activity override
+- `apps/desktop/src/okvevo/tool-labels.test.ts` — UI v4 G14 plain tool labels unit
+- `apps/desktop/src/okvevo/tool-labels.ts` — UI v4 G14 plain-language tool labels
 <!-- /okvevo-delta:apps/desktop -->
 
 ## Retired
