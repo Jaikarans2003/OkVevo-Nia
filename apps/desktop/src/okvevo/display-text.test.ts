@@ -78,10 +78,13 @@ describe('P8.6 / PR103 two-tier display sanitizer', () => {
 
   it('displayText maps paths then brand phrases then standalone words; keeps @hermes', () => {
     expect(displayText('Built on Hermes Agent by Nous Research')).toBe(
-      'Built on OkVevo by OkVevo'
+      'Built on OkVevo agent by OkVevo'
     )
     expect(displayText('Update Hermes')).toBe('Update OkVevo')
-    expect(displayText('hermes-agent docs')).toBe('hermes-agent docs')
+    expect(displayText('hermes-agent docs')).toBe('OkVevo agent docs')
+    expect(displayText('https://github.com/NousResearch/hermes-agent')).toBe(
+      'https://github.com/NousResearch/hermes-agent'
+    )
     expect(displayText('Source + hermes desktop')).toBe('Source + hermes desktop')
     expect(displayText('ping @hermes please')).toBe('ping @hermes please')
     expect(displayText('/Users/demo/.hermes/bin/hermes')).toBe('OkVevo data/bin/hermes')
@@ -110,5 +113,23 @@ describe('P8.6 / PR103 two-tier display sanitizer', () => {
     expect(displayPaths(null)).toBe('')
     expect(displayText('OkVevo data/config.yaml')).toBe('OkVevo data/config.yaml')
     expect(displayText('Hello OkVevo')).toBe('Hello OkVevo')
+  })
+})
+
+
+describe('F7 default bot name / displayText idempotency', () => {
+  const cases: Array<[string, string]> = [
+    ['OkVevo agent', 'OkVevo agent'],
+    ['Hermes Agent', 'OkVevo agent'],
+    ['hermes-agent', 'OkVevo agent'],
+    ['hermes agent', 'OkVevo agent'],
+    ['Hermes agent', 'OkVevo agent']
+  ]
+
+  it.each(cases)('maps %s → %s and is idempotent', (input, expected) => {
+    const once = displayText(input)
+    expect(once).toBe(expected)
+    expect(displayText(once)).toBe(expected)
+    expect(displayText(displayText(once))).toBe(expected)
   })
 })

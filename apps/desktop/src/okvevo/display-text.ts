@@ -78,10 +78,13 @@ export function displayPaths(raw: null | string | undefined, options: DisplayTex
 
 function replaceBrand(text: string): string {
   // Phrases before standalone words so "Nous Research" never becomes "OkVevo Research".
+  // "Hermes Agent" / "hermes-agent" → "OkVevo agent" (product agent name; never collapse to bare OkVevo).
   return text
-    .replace(/\bHermes Agent\b/gi, 'OkVevo')
+    .replace(/\bHermes Agent\b/gi, 'OkVevo agent')
+    // Bare slug only — not inside URLs/paths (`…/hermes-agent`, `github.com/…`).
+    .replace(/(?<![/@.\w])hermes-agent\b/gi, 'OkVevo agent')
     .replace(/\bNous Research\b/gi, 'OkVevo')
-    // Keep wire handle `@hermes`, path segments (`bin/hermes`), repos (`hermes-agent`), hosts.
+    // Keep wire handle `@hermes`, path segments (`bin/hermes`), repo slugs in URLs, hosts.
     .replace(/(?<!@)(?<![/.\\-])\bHermes\b(?!-)/g, 'OkVevo')
     .replace(/(?<!@)(?<![/.\\-])\bNous\b(?!Research)/g, 'OkVevo')
 }
