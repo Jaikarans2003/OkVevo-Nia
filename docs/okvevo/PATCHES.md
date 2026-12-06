@@ -89,6 +89,9 @@ to `apps/desktop/src/`. Empty until Phase 4+ lands real overrides.
 - `app/layout-constants.ts` — blob `60249b3925914c8f1a758f1115fef7fb66fb9b5b`
 - `lib/remark-soft-breaks.ts` — blob `c4a17a90789695681521aec880c0f97033810836`
 - `api/messaging.ts` — blob `f7c17efdf65732736f61028b00aa6603e07e9052` (G6 channel allowlist)
+- `components/assistant-ui/tool/fallback-model/index.ts` — blob `e61d7f57c57547aaaf515aa6a6b4eacdf25f1bbb`
+- `components/assistant-ui/tool/run-summary.ts` — blob `cfdff02d40e6d8de1ff061245aa7a2d2367cac0f`
+- `components/assistant-ui/tool/skill-activity.ts` — blob `4f614381d650de412c07677e0bd213d5e5a5f75d`
 <!-- /okvevo-overrides -->
 
 ## Dependencies (sync)

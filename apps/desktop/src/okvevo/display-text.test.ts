@@ -81,10 +81,14 @@ describe('P8.6 / PR103 two-tier display sanitizer', () => {
       'Built on OkVevo by OkVevo'
     )
     expect(displayText('Update Hermes')).toBe('Update OkVevo')
-    expect(displayText('hermes-agent docs')).toBe('OkVevo docs')
-    expect(displayText('Source + hermes desktop')).toBe('Source + OkVevo desktop')
+    expect(displayText('hermes-agent docs')).toBe('hermes-agent docs')
+    expect(displayText('Source + hermes desktop')).toBe('Source + hermes desktop')
     expect(displayText('ping @hermes please')).toBe('ping @hermes please')
-    expect(displayText('/Users/demo/.hermes/bin/hermes')).toBe('OkVevo data/bin/OkVevo')
+    expect(displayText('/Users/demo/.hermes/bin/hermes')).toBe('OkVevo data/bin/hermes')
+    expect(displayText('https://github.com/NousResearch/hermes-agent')).toBe(
+      'https://github.com/NousResearch/hermes-agent'
+    )
+    expect(displayText('hermes.nousresearch.com/docs')).toBe('hermes.nousresearch.com/docs')
   })
 
   it('never emits OkVevo Research; leaves URLs and HERMES_* env names unchanged', () => {
