@@ -22,4 +22,11 @@ describe('okvevo-locked-prefs layout guards (G2/G4)', () => {
     expect(prefs).toContain('collapseTreePane')
     expect(prefs).toMatch(/SIDE_ACCORDION_PANES[\s\S]*'files'[\s\S]*'terminal'/)
   })
+
+  it('F1 forces Files/Terminal/routines tab strips always for minimise chevrons', () => {
+    expect(prefs).toContain('ensureSideToolTabStrips')
+    expect(prefs).toContain("setTreeGroupTabStrip(group.id, 'always')")
+    expect(prefs).toContain("'files'")
+    expect(prefs).toContain("'terminal'")
+  })
 })

@@ -22,7 +22,8 @@ import {
   collapseTreePane,
   hasDeclaredDefaultTree,
   resetLayoutTree,
-  restoreTreePane
+  restoreTreePane,
+  setTreeGroupTabStrip
 } from '@/components/pane-shell/tree/store'
 import { setFileBrowserOpen, setSidebarOpen } from '@/store/layout'
 import { $petInfo, setPetInfo } from '@/store/pet'
@@ -152,13 +153,34 @@ function installSidePaneAccordion(): () => void {
 trimAdvancedSettingsSurface()
 applyLockedDesktopPrefs()
 
+/** F1: Files is hide-style (not collapse), so a lone zone drops its strip — force always for the chevron. */
+function ensureSideToolTabStrips(): void {
+  const tree = $layoutTree.get()
+
+  if (!tree) {
+    return
+  }
+
+  for (const paneId of ['files', 'terminal', 'hermes-bots:routines'] as const) {
+    const group = findGroupOfPane(tree, paneId)
+
+    if (group && group.tabStrip !== 'always') {
+      setTreeGroupTabStrip(group.id, 'always')
+    }
+  }
+}
+
 const disposeSessionsGuard = installSessionsCollapseGuard()
 const disposeAccordion = installSidePaneAccordion()
+const disposeFilesStrip = $layoutTree.listen(() => {
+  ensureSideToolTabStrips()
+})
 
 if (import.meta.hot) {
   import.meta.hot.dispose(() => {
     disposeSessionsGuard()
     disposeAccordion()
+    disposeFilesStrip()
   })
 }
 
@@ -176,6 +198,7 @@ queueMicrotask(() => {
     // F5: match applyLockedDesktopPrefs — right panel + terminal stay closed after boot reset.
     setFileBrowserOpen(false)
     setTerminalTakeover(false)
+    ensureSideToolTabStrips()
   }
 })
 
