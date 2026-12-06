@@ -1703,6 +1703,55 @@
 [data-tree-group]:has([data-tree-tab='hermes-bots:routines']) [data-zone-tabstrip] button[aria-label] {
   opacity: 1 !important;
 }
+/*
+ * F8: Codex-style frameless card — HUD / right-sidebar cluster anchors to the
+ * elevated card top-right when CSS Anchor Positioning is available. Traffic
+ * lights stay over the glass sidebar (left cluster untouched).
+ */
+@supports (anchor-name: --okvevo-card) {
+  [data-tree-group]:has([data-tree-tab='workspace']),
+  [data-slot='capabilities-page'],
+  [data-slot='bots-routines'],
+  [data-slot='kanban-page'] {
+    anchor-name: --okvevo-card;
+  }
+
+  [data-titlebar-cluster='right'] {
+    position: fixed;
+    position-anchor: --okvevo-card;
+    top: calc(anchor(top) + 8px);
+    right: calc(anchor(right) - 8px);
+    left: auto;
+    bottom: auto;
+  }
+
+  /* Drop the empty titlebar clearance band inside rounded-card page shells. */
+  [data-slot='capabilities-page'] > .shrink-0 > .grid,
+  [data-slot='bots-routines'] > .shrink-0 > .grid,
+  [data-slot='kanban-page'] > .shrink-0 > .grid {
+    padding-top: 2.5rem !important;
+  }
+
+  [data-tree-group]:has([data-tree-tab='workspace']) [data-zone-tabstrip],
+  [data-slot='capabilities-page'] > .shrink-0,
+  [data-slot='bots-routines'] > .shrink-0 {
+    -webkit-app-region: drag;
+  }
+
+  [data-tree-group]:has([data-tree-tab='workspace']) [data-zone-tabstrip] button,
+  [data-tree-group]:has([data-tree-tab='workspace']) [data-zone-tabstrip] input,
+  [data-slot='capabilities-page'] > .shrink-0 button,
+  [data-slot='capabilities-page'] > .shrink-0 input,
+  [data-slot='capabilities-page'] > .shrink-0 [role='tab'],
+  [data-slot='capabilities-page'] > .shrink-0 select,
+  [data-slot='bots-routines'] > .shrink-0 button,
+  [data-slot='bots-routines'] > .shrink-0 input,
+  [data-titlebar-cluster='right'],
+  [data-titlebar-cluster='right'] * {
+    -webkit-app-region: no-drag;
+  }
+}
+
 
 
 /*

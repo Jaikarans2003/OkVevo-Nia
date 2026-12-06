@@ -48,4 +48,11 @@ describe('okvevo.css v4 polish', () => {
     expect(css).toContain("[data-slot='capabilities-page'] > .shrink-0")
     expect(css).toContain('border-bottom-color: transparent !important')
   })
+
+  it('F8 anchors titlebar cluster into the card when supported', () => {
+    expect(css).toContain('@supports (anchor-name: --okvevo-card)')
+    expect(css).toContain('anchor-name: --okvevo-card')
+    expect(css).toContain("[data-titlebar-cluster='right']")
+    expect(css).toContain('position-anchor: --okvevo-card')
+  })
 })
