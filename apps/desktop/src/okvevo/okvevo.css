@@ -1704,6 +1704,16 @@
   border-radius: var(--okvevo-radius-pill);
 }
 
+/* G10: Pinned / Sessions sidebar labels — neutral dot instead of dither noise. */
+[data-slot='sidebar'] .dither,
+[data-sidebar='sidebar'] .dither,
+[data-slot='sidebar'] [data-pane-self-label] .dither,
+[data-sidebar='sidebar'] [data-pane-self-label] .dither {
+  background: var(--okvevo-text-tertiary) !important;
+  border-radius: 50%;
+  background-image: none !important;
+}
+
 /*
  * Layout v3 / 5.1 motion — OkVevo-owned only (transitions-agent@0.12.0 scan).
  * Named properties only; no `transition: all`. Reduced motion → instant.
