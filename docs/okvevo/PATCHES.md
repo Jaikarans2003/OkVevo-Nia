@@ -88,6 +88,7 @@ to `apps/desktop/src/`. Empty until Phase 4+ lands real overrides.
 - `components/chat/wordmark.tsx` — blob `6be1230e8c3795898b227d3f0ed0c9f50cb61afe`
 - `app/layout-constants.ts` — blob `60249b3925914c8f1a758f1115fef7fb66fb9b5b`
 - `lib/remark-soft-breaks.ts` — blob `c4a17a90789695681521aec880c0f97033810836`
+- `api/messaging.ts` — blob `f7c17efdf65732736f61028b00aa6603e07e9052` (G6 channel allowlist)
 <!-- /okvevo-overrides -->
 
 ## Dependencies (sync)
