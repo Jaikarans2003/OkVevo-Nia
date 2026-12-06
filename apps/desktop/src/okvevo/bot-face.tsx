@@ -102,7 +102,7 @@ export function BotFace({
       avatarRef.current?.destroy()
       avatarRef.current = null
     }
-  }, [live, parts.shapeId, fill, mapped.state, mapped.mood, resolvedMaterial])
+  }, [live, parts.shapeId, fill, mapped.state, mapped.mood, resolvedMaterial, still])
 
   if (image) {
     return (
