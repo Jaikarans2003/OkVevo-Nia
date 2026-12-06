@@ -88,10 +88,10 @@ to `apps/desktop/src/`. Empty until Phase 4+ lands real overrides.
 - `components/chat/wordmark.tsx` — blob `6be1230e8c3795898b227d3f0ed0c9f50cb61afe`
 - `app/layout-constants.ts` — blob `60249b3925914c8f1a758f1115fef7fb66fb9b5b`
 - `lib/remark-soft-breaks.ts` — blob `c4a17a90789695681521aec880c0f97033810836`
-- `api/messaging.ts` — blob `f7c17efdf65732736f61028b00aa6603e07e9052` (G6 channel allowlist)
-- `components/assistant-ui/tool/fallback-model/index.ts` — blob `e61d7f57c57547aaaf515aa6a6b4eacdf25f1bbb`
-- `components/assistant-ui/tool/run-summary.ts` — blob `cfdff02d40e6d8de1ff061245aa7a2d2367cac0f`
-- `components/assistant-ui/tool/skill-activity.ts` — blob `4f614381d650de412c07677e0bd213d5e5a5f75d`
+- `api/messaging.ts` — blob `8ac10c38c4583ea8dffacdc9de20fd4201493372`
+- `components/assistant-ui/tool/fallback-model/index.ts` — blob `40356da8b8319b386cb85302735059a369c24fa3`
+- `components/assistant-ui/tool/run-summary.ts` — blob `81e7f2142374f9feb5157335300b4fd3e36026dc`
+- `components/assistant-ui/tool/skill-activity.ts` — blob `891f94730529abc504cd97e59af12b078bc6ebf1`
 <!-- /okvevo-overrides -->
 
 ## Dependencies (sync)

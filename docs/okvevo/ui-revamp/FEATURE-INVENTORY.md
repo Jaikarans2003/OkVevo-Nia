@@ -332,3 +332,9 @@ Public build, darwin, using the e2e fixtures (`setupMockBackend` / `setupNoProvi
 - The exact runtime slash-command list (gateway catalog + skills); C8 is checked by opening the menu, not by matching a fixed list. P1.6 screen `05-slash-menu` shows the list on a mock backend.
 - Command Center sub-panels and preview-webview context menus were not walked line by line.
 - Internal-channel-only surfaces (`OKVEVO_BUILD_CHANNEL=internal`) keep their current visibility; the parity spec runs on public.
+
+
+## Upstream hook PR (later) — UI v4.7
+
+- **G5 Messaging page card:** no stable page-root marker (route attr / ARIA landmark / heading / `:has()` on `ingress-url` is detail-only). Leave Messaging CSS unchanged until `data-slot="messaging-page"` lands upstream.
+- **G12 uninstall trash line:** electron `native_removal_instructions` — leave unchanged this round.

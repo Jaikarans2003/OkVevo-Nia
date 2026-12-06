@@ -1555,6 +1555,7 @@
   font-family: var(--okvevo-font-sans-stack);
 }
 
+
 [data-slot='capabilities-page'] .catalog-section-heading h2,
 [data-slot='capabilities-page'] .catalog-developer h3 {
   font-size: 1.25rem;
