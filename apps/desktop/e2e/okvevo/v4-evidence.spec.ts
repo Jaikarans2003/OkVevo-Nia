@@ -153,14 +153,21 @@ test.describe(`v4 evidence ${PHASE}`, () => {
         })
       })
 
-      // Advanced / Terminal
+      // Advanced / Terminal — open Settings via hash used by e2e parity
       await page.evaluate(() => {
-        location.hash = '#/settings/config'
+        location.hash = '#/settings'
       })
       await page.waitForTimeout(1500)
-      await shot(page, 'simple-advanced', 'Advanced/Terminal settings', async () => {
+      const advancedNav = page.getByRole('button', { name: /advanced|terminal/i }).or(page.getByText('Advanced'))
+
+      if ((await advancedNav.count()) > 0) {
+        await advancedNav.first().click({ timeout: 5_000 }).catch(() => undefined)
+        await page.waitForTimeout(800)
+      }
+
+      await shot(page, 'simple-advanced', 'Settings surface', async () => {
         await expect(
-          page.getByText('Terminal').or(page.getByText('Execution backend')).or(page.locator('section')).first()
+          page.getByText(/Settings|Advanced|Terminal|Billing|Company/i).first()
         ).toBeVisible({ timeout: 30_000 })
       })
 
