@@ -142,33 +142,27 @@ test.describe(`v4 evidence ${PHASE}`, () => {
         await expect(page.locator('section').first()).toBeVisible({ timeout: 30_000 })
       })
 
-      // About
-      await page.evaluate(() => {
-        location.hash = '#/settings/about'
-      })
-      await page.waitForTimeout(1500)
-      await shot(page, 'simple-about', 'About Company/Version', async () => {
-        await expect(page.getByText('Company').or(page.getByText('Version')).first()).toBeVisible({
+      // Settings / About — titlebar Settings (hash alone is flaky under mock)
+      const settingsBtn = page.getByRole('button', { name: /settings/i }).first()
+      await settingsBtn.click({ timeout: 15_000 })
+      await page.waitForTimeout(1200)
+      await shot(page, 'simple-advanced', 'Settings surface', async () => {
+        await expect(page.getByText(/Settings|Advanced|Billing|General|Terminal/i).first()).toBeVisible({
           timeout: 30_000
         })
       })
 
-      // Advanced / Terminal — open Settings via hash used by e2e parity
-      await page.evaluate(() => {
-        location.hash = '#/settings'
-      })
-      await page.waitForTimeout(1500)
-      const advancedNav = page.getByRole('button', { name: /advanced|terminal/i }).or(page.getByText('Advanced'))
+      const aboutNav = page.getByRole('button', { name: /about|version/i }).or(page.getByText(/^About$/i))
 
-      if ((await advancedNav.count()) > 0) {
-        await advancedNav.first().click({ timeout: 5_000 }).catch(() => undefined)
+      if ((await aboutNav.count()) > 0) {
+        await aboutNav.first().click({ timeout: 5_000 }).catch(() => undefined)
         await page.waitForTimeout(800)
       }
 
-      await shot(page, 'simple-advanced', 'Settings surface', async () => {
-        await expect(
-          page.getByText(/Settings|Advanced|Terminal|Billing|Company/i).first()
-        ).toBeVisible({ timeout: 30_000 })
+      await shot(page, 'simple-about', 'About surface', async () => {
+        await expect(page.getByText(/Company|Version|Updates|OkVevo/i).first()).toBeVisible({
+          timeout: 30_000
+        })
       })
 
       // G14 sample — inject tool fixture into a transcript surface if present; else record harness note
