@@ -1669,10 +1669,14 @@
   border-top: 1px solid var(--okvevo-line-subtle);
 }
 
-/* —— Layout v2 L5/L6: composer pill feel; bots main left radii —— */
-[data-slot='composer-root'],
+/* —— Layout v4 B: radius = half measured BEFORE resting height (43.8139px → 22px) —— */
+[data-slot='composer-root'] {
+  --composer-input-max-height: min(50vh, 24rem);
+  border-radius: 22px;
+}
+
 [data-slot='composer-surface'] {
-  border-radius: var(--okvevo-radius-pill);
+  border-radius: 22px;
 }
 
 /* G4: pane minimise chevron always visible (was opacity-0 until group-hover). */
