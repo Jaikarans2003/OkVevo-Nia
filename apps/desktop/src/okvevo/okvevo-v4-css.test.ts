@@ -38,4 +38,9 @@ describe('okvevo.css v4 polish', () => {
   it('G11 hides About version rows after company + version', () => {
     expect(css).toContain('#setting-field-about\\\\.updates ~ dl.grid > div:nth-child(n + 3)')
   })
+
+  it('F1 exempts terminal from G1 opaque fill and forces Files/Terminal chevrons', () => {
+    expect(css).toContain(":not(:has([data-tree-tab='terminal']))")
+    expect(css).toContain(":has([data-tree-tab='files']) [data-zone-tabstrip] button[aria-label]")
+  })
 })

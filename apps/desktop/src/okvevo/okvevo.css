@@ -713,14 +713,14 @@
  */
 :root[data-hermes-glass] [data-tree-group]:not(:has([data-tree-tab='sessions'])):not(
     :has([data-tree-tab='hermes-bots:pane'])
-  ),
-:root[data-hermes-glass] [data-pane-split] > [data-tree-group],
+  ):not(:has([data-tree-tab='terminal'])),
+:root[data-hermes-glass] [data-pane-split] > [data-tree-group]:not(:has([data-tree-tab='terminal'])),
 :root[data-hermes-glass] [data-slot='capabilities-page'],
 :root[data-hermes-glass] [data-slot='settings-page'],
 :root:not([data-hermes-glass]) [data-tree-group]:not(:has([data-tree-tab='sessions'])):not(
     :has([data-tree-tab='hermes-bots:pane'])
-  ),
-:root:not([data-hermes-glass]) [data-pane-split] > [data-tree-group] {
+  ):not(:has([data-tree-tab='terminal'])),
+:root:not([data-hermes-glass]) [data-pane-split] > [data-tree-group]:not(:has([data-tree-tab='terminal'])) {
   background: var(--okvevo-surface-canvas);
 }
 
@@ -1672,9 +1672,12 @@
   border-radius: 22px;
 }
 
-/* G4: pane minimise chevron always visible (was opacity-0 until group-hover). */
+/* G4/F1: pane minimise chevron always visible (was opacity-0 until group-hover). */
 [data-tree-group] button[aria-label].opacity-0,
-[data-tree-group] button[aria-label]:is(.group-hover\/pane-header\:opacity-100, [class*='group-hover/pane-header']) {
+[data-tree-group] button[aria-label]:is(.group-hover\/pane-header\:opacity-100, [class*='group-hover/pane-header']),
+[data-tree-group]:has([data-tree-tab='files']) [data-zone-tabstrip] button[aria-label],
+[data-tree-group]:has([data-tree-tab='terminal']) [data-zone-tabstrip] button[aria-label],
+[data-tree-group]:has([data-tree-tab='hermes-bots:routines']) [data-zone-tabstrip] button[aria-label] {
   opacity: 1 !important;
 }
 
