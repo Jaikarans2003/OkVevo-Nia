@@ -61,7 +61,9 @@ export function BotFace({
   const fill = color || parts.color
   const resolvedMaterial = material ?? parts.material
   const rosterFlat = size <= ROSTER_FLAT_MAX
-  const live = size >= 64 && !image && !rosterFlat && !still
+  // F5: still SVG cannot paint fluffy/glass — mountAvatar(still) paints one material frame.
+  const needsMaterialPaint = resolvedMaterial !== 'flat'
+  const live = size >= 64 && !image && !rosterFlat && (!still || needsMaterialPaint)
   const mapped = mapMood(mood)
 
   useLayoutEffect(() => {

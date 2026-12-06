@@ -23,17 +23,24 @@ import shield from './avatars/gallery/shield.json'
 import star from './avatars/gallery/star.json'
 import witchHat from './avatars/gallery/witch-hat.json'
 
-/** OkVevo token hex palette for face fills (no Generate/Upload/Pet). */
-export const OBA_COLOR_HEX = [
-  '#ff6d1f',
-  '#ff8a4a',
-  '#ffd36a',
-  '#e4ddd8',
-  '#bcb2a9',
-  '#333333',
-  '#424242',
-  '#2b2b2b'
+/**
+ * F6 avatar swatches — brand tokens first three, then fixed craft palette.
+ * Orange = --okvevo-accent; Off-white = --okvevo-text-primary; charcoal = --okvevo-surface-canvas.
+ */
+export const OBA_COLOR_SWATCHES = [
+  { name: 'Orange', hex: '#ff6d1f' },
+  { name: 'Off-white', hex: '#e4ddd8' },
+  { name: 'Dark charcoal grey', hex: '#2b2b2b' },
+  { name: 'Teal', hex: '#2c5a55' },
+  { name: 'Rust', hex: '#a8422f' },
+  { name: 'Ochre', hex: '#c9962e' },
+  { name: 'Olive', hex: '#5c6d4a' },
+  { name: 'Brown', hex: '#6b4a35' },
+  { name: 'Slate', hex: '#4a5a63' }
 ] as const
+
+/** OkVevo token hex palette for face fills (no Generate/Upload/Pet). */
+export const OBA_COLOR_HEX = OBA_COLOR_SWATCHES.map(swatch => swatch.hex)
 
 const GALLERY_RAW: unknown[] = [
   book,
@@ -180,12 +187,12 @@ export function obaDefinition(shapeId: string) {
   return result.ok ? result.value : null
 }
 
-/** Still SVG for roster rows (no live mount). */
+/** Still SVG for roster rows (flat only — materials need mountAvatar). */
 export function obaStillSvg(
   shapeId: string,
   color: string,
   size: number,
-  material: ObaMaterialName = 'fluffy'
+  _material: ObaMaterialName = 'fluffy'
 ): string | null {
   const definition = obaDefinition(shapeId)
 
@@ -193,14 +200,16 @@ export function obaStillSvg(
     return null
   }
 
+  // RenderOptions has no material; fluffy/glass paint via mountAvatar(still).
+  void _material
+
   return renderAvatarSvg(definition, {
     color,
     size,
     state: 'idle',
     mood: 'neutral',
     reducedMotion: true,
-    time: 0,
-    material: materialForName(material)
+    time: 0
   })
 }
 

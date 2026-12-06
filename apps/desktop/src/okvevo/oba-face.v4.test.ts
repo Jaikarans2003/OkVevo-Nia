@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   encodeObaShape,
   materialForName,
+  OBA_COLOR_HEX,
   OBA_SHAPE_IDS,
   parseObaShape
 } from './oba-face'
@@ -33,5 +34,9 @@ describe('oba-face v4 (G9)', () => {
     expect(materialForName('flat')).toBe('flat')
     expect(materialForName('fluffy')).toBeTruthy()
     expect(materialForName('glass')).toBeTruthy()
+  })
+
+  it('keeps nine F6 palette entries', () => {
+    expect(OBA_COLOR_HEX).toHaveLength(9)
   })
 })
