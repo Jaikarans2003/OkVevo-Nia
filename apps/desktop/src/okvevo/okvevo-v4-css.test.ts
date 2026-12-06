@@ -7,10 +7,9 @@ import { describe, expect, it } from 'vitest'
 const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'okvevo.css'), 'utf8')
 
 describe('okvevo.css v4 polish', () => {
-  it('G3 keeps only approval menu and version chip in the statusbar', () => {
-    expect(css).toContain("[data-slot='statusbar'] > div > *:has(button[aria-haspopup='menu'])")
-    expect(css).toContain("[data-slot='statusbar'] > div > *:has(button .size-3)")
-    expect(css).toMatch(/\[data-slot='statusbar'\] > div > \*\s*\{[^}]*display:\s*none/s)
+  it('G3/F2 drops statusbar separators (chips via locked prefs)', () => {
+    expect(css).toMatch(/\[data-slot='statusbar'\] hr/)
+    expect(css).not.toMatch(/\[data-slot='statusbar'\] > div > \*\s*\{[^}]*display:\s*none/s)
   })
 
   it('G4 exposes pane minimise chevrons and chat floor clearance', () => {

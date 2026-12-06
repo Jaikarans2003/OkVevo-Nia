@@ -25,7 +25,7 @@ import { $petInfo, setPetInfo } from '@/store/pet'
 import { $petGallery } from '@/store/pet-gallery'
 import { setReactionsEnabled } from '@/store/reactions-enabled'
 import { setReasoningCollapsedByDefault } from '@/store/reasoning-disclosure'
-import { $statusbarVisible } from '@/store/statusbar-prefs'
+import { $statusbarHiddenIds, $statusbarVisible } from '@/store/statusbar-prefs'
 import { setTipsEnabled } from '@/store/tips'
 import { setTitlebarAppActionsSide } from '@/store/titlebar-app-actions'
 import { setToursEnabled } from '@/store/tours'
@@ -328,6 +328,27 @@ function persistLockedYamlPrefs(): void {
     })
 }
 
+/** G3/F2: product footer shows approval-mode + version only. */
+export const OKVEVO_STATUSBAR_HIDDEN: readonly string[] = [
+  'agents',
+  'cache-hit-rate',
+  'command-center',
+  'context-usage',
+  'cron',
+  'free-tier',
+  'gateway-health',
+  'gateway-switcher',
+  'plan-usage',
+  'profile-switcher',
+  'running-timer',
+  'session-timer',
+  'system-resources',
+  'terminal',
+  'tokens-per-second',
+  'webhooks',
+  'workspace-cwd'
+]
+
 export function applyLockedDesktopPrefs(): void {
   $translucencyBook.set(lockedTranslucencyBook())
   $okvevoLayoutLock.set(true)
@@ -350,6 +371,10 @@ export function applyLockedDesktopPrefs(): void {
     setBinding('composer.voice', [LOCKED_VOICE_SHORTCUT])
     // Public: clear leftover localStorage that hid the bar; product keeps approval + version.
     $statusbarVisible.set(true)
+    $statusbarHiddenIds.set([...OKVEVO_STATUSBAR_HIDDEN])
+  } else {
+    // Internal builds still pin the same two-chip product footer for evidence.
+    $statusbarHiddenIds.set([...OKVEVO_STATUSBAR_HIDDEN])
   }
 
   const gallery = $petGallery.get()

@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url'
 
 import { describe, expect, it } from 'vitest'
 
+import { OKVEVO_STATUSBAR_HIDDEN } from '@/app/settings/settings-ui-policy'
+
 const here = dirname(fileURLToPath(import.meta.url))
 const srcRoot = join(here, '..')
 
@@ -20,9 +22,16 @@ describe('P5.10 statusbar chrome (Addendum 3 theme layer)', () => {
     expect(css).toContain('--chrome-action-hover: var(--okvevo-surface-hover)')
   })
 
-  it('G3 CSS keeps approval and version slots visible in the bar', () => {
+  it('G3/F2 CSS drops separators only (chip filter is locked prefs)', () => {
     const css = readFileSync(join(here, 'okvevo.css'), 'utf8')
-    expect(css).toContain("[data-slot='statusbar'] > div > *:has(button[aria-haspopup='menu'])")
-    expect(css).toContain("[data-slot='statusbar'] > div > *:has(button .size-3)")
+    expect(css).toMatch(/\[data-slot='statusbar'\] hr/)
+    expect(css).not.toMatch(/\[data-slot='statusbar'\] > div > \*\s*\{[^}]*display:\s*none/s)
+  })
+
+  it('F2 locks footer to approval-mode + version only (hides gateway-health and workspace-cwd)', () => {
+    expect(OKVEVO_STATUSBAR_HIDDEN).toContain('gateway-health')
+    expect(OKVEVO_STATUSBAR_HIDDEN).toContain('workspace-cwd')
+    expect(OKVEVO_STATUSBAR_HIDDEN).not.toContain('approval-mode')
+    expect(OKVEVO_STATUSBAR_HIDDEN).not.toContain('version-client')
   })
 })

@@ -405,17 +405,9 @@
   min-width: 24px;
 }
 
-/* G3: product footer keeps approval menu + version chip only (item roots, not clusters). */
-[data-slot='statusbar'] > div > * {
-  display: none !important;
-}
-
-[data-slot='statusbar'] > div > *:has(button[aria-haspopup='menu']),
-[data-slot='statusbar'] > div > *:has(button .size-3),
-[data-slot='statusbar'] > div > button:has(.size-3) {
-  display: inline-flex !important;
-}
-
+/* G3/F2: chip visibility is OKVEVO_STATUSBAR_HIDDEN (approval-mode + version-*
+ * only). CSS only drops separators — never paint-hide chips (version is an
+ * action button, not aria-haspopup, so a blanket display:none breaks it). */
 [data-slot='statusbar'] hr,
 [data-slot='statusbar'] [role='separator'],
 [data-slot='statusbar'] .h-px,
