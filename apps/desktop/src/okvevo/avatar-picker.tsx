@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils'
 import { BotFace } from './bot-face'
 import {
   encodeObaShape,
-  OBA_COLOR_HEX,
+  OBA_COLOR_SWATCHES,
   OBA_SHAPE_IDS,
   type ObaMaterialName,
   parseObaShape,
@@ -50,6 +50,7 @@ export function AvatarPicker({ shape, color, onShape, onColor, onImage, generate
   }
 
   const previewShape = encodeObaShape(pickedShape, pickedColor, pickedMaterial)
+  const selectedSwatch = OBA_COLOR_SWATCHES.some(swatch => swatch.hex === pickedColor.toLowerCase())
 
   return (
     <div className="mx-auto grid max-w-md gap-4" data-slot="okvevo-avatar-picker">
@@ -149,37 +150,38 @@ export function AvatarPicker({ shape, color, onShape, onColor, onImage, generate
         </div>
       </div>
 
-      <div className="grid gap-1.5">
-        <label className="text-[0.6875rem] font-semibold text-(--ui-text-quaternary)" htmlFor="okvevo-avatar-color">
-          Custom color
-        </label>
-        <div className="flex flex-wrap items-center justify-center gap-2">
-          <input
-            aria-label="Pick custom avatar color"
-            className="size-10 cursor-pointer rounded-[length:var(--okvevo-radius-xs)] border border-(--okvevo-line-subtle) bg-transparent"
-            id="okvevo-avatar-color"
-            onChange={event => apply(pickedShape, event.target.value, pickedMaterial)}
-            type="color"
-            value={pickedColor.startsWith('#') ? pickedColor : `#${pickedColor}`}
-          />
-          {OBA_COLOR_HEX.map(hex => (
-            <button
-              aria-label={hex}
-              aria-pressed={pickedColor.toLowerCase() === hex}
-              className={cn(
-                'size-7 rounded-full border-2',
-                pickedColor.toLowerCase() === hex
-                  ? 'border-(--okvevo-text-primary) ring-2 ring-(--okvevo-accent) ring-offset-2 ring-offset-(--okvevo-surface-canvas)'
-                  : 'border-transparent'
-              )}
-              key={hex}
-              onClick={() => apply(pickedShape, hex, pickedMaterial)}
-              style={{ background: hex }}
-              type="button"
-            />
-          ))}
+      <fieldset className="grid gap-1.5 border-0 p-0">
+        <legend className="text-[0.6875rem] font-semibold text-(--ui-text-quaternary)">Color</legend>
+        <div aria-label="Avatar color" className="flex flex-wrap items-center justify-center gap-2" role="radiogroup">
+          {OBA_COLOR_SWATCHES.map(swatch => {
+            const selected = selectedSwatch && pickedColor.toLowerCase() === swatch.hex
+
+            return (
+              <label
+                className={cn(
+                  'size-7 cursor-pointer rounded-full border-2',
+                  selected
+                    ? 'border-(--okvevo-text-primary) ring-2 ring-(--okvevo-accent) ring-offset-2 ring-offset-(--okvevo-surface-canvas)'
+                    : 'border-transparent'
+                )}
+                key={swatch.hex}
+                style={{ background: swatch.hex }}
+                title={swatch.name}
+              >
+                <input
+                  checked={Boolean(selected)}
+                  className="sr-only"
+                  name="oba-color"
+                  onChange={() => apply(pickedShape, swatch.hex, pickedMaterial)}
+                  type="radio"
+                  value={swatch.hex}
+                />
+                <span className="sr-only">{swatch.name}</span>
+              </label>
+            )
+          })}
         </div>
-      </div>
+      </fieldset>
     </div>
   )
 }
