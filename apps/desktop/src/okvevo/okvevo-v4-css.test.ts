@@ -43,4 +43,9 @@ describe('okvevo.css v4 polish', () => {
     expect(css).toContain(":not(:has([data-tree-tab='terminal']))")
     expect(css).toContain(":has([data-tree-tab='files']) [data-zone-tabstrip] button[aria-label]")
   })
+
+  it('F3 clears Capabilities header strip chrome', () => {
+    expect(css).toContain("[data-slot='capabilities-page'] > .shrink-0")
+    expect(css).toContain('border-bottom-color: transparent !important')
+  })
 })

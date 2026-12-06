@@ -1576,6 +1576,29 @@
   color: var(--okvevo-text-primary);
 }
 
+/*
+ * F3: Capabilities header sits inside the card — no separate strip background /
+ * border under Skills/Plugins/Connectors/Tools + Configuring. Tabs stay clickable.
+ */
+[data-slot='capabilities-page'] > .shrink-0,
+[data-slot='capabilities-page'] > .shrink-0 > .grid {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+[data-slot='capabilities-page'] [data-slot='capability-scope'],
+[data-slot='capabilities-page'] .border-b.border-\(--ui-stroke-secondary\),
+[data-slot='capabilities-page'] [class*='border-b'][class*='stroke'] {
+  border-bottom-color: transparent !important;
+  background: transparent !important;
+}
+
+[data-slot='capabilities-page'] [data-tour='page-tabs'],
+[data-slot='capabilities-page'] [data-tour='page-tabs'] button {
+  pointer-events: auto;
+}
+
 /* —— Loader (P4.5): accent orbit + soft core pulse —— */
 .okvevo-loader-svg {
   color: inherit;
@@ -1680,6 +1703,7 @@
 [data-tree-group]:has([data-tree-tab='hermes-bots:routines']) [data-zone-tabstrip] button[aria-label] {
   opacity: 1 !important;
 }
+
 
 /*
  * G4 chat floor: measured composer resting chrome ≈48px + 16px dock gap → 64px
