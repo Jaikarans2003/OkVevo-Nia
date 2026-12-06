@@ -695,6 +695,25 @@
   --sidebar-edge-border: var(--okvevo-line-subtle);
 }
 
+/*
+ * REPORT (G1): upstream translucency scope defaults to `sidebar` while electron
+ * applies window-level vibrancy — propose Hermes adopt `window` scope or split
+ * rail vs chrome tint. OkVevo forces `window` in settings-ui-policy and paints
+ * opaque fills on every non-glass rail zone so body gradient never bleeds through.
+ */
+:root[data-hermes-glass] [data-tree-group]:not(:has([data-tree-tab='sessions'])):not(
+    :has([data-tree-tab='hermes-bots:pane'])
+  ),
+:root[data-hermes-glass] [data-pane-split] > [data-tree-group],
+:root[data-hermes-glass] [data-slot='capabilities-page'],
+:root[data-hermes-glass] [data-slot='settings-page'],
+:root:not([data-hermes-glass]) [data-tree-group]:not(:has([data-tree-tab='sessions'])):not(
+    :has([data-tree-tab='hermes-bots:pane'])
+  ),
+:root:not([data-hermes-glass]) [data-pane-split] > [data-tree-group] {
+  background: var(--okvevo-surface-canvas);
+}
+
 :root[data-hermes-glass] {
   --sidebar: transparent;
   --ui-sidebar-surface-background: transparent;

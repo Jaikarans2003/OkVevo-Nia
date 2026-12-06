@@ -268,7 +268,7 @@ describe('applyLockedDesktopPrefs', () => {
     expect($petGallery.get()?.enabled).toBe(false)
     expect($translucencyBook.get().mode).toBe(GLASS_SUPPORTED ? 'glass' : 'clear')
     expect($translucencyBook.get().base.intensity).toBe(GLASS_SUPPORTED ? 75 : 0)
-    expect($translucencyBook.get().base.scope).toBe('sidebar')
+    expect($translucencyBook.get().base.scope).toBe('window')
     expect($translucencyBook.get().base.material).toMatch(/^(titlebar|under-window)$/)
     expect($okvevoLayoutLock.get()).toBe(true)
     expect($titlebarAppActionsSide.get()).toBe('left')
@@ -409,16 +409,16 @@ describe('applyLockedDesktopPrefs', () => {
     expect($bindings.get()['composer.voice']).toEqual(['alt+v'])
   })
 
-  it('forces the status bar off on public even when leftover localStorage had it on', () => {
+  it('forces the status bar on on public so leftover hidden prefs clear', () => {
     isByokChromeVisibleMock.mockReturnValue(false)
-    $statusbarVisible.set(true)
+    $statusbarVisible.set(false)
 
     applyLockedDesktopPrefs()
 
-    expect($statusbarVisible.get()).toBe(false)
+    expect($statusbarVisible.get()).toBe(true)
   })
 
-  it('does not force the status bar off on internal', () => {
+  it('does not change status bar visibility on internal when already on', () => {
     $statusbarVisible.set(true)
 
     applyLockedDesktopPrefs()

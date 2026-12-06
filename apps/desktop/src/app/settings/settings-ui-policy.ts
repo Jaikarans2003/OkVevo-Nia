@@ -223,7 +223,7 @@ function lockedTranslucencyValues(): TranslucencyValues {
     fade: 0,
     // Windows: titlebar→mica (never acrylic). Mac: under-window vibrancy.
     material: isWindowsPlatform() ? 'titlebar' : 'under-window',
-    scope: 'sidebar'
+    scope: 'window'
   }
 }
 
