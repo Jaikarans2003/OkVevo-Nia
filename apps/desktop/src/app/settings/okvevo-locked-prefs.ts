@@ -7,13 +7,15 @@
  * the layout tree is deferred via queueMicrotask because policy runs at
  * main.tsx before the default tree is declared in controller.
  *
- * Layout v4: sessions zone must not stay minimized (collapse → un-minimise + close sidebar).
+ * Layout v4: sessions zone must not stay minimized; side-pane accordion.
  */
 import { setTerminalTakeover } from '@/app/right-sidebar/store'
 import { $layoutEditMode } from '@/components/pane-shell/edit-mode'
 import { findGroupOfPane, type LayoutNode } from '@/components/pane-shell/tree/model'
 import {
   $layoutTree,
+  $paneVisible,
+  collapseTreePane,
   hasDeclaredDefaultTree,
   resetLayoutTree,
   restoreTreePane
@@ -23,6 +25,8 @@ import { $petInfo, setPetInfo } from '@/store/pet'
 import { $petGallery } from '@/store/pet-gallery'
 
 import { applyLockedDesktopPrefs } from './settings-ui-policy'
+
+const SIDE_ACCORDION_PANES = ['hermes-bots:routines', 'files', 'terminal'] as const
 
 function sessionsZoneMinimized(tree: LayoutNode | null): boolean {
   if (!tree) {
@@ -67,13 +71,65 @@ function installSessionsCollapseGuard(): () => void {
   return unsub
 }
 
+function installSidePaneAccordion(): () => void {
+  const stores = SIDE_ACCORDION_PANES.map(id => $paneVisible(id))
+  const prior = new Map<string, boolean>(SIDE_ACCORDION_PANES.map((id, i) => [id, stores[i]!.get()]))
+  let reentrant = false
+
+  const sync = () => {
+    if (reentrant) {
+      return
+    }
+
+    let opened: string | null = null
+
+    for (const id of SIDE_ACCORDION_PANES) {
+      const visible = $paneVisible(id).get()
+      const was = prior.get(id) ?? false
+
+      if (visible && !was) {
+        opened = id
+      }
+
+      prior.set(id, visible)
+    }
+
+    if (!opened) {
+      return
+    }
+
+    reentrant = true
+
+    try {
+      for (const id of SIDE_ACCORDION_PANES) {
+        if (id !== opened && $paneVisible(id).get()) {
+          collapseTreePane(id)
+          prior.set(id, false)
+        }
+      }
+    } finally {
+      reentrant = false
+    }
+  }
+
+  const unsubs = stores.map(store => store.listen(sync))
+
+  return () => {
+    for (const off of unsubs) {
+      off()
+    }
+  }
+}
+
 applyLockedDesktopPrefs()
 
 const disposeSessionsGuard = installSessionsCollapseGuard()
+const disposeAccordion = installSidePaneAccordion()
 
 if (import.meta.hot) {
   import.meta.hot.dispose(() => {
     disposeSessionsGuard()
+    disposeAccordion()
   })
 }
 
@@ -83,12 +139,9 @@ $layoutEditMode.listen(value => {
   }
 })
 
-// Policy at main.tsx:22 runs before declareDefaultTree in controller — defer
-// so hasDeclaredDefaultTree() sees the production default.
 queueMicrotask(() => {
   if (hasDeclaredDefaultTree()) {
     resetLayoutTree()
-    // F5: match applyLockedDesktopPrefs — right panel + terminal stay closed after boot reset.
     setFileBrowserOpen(false)
     setTerminalTakeover(false)
   }

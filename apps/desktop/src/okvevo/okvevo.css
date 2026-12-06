@@ -1672,6 +1672,20 @@
   border-radius: var(--okvevo-radius-pill);
 }
 
+/* G4: pane minimise chevron always visible (was opacity-0 until group-hover). */
+[data-tree-group] button[aria-label].opacity-0,
+[data-tree-group] button[aria-label]:is(.group-hover\/pane-header\:opacity-100, [class*='group-hover/pane-header']) {
+  opacity: 1 !important;
+}
+
+/*
+ * G4 chat floor: measured composer resting chrome ≈48px + 16px dock gap → 64px
+ * clearance on the workspace split track so the last turn clears the composer.
+ */
+[data-pane-split]:has([data-session-anchor='workspace']) {
+  min-height: 64px;
+}
+
 [data-slot='bots-canonical-chat-empty'],
 [data-slot='bots-screen'] [data-chat-surface] {
   border-start-start-radius: var(--okvevo-radius-lg);
