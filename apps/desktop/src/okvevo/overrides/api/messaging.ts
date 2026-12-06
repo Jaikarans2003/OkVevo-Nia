@@ -34,7 +34,11 @@ const ALLOW = new Set<string>(OKVEVO_MESSAGING_ALLOWLIST)
 export function filterOkvevoMessagingPlatforms(
   platforms: MessagingPlatformsResponse['platforms']
 ): MessagingPlatformsResponse['platforms'] {
-  return platforms.filter(platform => ALLOW.has(platform.id) && (platform.enabled || platform.configured))
+  // Allowlisted channels always stay visible (setup cards). Non-allowlisted
+  // extras appear only when configured or enabled (v4.8 F4 / G6 extras rule).
+  return platforms.filter(
+    platform => ALLOW.has(platform.id) || platform.enabled || platform.configured
+  )
 }
 
 export async function getMessagingPlatforms(profile?: null | string): Promise<MessagingPlatformsResponse> {
