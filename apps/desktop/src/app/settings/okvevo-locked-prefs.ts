@@ -7,9 +7,13 @@
  * the layout tree is deferred via queueMicrotask because policy runs at
  * main.tsx before the default tree is declared in controller.
  *
- * Layout v4: sessions zone must not stay minimized; side-pane accordion.
+ * Layout v4: sessions zone must not stay minimized; side-pane accordion; Advanced
+ * config surface trimmed to Terminal fields only.
  */
 import { setTerminalTakeover } from '@/app/right-sidebar/store'
+import { CONFIG_SUBPAGES, configSubpageForField } from '@/app/settings/config-subpages'
+import { SECTIONS } from '@/app/settings/constants'
+import { HIDDEN_CONFIG_KEYS } from '@/app/settings/settings-ui-policy'
 import { $layoutEditMode } from '@/components/pane-shell/edit-mode'
 import { findGroupOfPane, type LayoutNode } from '@/components/pane-shell/tree/model'
 import {
@@ -26,7 +30,31 @@ import { $petGallery } from '@/store/pet-gallery'
 
 import { applyLockedDesktopPrefs } from './settings-ui-policy'
 
+const ADVANCED_TERMINAL_KEYS = ['terminal.backend', 'terminal.timeout'] as const
+
 const SIDE_ACCORDION_PANES = ['hermes-bots:routines', 'files', 'terminal'] as const
+
+function trimAdvancedSettingsSurface(): void {
+  const advanced = SECTIONS.find(section => section.id === 'advanced')
+
+  if (advanced) {
+    advanced.keys.length = 0
+    advanced.keys.push(...ADVANCED_TERMINAL_KEYS)
+  }
+
+  CONFIG_SUBPAGES.advanced = [{ id: 'terminal', labelKey: 'advancedTerminal' }]
+
+  HIDDEN_CONFIG_KEYS.add('toolsets')
+  HIDDEN_CONFIG_KEYS.add('agent.tool_use_enforcement')
+  HIDDEN_CONFIG_KEYS.add('agent.image_input_mode')
+  HIDDEN_CONFIG_KEYS.add('image_generate.provider')
+  HIDDEN_CONFIG_KEYS.add('video_generate.provider')
+
+  // Ensure trimmed keys route nowhere if a stale schema row slips through.
+  for (const key of [...ADVANCED_TERMINAL_KEYS]) {
+    void configSubpageForField('advanced', key)
+  }
+}
 
 function sessionsZoneMinimized(tree: LayoutNode | null): boolean {
   if (!tree) {
@@ -121,6 +149,7 @@ function installSidePaneAccordion(): () => void {
   }
 }
 
+trimAdvancedSettingsSurface()
 applyLockedDesktopPrefs()
 
 const disposeSessionsGuard = installSessionsCollapseGuard()
@@ -139,9 +168,12 @@ $layoutEditMode.listen(value => {
   }
 })
 
+// Policy at main.tsx:22 runs before declareDefaultTree in controller — defer
+// so hasDeclaredDefaultTree() sees the production default.
 queueMicrotask(() => {
   if (hasDeclaredDefaultTree()) {
     resetLayoutTree()
+    // F5: match applyLockedDesktopPrefs — right panel + terminal stay closed after boot reset.
     setFileBrowserOpen(false)
     setTerminalTakeover(false)
   }
