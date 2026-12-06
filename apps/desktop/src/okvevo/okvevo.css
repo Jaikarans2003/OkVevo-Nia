@@ -1714,6 +1714,12 @@
   background-image: none !important;
 }
 
+/* G11: About VersionDetails — keep Company + Version rows only. */
+#setting-field-about\\.updates ~ dl.grid > div:nth-child(n + 3),
+.max-w-2xl > dl.grid.rounded-lg > div:nth-child(n + 3) {
+  display: none;
+}
+
 /*
  * Layout v3 / 5.1 motion — OkVevo-owned only (transitions-agent@0.12.0 scan).
  * Named properties only; no `transition: all`. Reduced motion → instant.
