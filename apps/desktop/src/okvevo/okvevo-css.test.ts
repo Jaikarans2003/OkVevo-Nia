@@ -44,7 +44,7 @@ describe('okvevo.css', () => {
     expect(css).toContain('--okvevo-shell-radius: var(--okvevo-radius-lg)')
     expect(css).toContain('--composer-fill: color-mix(in srgb, var(--okvevo-surface-raised)')
     expect(css).toContain('--composer-input-max-height: min(50vh, 24rem)')
-    expect(css).toMatch(/\[data-slot='composer-root'\][^{]*\{[^}]*border-radius:\s*24px/s)
+    expect(css).toMatch(/\[data-slot='composer-root'\][^{]*\{[^}]*border-radius:\s*22px/s)
   })
 
   it('pins message list type-chat / turn gap and user bubble raw radius-lg', () => {
