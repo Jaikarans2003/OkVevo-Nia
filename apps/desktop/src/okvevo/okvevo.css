@@ -1535,6 +1535,9 @@
  * radius-lg; headings use type-heading (DESIGN §2 / §11).
  */
 [data-slot='capabilities-page'] {
+  border: 1px solid color-mix(in srgb, var(--okvevo-line-subtle) 55%, transparent);
+  border-radius: var(--okvevo-radius-lg);
+  box-shadow: var(--okvevo-shadow-overlay);
   --ui-chat-surface-background: var(--okvevo-surface-canvas);
   --ui-chat-bubble-background: var(--okvevo-surface-raised);
   --ui-bg-elevated: var(--okvevo-surface-raised);
