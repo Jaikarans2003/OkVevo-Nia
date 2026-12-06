@@ -348,9 +348,8 @@ export function applyLockedDesktopPrefs(): void {
 
   if (!isByokChromeVisible()) {
     setBinding('composer.voice', [LOCKED_VOICE_SHORTCUT])
-    // Public: status bar is product chrome we don't ship — clear leftover
-    // localStorage that would otherwise keep it on until the next toggle.
-    $statusbarVisible.set(false)
+    // Public: clear leftover localStorage that hid the bar; product keeps approval + version.
+    $statusbarVisible.set(true)
   }
 
   const gallery = $petGallery.get()

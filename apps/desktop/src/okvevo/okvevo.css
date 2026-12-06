@@ -405,6 +405,24 @@
   min-width: 24px;
 }
 
+/* G3: product footer keeps approval menu + version chip only (item roots, not clusters). */
+[data-slot='statusbar'] > div > * {
+  display: none !important;
+}
+
+[data-slot='statusbar'] > div > *:has(button[aria-haspopup='menu']),
+[data-slot='statusbar'] > div > *:has(button .size-3),
+[data-slot='statusbar'] > div > button:has(.size-3) {
+  display: inline-flex !important;
+}
+
+[data-slot='statusbar'] hr,
+[data-slot='statusbar'] [role='separator'],
+[data-slot='statusbar'] .h-px,
+[data-slot='statusbar'] [data-orientation='vertical'] {
+  display: none !important;
+}
+
 /* P9.5 / WCAG 2.5.8 — overlay breadcrumb `size=inline` links were ~18px tall. */
 [data-overlay-surface] nav button {
   min-height: 24px;
