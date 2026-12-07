@@ -29,4 +29,12 @@ describe('okvevo-locked-prefs layout guards (G2/G4)', () => {
     expect(prefs).toContain("'files'")
     expect(prefs).toContain("'terminal'")
   })
+
+  it('F2 re-pins statusbarHidden after ui-preferences sync prune', () => {
+    expect(prefs).toContain('$statusbarHiddenIds.listen')
+    expect(prefs).toContain('OKVEVO_STATUSBAR_HIDDEN')
+    expect(prefs).toContain('statusbarHiddenMatchesProduct')
+    expect(prefs).toContain('disposeStatusbarPin')
+    expect(prefs).toContain('queueMicrotask')
+  })
 })

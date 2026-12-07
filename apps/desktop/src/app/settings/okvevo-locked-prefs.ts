@@ -13,7 +13,11 @@
 import { setTerminalTakeover } from '@/app/right-sidebar/store'
 import { CONFIG_SUBPAGES, configSubpageForField } from '@/app/settings/config-subpages'
 import { SECTIONS } from '@/app/settings/constants'
-import { HIDDEN_CONFIG_KEYS } from '@/app/settings/settings-ui-policy'
+import {
+  applyLockedDesktopPrefs,
+  HIDDEN_CONFIG_KEYS,
+  OKVEVO_STATUSBAR_HIDDEN
+} from '@/app/settings/settings-ui-policy'
 import { $layoutEditMode } from '@/components/pane-shell/edit-mode'
 import { findGroupOfPane, type LayoutNode } from '@/components/pane-shell/tree/model'
 import {
@@ -28,8 +32,17 @@ import {
 import { setFileBrowserOpen, setSidebarOpen } from '@/store/layout'
 import { $petInfo, setPetInfo } from '@/store/pet'
 import { $petGallery } from '@/store/pet-gallery'
+import { $statusbarHiddenIds } from '@/store/statusbar-prefs'
 
-import { applyLockedDesktopPrefs } from './settings-ui-policy'
+function statusbarHiddenMatchesProduct(ids: readonly string[]): boolean {
+  if (ids.length !== OKVEVO_STATUSBAR_HIDDEN.length) {
+    return false
+  }
+
+  const have = new Set(ids)
+
+  return OKVEVO_STATUSBAR_HIDDEN.every(id => have.has(id))
+}
 
 const ADVANCED_TERMINAL_KEYS = ['terminal.backend', 'terminal.timeout'] as const
 
@@ -153,6 +166,24 @@ function installSidePaneAccordion(): () => void {
 trimAdvancedSettingsSurface()
 applyLockedDesktopPrefs()
 
+// F2: statusbarHidden.v2 is a shared UI pref. After this module pins the product
+// list, startUiPreferencesSync (main.tsx, later) may prune keys the machine
+// store lacks — wiping gateway-health/workspace-cwd and restoring Hermes
+// defaults. Re-pin on every drift so the footer stays approval + version.
+// queueMicrotask: prune adopts via storage while persistentAtom.adopting=true;
+// a nested .set would skip writeKey and never reach the machine store.
+const disposeStatusbarPin = $statusbarHiddenIds.listen(ids => {
+  if (statusbarHiddenMatchesProduct(ids)) {
+    return
+  }
+
+  queueMicrotask(() => {
+    if (!statusbarHiddenMatchesProduct($statusbarHiddenIds.get())) {
+      $statusbarHiddenIds.set([...OKVEVO_STATUSBAR_HIDDEN])
+    }
+  })
+})
+
 /** F1: Files is hide-style (not collapse), so a lone zone drops its strip — force always for the chevron. */
 function ensureSideToolTabStrips(): void {
   const tree = $layoutTree.get()
@@ -181,6 +212,7 @@ if (import.meta.hot) {
     disposeSessionsGuard()
     disposeAccordion()
     disposeFilesStrip()
+    disposeStatusbarPin()
   })
 }
 
