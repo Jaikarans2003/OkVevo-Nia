@@ -149,13 +149,17 @@ function installSidePaneAccordion(): () => void {
           // F1: closer-style collapse can leave an empty zone chrome; also
           // fold the group so the minimise chevron always has a truthful target.
           collapseTreePane(id)
+
           const group = findGroupOfPane($layoutTree.get(), id)
+
           if (group && !group.minimized) {
             setTreeGroupMinimized(group.id, true)
           }
+
           prior.set(id, false)
         }
       }
+
       ensureSideToolTabStrips()
     } finally {
       reentrant = false
