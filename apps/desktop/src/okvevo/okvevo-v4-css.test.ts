@@ -24,10 +24,10 @@ describe('okvevo.css v4 polish', () => {
     expect(css).toContain('--composer-input-max-height: min(50vh, 24rem)')
   })
 
-  it('G5 elevates capabilities page like workspace card', () => {
-    expect(css).toMatch(
-      /\[data-slot='capabilities-page'\]\s*\{[^}]*box-shadow:\s*var\(--okvevo-shadow-overlay\)/s
-    )
+  it('G5 elevates capabilities/messaging/artifacts like workspace card', () => {
+    expect(css).toContain("[data-slot='messaging-page']")
+    expect(css).toContain("[data-slot='artifacts-page']")
+    expect(css).toMatch(/box-shadow:\s*var\(--okvevo-shadow-overlay\)/)
   })
 
   it('G10 restyles sidebar label dither glyphs', () => {
@@ -57,5 +57,13 @@ describe('okvevo.css v4 polish', () => {
     expect(css).toContain('anchor-name: --okvevo-card')
     expect(css).toContain("[data-titlebar-cluster='right']")
     expect(css).toContain('position-anchor: --okvevo-card')
+    expect(css).toContain('left: auto !important')
+    expect(css).toContain("[data-slot='messaging-page']")
+    expect(css).toContain('padding-top: 0.75rem !important')
+  })
+
+  it('polish2 hides duplicate create-bot preview and Command Center', () => {
+    expect(css).toContain("[data-slot='okvevo-avatar-picker']")
+    expect(css).toContain("button[title='Open Command Center']")
   })
 })

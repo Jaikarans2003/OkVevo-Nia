@@ -711,6 +711,9 @@ corresponding list **exactly**.
 - `apps/desktop/src/okvevo/hermes-tool-registry-names.ts` — UI v4 G14 registry tool-id list for plain labels
 - `apps/desktop/src/okvevo/statusbar-f2-repin.test.ts` — UI v4 F2 statusbar hide-list re-pin unit
 - `apps/desktop/src/okvevo/tsc-bridge.ts` — UI v4.11 ambient ZoomableImage props bridge (src .d.ts gitignored)
+- `apps/desktop/src/okvevo/overrides/app/page-search-shell.tsx` — polish2 stamp messaging/artifacts/capabilities data-slots for elevated cards
+- `apps/desktop/src/okvevo/overrides/app/shell/statusbar-controls.tsx` — polish2 hide Command Center from statusbar
+- `apps/desktop/src/okvevo/overrides/components/chat/wordmark.tsx` — polish2 drop aria-hidden twin (OkVevo agentOkVevo agent)
 <!-- /okvevo-delta:apps/desktop -->
 
 ## Retired

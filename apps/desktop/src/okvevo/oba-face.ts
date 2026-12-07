@@ -139,6 +139,12 @@ export function encodeObaShape(shapeId: string, color: string, material: ObaMate
   return `${OBA_PREFIX}${shapeId}:${hex}:${material}`
 }
 
+const DEFAULT_BOT_IDS = new Set(['default', 'okvevo', 'okvevo agent', 'hermes agent', 'hermes-agent'])
+
+function isDefaultProductBot(botId: string): boolean {
+  return DEFAULT_BOT_IDS.has((botId || '').trim().toLowerCase())
+}
+
 /** Parse `oba:id:#hex` or `oba:id:#hex:material`; legacy → deterministic hash of bot id. */
 export function parseObaShape(shape: null | string | undefined, botId: string): ObaParts {
   if (isObaShape(shape)) {
@@ -148,11 +154,28 @@ export function parseObaShape(shape: null | string | undefined, botId: string): 
     const shapeId = parts[0]
 
     if (shapeId && color && /^#[0-9a-fA-F]{3,8}$/.test(color) && OBA_SHAPE_IDS.includes(shapeId)) {
+      // Product default bot: always fluffy + brand orange (shape may vary).
+      if (isDefaultProductBot(botId)) {
+        return {
+          shapeId,
+          color: OBA_COLOR_HEX[0]!,
+          material: 'fluffy'
+        }
+      }
+
       return {
         shapeId,
         color: color.toLowerCase(),
         material: parseMaterial(parts[2])
       }
+    }
+  }
+
+  if (isDefaultProductBot(botId)) {
+    return {
+      shapeId: 'chat',
+      color: OBA_COLOR_HEX[0]!,
+      material: 'fluffy'
     }
   }
 

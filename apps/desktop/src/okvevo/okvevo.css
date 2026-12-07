@@ -716,6 +716,8 @@
   ):not(:has([data-tree-tab='terminal'])),
 :root[data-hermes-glass] [data-pane-split] > [data-tree-group]:not(:has([data-tree-tab='terminal'])),
 :root[data-hermes-glass] [data-slot='capabilities-page'],
+:root[data-hermes-glass] [data-slot='messaging-page'],
+:root[data-hermes-glass] [data-slot='artifacts-page'],
 :root[data-hermes-glass] [data-slot='settings-page'],
 :root:not([data-hermes-glass]) [data-tree-group]:not(:has([data-tree-tab='sessions'])):not(
     :has([data-tree-tab='hermes-bots:pane'])
@@ -1522,11 +1524,12 @@
 }
 
 /*
- * Capabilities (P7.1, Addendum 3): skills / plugins / connectors (+ MCP) /
- * toolsets. Page slot remaps catalog/chat surface tokens; cards use raw
- * radius-lg; headings use type-heading (DESIGN §2 / §11).
+ * Capabilities / Messaging / Artifacts (P7.1 + polish2): elevated card like
+ * chat — full bleed in the workspace pane, no ghost header band above.
  */
-[data-slot='capabilities-page'] {
+[data-slot='capabilities-page'],
+[data-slot='messaging-page'],
+[data-slot='artifacts-page'] {
   border: 1px solid color-mix(in srgb, var(--okvevo-line-subtle) 55%, transparent);
   border-radius: var(--okvevo-radius-lg);
   box-shadow: var(--okvevo-shadow-overlay);
@@ -1545,6 +1548,11 @@
   background: var(--okvevo-surface-canvas);
   color: var(--okvevo-text-primary);
   font-family: var(--okvevo-font-sans-stack);
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+  z-index: 1;
 }
 
 
@@ -1577,11 +1585,16 @@
 }
 
 /*
- * F3: Capabilities header sits inside the card — no separate strip background /
- * border under Skills/Plugins/Connectors/Tools + Configuring. Tabs stay clickable.
+ * F3: page headers sit inside the card — no separate strip / ghost band.
+ * Tabs stay clickable. Right-cluster tools float inside the card (F8), not
+ * above it as a fake window header.
  */
 [data-slot='capabilities-page'] > .shrink-0,
-[data-slot='capabilities-page'] > .shrink-0 > .grid {
+[data-slot='capabilities-page'] > .shrink-0 > .grid,
+[data-slot='messaging-page'] > .shrink-0,
+[data-slot='messaging-page'] > .shrink-0 > .grid,
+[data-slot='artifacts-page'] > .shrink-0,
+[data-slot='artifacts-page'] > .shrink-0 > .grid {
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
@@ -1589,7 +1602,9 @@
 
 [data-slot='capabilities-page'] [data-slot='capability-scope'],
 [data-slot='capabilities-page'] .border-b.border-\(--ui-stroke-secondary\),
-[data-slot='capabilities-page'] [class*='border-b'][class*='stroke'] {
+[data-slot='capabilities-page'] [class*='border-b'][class*='stroke'],
+[data-slot='messaging-page'] .border-b.border-\(--ui-stroke-secondary\),
+[data-slot='artifacts-page'] .border-b.border-\(--ui-stroke-secondary\) {
   border-bottom-color: transparent !important;
   background: transparent !important;
 }
@@ -1597,6 +1612,20 @@
 [data-slot='capabilities-page'] [data-tour='page-tabs'],
 [data-slot='capabilities-page'] [data-tour='page-tabs'] button {
   pointer-events: auto;
+}
+
+/* Hide duplicate flat BotFace above AvatarPicker (create / edit dialogs). */
+.flex.justify-center.py-1:has(+ [data-slot='okvevo-avatar-picker']) {
+  display: none !important;
+}
+
+/* Command Center is not a product surface for OkVevo users. */
+[data-slot='statusbar'] [data-statusbar-id='command-center'],
+[data-slot='statusbar'] button[title='Open Command Center'],
+[data-slot='statusbar'] button[title='Close Command Center'],
+[data-slot='statusbar'] button[aria-label='Open Command Center'],
+[data-slot='statusbar'] button[aria-label='Close Command Center'] {
+  display: none !important;
 }
 
 /* —— Loader (P4.5): accent orbit + soft core pulse —— */
@@ -1710,36 +1739,51 @@
   pointer-events: auto !important;
 }
 /*
- * F8: Codex-style frameless card — HUD / right-sidebar cluster anchors to the
- * elevated card top-right when CSS Anchor Positioning is available. Traffic
- * lights stay over the glass sidebar (left cluster untouched).
+ * F8: HUD / right-sidebar stay inside the elevated card (chat + page shells).
+ * Always pin with a safe inset; when Anchor Positioning is available, snap to
+ * the card top-right so tools never fall behind the traffic lights.
  */
+[data-titlebar-cluster='right'] {
+  position: fixed !important;
+  left: auto !important;
+  right: max(12px, env(safe-area-inset-right, 0px) + 12px) !important;
+  top: calc(var(--titlebar-controls-top, 8px) + 4px) !important;
+  bottom: auto !important;
+  z-index: 40;
+}
+
 @supports (anchor-name: --okvevo-card) {
   [data-tree-group]:has([data-tree-tab='workspace']),
   [data-slot='capabilities-page'],
+  [data-slot='messaging-page'],
+  [data-slot='artifacts-page'],
   [data-slot='bots-routines'],
   [data-slot='kanban-page'] {
     anchor-name: --okvevo-card;
   }
 
   [data-titlebar-cluster='right'] {
-    position: fixed;
     position-anchor: --okvevo-card;
-    top: calc(anchor(top) + 8px);
-    right: calc(anchor(right) - 8px);
-    left: auto;
-    bottom: auto;
+    top: calc(anchor(top) + 10px) !important;
+    right: max(12px, calc(anchor(right) - 14px)) !important;
+    left: auto !important;
+    bottom: auto !important;
   }
 
-  /* Drop the empty titlebar clearance band inside rounded-card page shells. */
+  /* Tools float over content — no empty titlebar band / fake header. */
   [data-slot='capabilities-page'] > .shrink-0 > .grid,
+  [data-slot='messaging-page'] > .shrink-0 > .grid,
+  [data-slot='artifacts-page'] > .shrink-0 > .grid,
   [data-slot='bots-routines'] > .shrink-0 > .grid,
   [data-slot='kanban-page'] > .shrink-0 > .grid {
-    padding-top: 2.5rem !important;
+    padding-top: 0.75rem !important;
+    padding-right: 3.25rem !important;
   }
 
   [data-tree-group]:has([data-tree-tab='workspace']) [data-zone-tabstrip],
   [data-slot='capabilities-page'] > .shrink-0,
+  [data-slot='messaging-page'] > .shrink-0,
+  [data-slot='artifacts-page'] > .shrink-0,
   [data-slot='bots-routines'] > .shrink-0 {
     -webkit-app-region: drag;
   }
@@ -1750,12 +1794,23 @@
   [data-slot='capabilities-page'] > .shrink-0 input,
   [data-slot='capabilities-page'] > .shrink-0 [role='tab'],
   [data-slot='capabilities-page'] > .shrink-0 select,
+  [data-slot='messaging-page'] > .shrink-0 button,
+  [data-slot='messaging-page'] > .shrink-0 input,
+  [data-slot='artifacts-page'] > .shrink-0 button,
+  [data-slot='artifacts-page'] > .shrink-0 input,
   [data-slot='bots-routines'] > .shrink-0 button,
   [data-slot='bots-routines'] > .shrink-0 input,
   [data-titlebar-cluster='right'],
   [data-titlebar-cluster='right'] * {
     -webkit-app-region: no-drag;
   }
+}
+
+/* Files + Terminal: keep horizontal tab strip (never stacked vertical rail). */
+[data-tree-group]:has([data-tree-tab='files']):has([data-tree-tab='terminal']) [data-zone-tabstrip] [data-vertical='true'],
+[data-tree-group]:has([data-tree-tab='files']):has([data-tree-tab='terminal']) [role='tab'][data-vertical='true'] {
+  writing-mode: horizontal-tb !important;
+  max-height: none !important;
 }
 
 

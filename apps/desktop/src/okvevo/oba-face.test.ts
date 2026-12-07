@@ -24,6 +24,19 @@ describe('oba-face (F10)', () => {
     expect(OBA_SHAPE_IDS.includes(a.shapeId)).toBe(true)
   })
 
+  it('default product bot is always fluffy + brand orange', () => {
+    expect(parseObaShape(null, 'default')).toEqual({
+      shapeId: 'chat',
+      color: '#ff6d1f',
+      material: 'fluffy'
+    })
+    expect(parseObaShape('oba:mug:#2c5a55:glass', 'default')).toEqual({
+      shapeId: 'mug',
+      color: '#ff6d1f',
+      material: 'fluffy'
+    })
+  })
+
   it('still svg renders for every catalog shape', () => {
     for (const id of OBA_SHAPE_IDS) {
       const svg = obaStillSvg(id, '#ff6d1f', 36)

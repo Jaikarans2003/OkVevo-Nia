@@ -14,8 +14,10 @@ import type * as UpstreamLayoutConstants from '@/app/layout-constants'
 import type * as UpstreamOverlaySplit from '@/app/overlays/overlay-split-layout'
 import type * as UpstreamOverlayView from '@/app/overlays/overlay-view'
 import type * as UpstreamPanel from '@/app/overlays/panel'
+import type * as UpstreamPageSearchShell from '@/app/page-search-shell'
 import type * as UpstreamCombobox from '@/app/settings/combobox-input'
 import type * as UpstreamPrimitives from '@/app/settings/primitives'
+import type * as UpstreamStatusbarControls from '@/app/shell/statusbar-controls'
 import type * as UpstreamTitlebar from '@/app/shell/titlebar'
 import type * as UpstreamTitlebarIcon from '@/app/shell/titlebar-icon'
 import type * as UpstreamWslg from '@/app/shell/wslg-window-controls'
@@ -63,8 +65,10 @@ import type * as OverrideLayoutConstants from './app/layout-constants'
 import type * as OverrideOverlaySplit from './app/overlays/overlay-split-layout'
 import type * as OverrideOverlayView from './app/overlays/overlay-view'
 import type * as OverridePanel from './app/overlays/panel'
+import type * as OverridePageSearchShell from './app/page-search-shell'
 import type * as OverrideCombobox from './app/settings/combobox-input'
 import type * as OverridePrimitives from './app/settings/primitives'
+import type * as OverrideStatusbarControls from './app/shell/statusbar-controls'
 import type * as OverrideTitlebar from './app/shell/titlebar'
 import type * as OverrideTitlebarIcon from './app/shell/titlebar-icon'
 import type * as OverrideWslg from './app/shell/wslg-window-controls'
@@ -168,6 +172,12 @@ type _composerControls = ExpectTrue<
   AssertOverrideContract<typeof UpstreamComposerControls, typeof OverrideComposerControls>
 >
 type _wordmark = ExpectTrue<AssertOverrideContract<typeof UpstreamWordmark, typeof OverrideWordmark>>
+type _pageSearchShell = ExpectTrue<
+  AssertOverrideContract<typeof UpstreamPageSearchShell, typeof OverridePageSearchShell>
+>
+type _statusbarControls = ExpectTrue<
+  AssertOverrideContract<typeof UpstreamStatusbarControls, typeof OverrideStatusbarControls>
+>
 
 /** Keeps this module in the `tsc` graph. */
 export type OverrideContractsReady =
@@ -219,3 +229,5 @@ export type OverrideContractsReady =
   | _composerDock
   | _composerControls
   | _wordmark
+  | _pageSearchShell
+  | _statusbarControls
