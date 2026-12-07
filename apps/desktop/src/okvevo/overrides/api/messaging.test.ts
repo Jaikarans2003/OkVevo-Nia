@@ -51,6 +51,7 @@ describe('messaging allowlist (G6 / F4)', () => {
       { id: 'matrix', name: 'Matrix', enabled: false, configured: false },
       { id: 'signal', name: 'Signal', enabled: false, configured: true }
     ] as never)
+
     expect(filtered.map(p => p.id)).toEqual(['telegram', 'signal'])
   })
 })

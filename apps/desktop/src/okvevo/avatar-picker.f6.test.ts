@@ -51,14 +51,17 @@ describe('F6 avatar colours', () => {
   it('reports WCAG 1.4.11 contrast for Off-white and Charcoal on raised tile', () => {
     // Tile bg --okvevo-surface-raised #333333
     const raised = { r: 0x33, g: 0x33, b: 0x33 }
+
     const contrast = (hex: string) => {
       const n = Number.parseInt(hex.slice(1), 16)
       const rgb = { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 }
+
       const lin = (c: number) => {
         const s = c / 255
 
         return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
       }
+
       const L = (c: { r: number; g: number; b: number }) => 0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b)
       const a = L(rgb)
       const b = L(raised)

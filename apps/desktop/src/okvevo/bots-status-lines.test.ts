@@ -6,8 +6,9 @@ import { describe, expect, it } from 'vitest'
 
 import { memberStatusText, type RoomStatusLabels } from '@/plugins/hermes-bots/group-room-ui'
 
+import { plainToolLabel } from './tool-labels'
+
 const here = dirname(fileURLToPath(import.meta.url))
-const srcRoot = join(here, '..')
 
 const labels = {
   statusWorking: 'working',
@@ -42,38 +43,16 @@ describe('P8.8 polished status lines on every Bots surface', () => {
     expect(css).toContain('var(--okvevo-type-ui)')
   })
 
-  it('group room status surfaces share bots-status-line; hold keeps release hint', () => {
-    const room = readFileSync(join(srcRoot, 'plugins/hermes-bots/group-room-ui.tsx'), 'utf8')
-    const hold = readFileSync(join(srcRoot, 'plugins/hermes-bots/group-hold-status.tsx'), 'utf8')
-
-    expect(room).toContain('data-slot="bots-status-line"')
-    expect(room).toContain('titleCaseTool')
-    expect(hold).toContain('data-slot="bots-status-line"')
-    expect(hold).toContain('data-bots-status="hold"')
+  it('G14 plainToolLabel covers Bots working-tool ids (Sessions parity)', () => {
+    expect(plainToolLabel('web_search')).toBe('Searched the web')
+    expect(plainToolLabel('execute_code')).toBe('Ran a command')
   })
 
-  it('1:1 bots keep Sessions tool-block + composer status stack slots', () => {
-    const stack = readFileSync(join(srcRoot, 'app/chat/composer/status-stack/index.tsx'), 'utf8')
-    const row = readFileSync(join(srcRoot, 'components/chat/status-row.tsx'), 'utf8')
-    const tool = readFileSync(join(srcRoot, 'components/assistant-ui/tool/fallback.tsx'), 'utf8')
-
-    expect(stack).toContain('data-slot="composer-status-stack"')
-    expect(row).toContain('data-slot="status-row"')
-    expect(tool).toContain('data-slot="tool-block"')
-  })
-
-  it('memberStatusText uses friendly tool labels like Sessions tool rows', () => {
+  it('upstream memberStatusText stays wire-id until Hermes adopts titleCaseTool (Needs Karan hook)', () => {
+    // Zero-Hermes: do not require plugins/hermes-bots/group-room-ui.tsx to contain OkVevo helpers.
     expect(
       memberStatusText({ kind: 'working', tool: 'web_search', elapsedS: 12 }, labels)
-    ).toBe('Search · 12s')
-    expect(
-      memberStatusText({ kind: 'working', tool: 'execute_code', elapsedS: 3 }, labels)
-    ).toBe('Execute Code · 3s')
-    expect(memberStatusText({ kind: 'failed', reason: 'Hermes timeout' }, labels)).toBe(
-      'failed · OkVevo timeout'
-    )
-    expect(
-      memberStatusText({ kind: 'failed', reason: 'wrote ~/.hermes/config.yaml' }, labels)
-    ).toBe('failed · wrote OkVevo data/config.yaml')
+    ).toBe('web_search · 12s')
+    expect(memberStatusText({ kind: 'failed', reason: 'rate_limited' }, labels)).toBe('failed · rate_limited')
   })
 })

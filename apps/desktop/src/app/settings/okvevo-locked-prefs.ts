@@ -203,6 +203,7 @@ function ensureSideToolTabStrips(): void {
 
 const disposeSessionsGuard = installSessionsCollapseGuard()
 const disposeAccordion = installSidePaneAccordion()
+
 const disposeFilesStrip = $layoutTree.listen(() => {
   ensureSideToolTabStrips()
 })
