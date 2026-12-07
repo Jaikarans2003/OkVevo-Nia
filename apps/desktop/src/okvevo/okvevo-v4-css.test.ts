@@ -58,8 +58,16 @@ describe('okvevo.css v4 polish', () => {
     expect(css).toContain("[data-titlebar-cluster='right']")
     expect(css).toContain('position-anchor: --okvevo-card')
     expect(css).toContain('left: auto !important')
-    expect(css).toContain("[data-slot='messaging-page']")
+    expect(css).toContain('calc(anchor(right) + 14px)')
+    expect(css).not.toContain('calc(anchor(right) - 14px)')
     expect(css).toContain('padding-top: 0.75rem !important')
+  })
+
+  it('polish2b hides artifact paths and page ghost panel header', () => {
+    expect(css).toContain("[data-tour='artifact-card']")
+    expect(css).toContain('.group\\/location')
+    expect(css).toContain('[data-panel-header]')
+    expect(css).toContain("[data-slot='capabilities-page']")
   })
 
   it('polish2 hides duplicate create-bot preview and Command Center', () => {

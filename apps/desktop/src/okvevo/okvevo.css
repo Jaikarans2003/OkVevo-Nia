@@ -1524,15 +1524,29 @@
 }
 
 /*
- * Capabilities / Messaging / Artifacts (P7.1 + polish2): elevated card like
- * chat — full bleed in the workspace pane, no ghost header band above.
+ * Page routes drop `data-tree-tab=workspace`, so the chat-card selector misses.
+ * Elevate the hosting tree-group (same chrome as chat) and let the page fill it.
  */
-[data-slot='capabilities-page'],
-[data-slot='messaging-page'],
-[data-slot='artifacts-page'] {
+[data-tree-group]:has(
+    [data-slot='capabilities-page'],
+    [data-slot='messaging-page'],
+    [data-slot='artifacts-page']
+  ) {
+  background: var(--okvevo-surface-raised);
   border: 1px solid color-mix(in srgb, var(--okvevo-line-subtle) 55%, transparent);
   border-radius: var(--okvevo-radius-lg);
   box-shadow: var(--okvevo-shadow-overlay);
+  overflow: hidden;
+  position: relative;
+  z-index: 1;
+}
+
+[data-slot='capabilities-page'],
+[data-slot='messaging-page'],
+[data-slot='artifacts-page'] {
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
   --ui-chat-surface-background: var(--okvevo-surface-canvas);
   --ui-chat-bubble-background: var(--okvevo-surface-raised);
   --ui-bg-elevated: var(--okvevo-surface-raised);
@@ -1553,6 +1567,50 @@
   overflow: hidden;
   position: relative;
   z-index: 1;
+}
+
+/*
+ * Ghost band: `[data-panel-header]` keeps titlebar height even after the
+ * tablist is vetoed on page routes — that empty 34px strip is the marked
+ * fake header. Drop the whole header so the page sits flush in the card.
+ */
+[data-tree-group]:has(
+    [data-slot='capabilities-page'],
+    [data-slot='messaging-page'],
+    [data-slot='artifacts-page'],
+    [data-slot='bots-routines'],
+    [data-slot='kanban-page']
+  )
+  [data-panel-header],
+[data-tree-group]:has(
+    [data-slot='capabilities-page'],
+    [data-slot='messaging-page'],
+    [data-slot='artifacts-page'],
+    [data-slot='bots-routines'],
+    [data-slot='kanban-page']
+  )
+  [data-zone-tabstrip] {
+  display: none !important;
+}
+
+/*
+ * F3: drop PageSearchShell titlebar clearance — tools float inside the card
+ * (F8); an empty pt-[titlebar-height] strip is the marked "fake header".
+ */
+[data-slot='capabilities-page'] > .shrink-0 > .grid,
+[data-slot='messaging-page'] > .shrink-0 > .grid,
+[data-slot='artifacts-page'] > .shrink-0 > .grid,
+[data-slot='bots-routines'] > .shrink-0 > .grid,
+[data-slot='kanban-page'] > .shrink-0 > .grid {
+  padding-top: 0.75rem !important;
+  padding-right: 3.5rem !important;
+}
+
+/* Hide filesystem paths on artifact cards + location column (user-facing). */
+[data-slot='artifacts-page'] [data-tour='artifact-card'] .min-w-0 > div:nth-child(3),
+[data-slot='artifacts-page'] [data-tour='artifact-card'] [data-artifact-path],
+[data-slot='artifacts-page'] .group\/location {
+  display: none !important;
 }
 
 
@@ -1740,44 +1798,41 @@
 }
 /*
  * F8: HUD / right-sidebar stay inside the elevated card (chat + page shells).
- * Always pin with a safe inset; when Anchor Positioning is available, snap to
- * the card top-right so tools never fall behind the traffic lights.
+ * `right: anchor(right)` aligns cluster right to card right. ADD inset (not
+ * subtract) so tools sit inside the border — `- 14px` pushed them into the
+ * window gutter (annotated shots 4–5).
  */
 [data-titlebar-cluster='right'] {
   position: fixed !important;
   left: auto !important;
-  right: max(12px, env(safe-area-inset-right, 0px) + 12px) !important;
+  right: max(48px, env(safe-area-inset-right, 0px) + 48px) !important;
   top: calc(var(--titlebar-controls-top, 8px) + 4px) !important;
   bottom: auto !important;
   z-index: 40;
 }
 
 @supports (anchor-name: --okvevo-card) {
+  /*
+   * Chat: workspace tab group. Pages: hosting tree-group (tab id drops).
+   * Prefer the group over the page slot so HUD pins to the elevated card edge.
+   */
   [data-tree-group]:has([data-tree-tab='workspace']),
-  [data-slot='capabilities-page'],
-  [data-slot='messaging-page'],
-  [data-slot='artifacts-page'],
-  [data-slot='bots-routines'],
-  [data-slot='kanban-page'] {
+  [data-tree-group]:has(
+      [data-slot='capabilities-page'],
+      [data-slot='messaging-page'],
+      [data-slot='artifacts-page'],
+      [data-slot='bots-routines'],
+      [data-slot='kanban-page']
+    ) {
     anchor-name: --okvevo-card;
   }
 
   [data-titlebar-cluster='right'] {
     position-anchor: --okvevo-card;
     top: calc(anchor(top) + 10px) !important;
-    right: max(12px, calc(anchor(right) - 14px)) !important;
+    right: calc(anchor(right) + 14px) !important;
     left: auto !important;
     bottom: auto !important;
-  }
-
-  /* Tools float over content — no empty titlebar band / fake header. */
-  [data-slot='capabilities-page'] > .shrink-0 > .grid,
-  [data-slot='messaging-page'] > .shrink-0 > .grid,
-  [data-slot='artifacts-page'] > .shrink-0 > .grid,
-  [data-slot='bots-routines'] > .shrink-0 > .grid,
-  [data-slot='kanban-page'] > .shrink-0 > .grid {
-    padding-top: 0.75rem !important;
-    padding-right: 3.25rem !important;
   }
 
   [data-tree-group]:has([data-tree-tab='workspace']) [data-zone-tabstrip],
