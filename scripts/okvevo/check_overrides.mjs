@@ -129,7 +129,16 @@ export function listOverrideRels(overridesRoot) {
 
 export function isNonVisualSrcRel(rel) {
   const norm = rel.replace(/\\/g, '/').replace(/^\.\//, '')
+  // G6: only api/messaging.ts may shadow a non-visual API module from okvevo/overrides.
+  if (norm === 'api/messaging.ts') return true
+  // Messaging override needs the shared API client (not a UI surface).
+  if (norm === 'api/client.ts') return true
+  // G14: external-link helpers used by fallback-model (API-like despite .tsx).
+  if (norm === 'lib/external-link.tsx') return true
+  // G14: skill-activity titles used by tool overrides.
+  if (norm === 'components/assistant-ui/tool/skill-activity.ts') return true
   if (/(^|\/)fallback-model(\/|$)/.test(norm)) return true
+  if (/(^|\/)assistant-ui\/tool\/run-summary\.ts$/.test(norm)) return true
   if (/(^|\/)(ipc|view-models?|view-model)(\/|$)/.test(norm)) return true
   const root = norm.split('/')[0]
   return NON_VISUAL_ROOTS.has(root)
@@ -240,9 +249,14 @@ export function checkImportGate({ okvevoRoot, srcRoot, overrideRels }) {
         const checkRel = relWithExt ?? `${srcRel}.ts`
 
         if (fromUpstream) {
+          // Explicit non-visual allowlist entries (e.g. lib/external-link.tsx for G14) win
+          // over the blanket ".tsx is visual" rule.
+          if (isNonVisualSrcRel(checkRel)) {
+            continue
+          }
           if (checkRel.endsWith('.tsx') || isVisualSrcRel(checkRel)) {
             errors.push(`${path.relative(srcRoot, abs)}: @upstream/ visual forbidden: ${spec}`)
-          } else if (!isNonVisualSrcRel(checkRel)) {
+          } else {
             errors.push(
               `${path.relative(srcRoot, abs)}: @upstream/ only non-visual (store/hooks/lib/i18n/types/…): ${spec}`
             )

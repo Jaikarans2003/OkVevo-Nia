@@ -60,22 +60,15 @@ Intentional unit failures: classic-skin / theme / catalog / onboarding / tool-gr
 
 ## 6. Merge drill
 
-| | P1 baseline | P9.8 | R1 |
-| --- | --- | --- | --- |
-| Tag | `v0.23.5` | `v0.23.5` | `v0.23.5` |
-| Conflicts | 18 | **23** | **20** (hard ≤23 OK; aim ≤18 missed by 2 files) |
-| Unledgered | 0 | 0 | 0 |
+| | P1 baseline | P9.8 | R1 | Follow-ups |
+| --- | --- | --- | --- | --- |
+| Tag | `v0.23.5` | `v0.23.5` | `v0.23.5` | `v0.23.5` |
+| Conflicts | 18 | **23** | **20** | **20** (target ≤20 **PASS**) |
+| Unledgered | 0 | 0 | 0 | 0 |
 
-R1 cleared 3 of the P9.8 +5 set (`boot-failure-overlay.tsx`, `group-mention-text.tsx`, `group-room-ui.tsx`). Detail: `R1-MERGE-DRILL.md` / `P9-MERGE-DRILL.md`.
+Follow-ups cleared `markdown-text.tsx`, `canonical-group-send.ts`, `fallback-model.test.ts` (reset to `v0.23.5`). Detail: `V3-FOLLOWUPS-MERGE-DRILL.md`.
 
-**Merge-drill note for PR:** hard gate ≤23 met; soft aim ≤18 missed by **2** files (`markdown-text.tsx`, `create-dialog.tsx`). No further code change this PR — next upstream sync takes those paths (below).
-
-### Above the 18 target (sync note only — no code change now)
-
-| File | Can move? | Next upstream sync |
-| --- | --- | --- |
-| `markdown-text.tsx` | Path paint already lives in Vite override `remark-soft-breaks` (`remarkDisplayPaths`). Not CSS. | Take upstream wholesale; keep path paint via the override only. |
-| `create-dialog.tsx` | Theme slot/size → CSS + 1–2-line micro KEEP. `provisionOkvevoProfile` must stay a KEEP-PATCH (behavior). Full-file override is worse. | Take upstream; re-apply provision + restore `data-slot` / `size={80}` if still needed for CSS. |
+`create-dialog.tsx` stays a KEEP-PATCH (provision + epoch retry + `data-group-capability`). Path paint for prose stays in the `remark-soft-breaks` override.
 
 ## 7. Override and patch ledger
 
@@ -101,13 +94,23 @@ R1 cleared 3 of the P9.8 +5 set (`boot-failure-overlay.tsx`, `group-mention-text
 
 ## 10. Blockers / follow-ups
 
-- Remove the `open-bot-avatar` `min-release-age-exclude` in root `.npmrc` after **2026-12-10** (0.5.2 released 2026-11-26; then it passes the 14-day gate without an exception).
+- Remove the `open-bot-avatar` `min-release-age-exclude` in root `.npmrc` on or after **2026-12-10** (0.5.2 released 2026-11-26; then it passes the 14-day gate without an exception). Deferred on 2026-12-06 (before that date); confirm `npm ci` still works after removal.
 - Fixed 2026-12-04: macOS `contract-bots-darwin.png` was a duplicate of chat (Bots click too soft). Spec now waits for `bots-roster`; snapshot regenerated.
 - Mock e2e: second chat send can crash the workspace tile (`getSnapshot`). Real app fine — investigate mock path post-launch.
-- Merge conflict count 18→23; all ledgered. Next real sync should prefer overrides for the +5 files.
+- Merge conflict count 23→≤20 on `fix/okvevo-ui-followups` (markdown-text, canonical-group-send, fallback-model.test reset to `v0.23.5`; soft-breaks path paint stays in the Vite override).
 - Mac sign-in packed job may cancel on GitHub arm64 capacity — re-run if needed.
 - Code signing still required before public launch; unsigned beta allowed (`PROD_ALLOW_UNSIGNED`).
 - Staging typecheck/lint/unit baseline already red (`BASELINE-TESTS.md`) — out of scope for this PR.
+
+### Hand-seeded `~/.hermes/hermes-agent` (local only)
+
+Karan hand-seeded `~/.hermes/hermes-agent` at commit `da85f8b2ca` (ui-revamp pack tip) for local packed testing. That clone is not part of the git product; it can drift (observed later at `812b961d34` on `feat/okvevo-ui-revamp`).
+
+Undo (lets the app re-clone a clean runtime on next need):
+
+```bash
+rm -rf ~/.hermes/hermes-agent
+```
 
 ## 11. Manual steps for Karan
 

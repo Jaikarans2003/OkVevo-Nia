@@ -14,7 +14,7 @@ describe('oba-face (F10)', () => {
     const encoded = encodeObaShape('mug', '#ff6d1f')
     expect(encoded).toBe('oba:mug:#ff6d1f')
     expect(isObaShape(encoded)).toBe(true)
-    expect(parseObaShape(encoded, 'x')).toEqual({ shapeId: 'mug', color: '#ff6d1f' })
+    expect(parseObaShape(encoded, 'x')).toEqual({ shapeId: 'mug', color: '#ff6d1f', material: 'fluffy' })
   })
 
   it('legacy shapes hash to a catalog id', () => {

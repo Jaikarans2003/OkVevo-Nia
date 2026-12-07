@@ -227,9 +227,9 @@ Rebindable `KEYBIND_ACTIONS` (`137-281`):
 
 ## 9. Status bar (`app/shell/hooks/use-statusbar-items.tsx:514-793`)
 
-On public builds the status bar is hidden by default: `$statusbarVisible` is forced false at boot (`settings-ui-policy.ts:338-340`). It can still be toggled from the shell menu and palette. It is always hidden in the onboarding solo layout (`surfaces.tsx:111`).
+On public builds the status bar is **on** at boot so leftover `false` prefs clear (`settings-ui-policy.ts` sets `$statusbarVisible` true). CSS hides every item except the approval menu and version chip (G3). It is always hidden in the onboarding solo layout (`surfaces.tsx:111`).
 
-Items (IDs SB1–SB21): `command-center`, `gateway-switcher`, `profile-switcher`, `gateway-health`, `free-tier` (opens D6), `workspace-cwd` (M5), `agents`, `cron`, `webhooks`, `running-timer`, `context-usage` (with popover), `cache-hit-rate`, `tokens-per-second`, `session-timer`, `plan-usage`, `terminal`, `version-client`, `version-backend` (`119-128`), approval mode menu, system resources, contributed left/right items.
+Items (IDs SB1–SB21): `command-center`, `gateway-switcher`, `profile-switcher`, `gateway-health`, `free-tier` (opens D6), `workspace-cwd` (M5), `agents`, `cron`, `webhooks`, `running-timer`, `context-usage` (with popover), `cache-hit-rate`, `tokens-per-second`, `session-timer`, `plan-usage`, `terminal`, `version-client`, `version-backend` (`119-128`), approval mode menu, system resources, contributed left/right items. **Other items** hidden by product decision (Karan, 2026-12-06); the bar is kept with **two** visible affordances (approval + version).
 
 ## 10. Tool cards (`components/assistant-ui/thread/message-parts.tsx:124-132`)
 
@@ -332,3 +332,9 @@ Public build, darwin, using the e2e fixtures (`setupMockBackend` / `setupNoProvi
 - The exact runtime slash-command list (gateway catalog + skills); C8 is checked by opening the menu, not by matching a fixed list. P1.6 screen `05-slash-menu` shows the list on a mock backend.
 - Command Center sub-panels and preview-webview context menus were not walked line by line.
 - Internal-channel-only surfaces (`OKVEVO_BUILD_CHANNEL=internal`) keep their current visibility; the parity spec runs on public.
+
+
+## Upstream hook PR (later) — UI v4.7
+
+- **G5 Messaging page card:** no stable page-root marker (route attr / ARIA landmark / heading / `:has()` on `ingress-url` is detail-only). Leave Messaging CSS unchanged until `data-slot="messaging-page"` lands upstream.
+- **G12 uninstall trash line:** electron `native_removal_instructions` — leave unchanged this round.

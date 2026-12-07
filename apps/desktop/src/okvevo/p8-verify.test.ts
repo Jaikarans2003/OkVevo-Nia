@@ -18,7 +18,7 @@ describe('P8.9 Verify — sanitizer + approval payload round-trip', () => {
     )
     expect(displayText("C:\\Users\\demo\\.hermes\\plans\\x.md")).toBe('OkVevo data/plans/x.md')
     expect(displayToolLabel('web_search')).toBe('Search')
-    expect(displayText('Hermes Agent · Nous')).toBe('OkVevo · OkVevo')
+    expect(displayText('Hermes Agent · Nous')).toBe('OkVevo agent · OkVevo')
     expect(displayText('ping @hermes')).toBe('ping @hermes')
   })
 

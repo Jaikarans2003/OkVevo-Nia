@@ -405,6 +405,16 @@
   min-width: 24px;
 }
 
+/* G3/F2: chip visibility is OKVEVO_STATUSBAR_HIDDEN (approval-mode + version-*
+ * only). CSS only drops separators — never paint-hide chips (version is an
+ * action button, not aria-haspopup, so a blanket display:none breaks it). */
+[data-slot='statusbar'] hr,
+[data-slot='statusbar'] [role='separator'],
+[data-slot='statusbar'] .h-px,
+[data-slot='statusbar'] [data-orientation='vertical'] {
+  display: none !important;
+}
+
 /* P9.5 / WCAG 2.5.8 — overlay breadcrumb `size=inline` links were ~18px tall. */
 [data-overlay-surface] nav button {
   min-height: 24px;
@@ -693,6 +703,25 @@
   --sidebar-ring: var(--okvevo-focus-ring);
   --ui-sidebar-surface-background: var(--okvevo-surface-sunken);
   --sidebar-edge-border: var(--okvevo-line-subtle);
+}
+
+/*
+ * REPORT (G1): upstream translucency scope defaults to `sidebar` while electron
+ * applies window-level vibrancy — propose Hermes adopt `window` scope or split
+ * rail vs chrome tint. OkVevo forces `window` in settings-ui-policy and paints
+ * opaque fills on every non-glass rail zone so body gradient never bleeds through.
+ */
+:root[data-hermes-glass] [data-tree-group]:not(:has([data-tree-tab='sessions'])):not(
+    :has([data-tree-tab='hermes-bots:pane'])
+  ):not(:has([data-tree-tab='terminal'])),
+:root[data-hermes-glass] [data-pane-split] > [data-tree-group]:not(:has([data-tree-tab='terminal'])),
+:root[data-hermes-glass] [data-slot='capabilities-page'],
+:root[data-hermes-glass] [data-slot='settings-page'],
+:root:not([data-hermes-glass]) [data-tree-group]:not(:has([data-tree-tab='sessions'])):not(
+    :has([data-tree-tab='hermes-bots:pane'])
+  ):not(:has([data-tree-tab='terminal'])),
+:root:not([data-hermes-glass]) [data-pane-split] > [data-tree-group]:not(:has([data-tree-tab='terminal'])) {
+  background: var(--okvevo-surface-canvas);
 }
 
 :root[data-hermes-glass] {
@@ -1498,6 +1527,9 @@
  * radius-lg; headings use type-heading (DESIGN §2 / §11).
  */
 [data-slot='capabilities-page'] {
+  border: 1px solid color-mix(in srgb, var(--okvevo-line-subtle) 55%, transparent);
+  border-radius: var(--okvevo-radius-lg);
+  box-shadow: var(--okvevo-shadow-overlay);
   --ui-chat-surface-background: var(--okvevo-surface-canvas);
   --ui-chat-bubble-background: var(--okvevo-surface-raised);
   --ui-bg-elevated: var(--okvevo-surface-raised);
@@ -1514,6 +1546,7 @@
   color: var(--okvevo-text-primary);
   font-family: var(--okvevo-font-sans-stack);
 }
+
 
 [data-slot='capabilities-page'] .catalog-section-heading h2,
 [data-slot='capabilities-page'] .catalog-developer h3 {
@@ -1541,6 +1574,29 @@
 [data-slot='capabilities-toolsets'] {
   font-family: var(--okvevo-font-sans-stack);
   color: var(--okvevo-text-primary);
+}
+
+/*
+ * F3: Capabilities header sits inside the card — no separate strip background /
+ * border under Skills/Plugins/Connectors/Tools + Configuring. Tabs stay clickable.
+ */
+[data-slot='capabilities-page'] > .shrink-0,
+[data-slot='capabilities-page'] > .shrink-0 > .grid {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+[data-slot='capabilities-page'] [data-slot='capability-scope'],
+[data-slot='capabilities-page'] .border-b.border-\(--ui-stroke-secondary\),
+[data-slot='capabilities-page'] [class*='border-b'][class*='stroke'] {
+  border-bottom-color: transparent !important;
+  background: transparent !important;
+}
+
+[data-slot='capabilities-page'] [data-tour='page-tabs'],
+[data-slot='capabilities-page'] [data-tour='page-tabs'] button {
+  pointer-events: auto;
 }
 
 /* —— Loader (P4.5): accent orbit + soft core pulse —— */
@@ -1629,10 +1685,87 @@
   border-top: 1px solid var(--okvevo-line-subtle);
 }
 
-/* —— Layout v2 L5/L6: composer pill feel; bots main left radii —— */
-[data-slot='composer-root'],
+/* —— Layout v4 B: radius = half measured BEFORE resting height (43.8139px → 22px) —— */
+[data-slot='composer-root'] {
+  --composer-input-max-height: min(50vh, 24rem);
+  border-radius: 22px;
+}
+
 [data-slot='composer-surface'] {
-  border-radius: var(--okvevo-radius-pill);
+  border-radius: 22px;
+}
+
+/* G4/F1: pane minimise chevron always visible (was opacity-0 until group-hover). */
+[data-tree-group] button[aria-label].opacity-0,
+[data-tree-group] button[aria-label]:is(.group-hover\/pane-header\:opacity-100, [class*='group-hover/pane-header']),
+[data-tree-group]:has([data-tree-tab='files']) [data-zone-tabstrip] button[aria-label],
+[data-tree-group]:has([data-tree-tab='terminal']) [data-zone-tabstrip] button[aria-label],
+[data-tree-group]:has([data-tree-tab='hermes-bots:routines']) [data-zone-tabstrip] button[aria-label],
+/* F1: trailing strip chevron (Minimize/Restore) — match by glyph button, not only pane id. */
+[data-zone-tabstrip] button.grid.size-5[aria-label],
+[data-zone-tabstrip] button[aria-label='Minimize'],
+[data-zone-tabstrip] button[aria-label='Minimise'],
+[data-zone-tabstrip] button[aria-label='Restore'] {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+/*
+ * F8: Codex-style frameless card — HUD / right-sidebar cluster anchors to the
+ * elevated card top-right when CSS Anchor Positioning is available. Traffic
+ * lights stay over the glass sidebar (left cluster untouched).
+ */
+@supports (anchor-name: --okvevo-card) {
+  [data-tree-group]:has([data-tree-tab='workspace']),
+  [data-slot='capabilities-page'],
+  [data-slot='bots-routines'],
+  [data-slot='kanban-page'] {
+    anchor-name: --okvevo-card;
+  }
+
+  [data-titlebar-cluster='right'] {
+    position: fixed;
+    position-anchor: --okvevo-card;
+    top: calc(anchor(top) + 8px);
+    right: calc(anchor(right) - 8px);
+    left: auto;
+    bottom: auto;
+  }
+
+  /* Drop the empty titlebar clearance band inside rounded-card page shells. */
+  [data-slot='capabilities-page'] > .shrink-0 > .grid,
+  [data-slot='bots-routines'] > .shrink-0 > .grid,
+  [data-slot='kanban-page'] > .shrink-0 > .grid {
+    padding-top: 2.5rem !important;
+  }
+
+  [data-tree-group]:has([data-tree-tab='workspace']) [data-zone-tabstrip],
+  [data-slot='capabilities-page'] > .shrink-0,
+  [data-slot='bots-routines'] > .shrink-0 {
+    -webkit-app-region: drag;
+  }
+
+  [data-tree-group]:has([data-tree-tab='workspace']) [data-zone-tabstrip] button,
+  [data-tree-group]:has([data-tree-tab='workspace']) [data-zone-tabstrip] input,
+  [data-slot='capabilities-page'] > .shrink-0 button,
+  [data-slot='capabilities-page'] > .shrink-0 input,
+  [data-slot='capabilities-page'] > .shrink-0 [role='tab'],
+  [data-slot='capabilities-page'] > .shrink-0 select,
+  [data-slot='bots-routines'] > .shrink-0 button,
+  [data-slot='bots-routines'] > .shrink-0 input,
+  [data-titlebar-cluster='right'],
+  [data-titlebar-cluster='right'] * {
+    -webkit-app-region: no-drag;
+  }
+}
+
+
+
+/*
+ * G4 chat floor: measured composer resting chrome ≈48px + 16px dock gap → 64px
+ * clearance on the workspace split track so the last turn clears the composer.
+ */
+[data-pane-split]:has([data-session-anchor='workspace']) {
+  min-height: 64px;
 }
 
 [data-slot='bots-canonical-chat-empty'],
@@ -1644,6 +1777,22 @@
 [data-slot='bots-roster'] [data-roster-key],
 [data-slot='bots-roster'] [data-slot='bots-group-row'] {
   border-radius: var(--okvevo-radius-pill);
+}
+
+/* G10: Pinned / Sessions sidebar labels — neutral dot instead of dither noise. */
+[data-slot='sidebar'] .dither,
+[data-sidebar='sidebar'] .dither,
+[data-slot='sidebar'] [data-pane-self-label] .dither,
+[data-sidebar='sidebar'] [data-pane-self-label] .dither {
+  background: var(--okvevo-text-tertiary) !important;
+  border-radius: 50%;
+  background-image: none !important;
+}
+
+/* G11: About VersionDetails — keep Company + Version rows only. */
+#setting-field-about\\.updates ~ dl.grid > div:nth-child(n + 3),
+.max-w-2xl > dl.grid.rounded-lg > div:nth-child(n + 3) {
+  display: none;
 }
 
 /*

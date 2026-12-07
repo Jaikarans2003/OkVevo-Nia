@@ -864,6 +864,17 @@ Items here are **not urgent day-to-day**, but **must be closed before any extern
 | **Verify** | `cd apps/desktop && npx vitest run electron/update-handoff-report.test.ts` with a `downgrade_refused` receipt shows no Nous URL. |
 | **Notes** | New in v0.23.0. Only the git-checkout `hermes update` path writes `downgrade_refused`; bundled customer packs update through electron-updater, so it is dormant today (`docs/okvevo/NOUS-TOUCHPOINTS.md`). |
 
+### [ ] Drop `open-bot-avatar` from `.npmrc` min-release-age excludes (on/after 2026-12-10)
+
+| Field | Value |
+|-------|-------|
+| **Gate** | Nice-to-have |
+| **Risk if skipped** | Exception list keeps growing; a package that is old enough for the 14-day gate still needs a hand-maintained exclude. |
+| **Scope** | Root `.npmrc` (`min-release-age-exclude[]=open-bot-avatar`) |
+| **Fix** | On or after **2026-12-10**, delete that exclude line (0.5.2 released 2026-11-26). |
+| **Verify** | `npm ci` at repo root and in `apps/desktop` still exits 0. |
+| **Notes** | Deferred 2026-12-06 on `fix/okvevo-ui-followups` (before 2026-12-10). Also noted in `docs/okvevo/ui-revamp/REPORT.md` §10. |
+
 ---
 
 ## Later ideas

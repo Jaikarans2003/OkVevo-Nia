@@ -8,10 +8,7 @@
  * Paint only — never feed the result to IPC, storage, approval responses, or clipboard-of-original.
  * Keep `@hermes`. Never emit "OkVevo Research" (phrase-replace Nous Research before \bNous\b).
  *
- * Data-folder roots (from `hermes_constants._platform_default_hermes_home`):
- * - Mac/Linux: `<home>/.hermes`
- * - Windows: `%LOCALAPPDATA%\hermes` (fallback `<home>\AppData\Local\hermes`)
- * Plus optional runtime `dataHome` (resolved HERMES_HOME).
+ * Brand words apply only when standalone — not inside hosts, repo paths, filenames, or env ids.
  */
 
 import { capitalize } from '@/lib/text'
@@ -81,13 +78,15 @@ export function displayPaths(raw: null | string | undefined, options: DisplayTex
 
 function replaceBrand(text: string): string {
   // Phrases before standalone words so "Nous Research" never becomes "OkVevo Research".
+  // "Hermes Agent" / "hermes-agent" → "OkVevo agent" (product agent name; never collapse to bare OkVevo).
   return text
-    .replace(/Hermes Agent/gi, 'OkVevo')
-    .replace(/hermes-agent/gi, 'OkVevo')
-    .replace(/Nous Research/gi, 'OkVevo')
-    // Keep the wire handle `@hermes` (internal id); strip the bare product name.
-    .replace(/(?<!@)\bHermes\b/gi, 'OkVevo')
-    .replace(/\bNous\b/gi, 'OkVevo')
+    .replace(/\bHermes Agent\b/gi, 'OkVevo agent')
+    // Bare slug only — not inside URLs/paths (`…/hermes-agent`, `github.com/…`).
+    .replace(/(?<![/@.\w])hermes-agent\b/gi, 'OkVevo agent')
+    .replace(/\bNous Research\b/gi, 'OkVevo')
+    // Keep wire handle `@hermes`, path segments (`bin/hermes`), repo slugs in URLs, hosts.
+    .replace(/(?<!@)(?<![/.\\-])\bHermes\b(?!-)/g, 'OkVevo')
+    .replace(/(?<!@)(?<![/.\\-])\bNous\b(?!Research)/g, 'OkVevo')
 }
 
 /**

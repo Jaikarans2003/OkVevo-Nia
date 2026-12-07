@@ -1,21 +1,30 @@
 /**
- * Layout v3 F10 — OkVevo BotFace on open-bot-avatar@0.5.2.
- * Rows: still SVG. Large surfaces (size ≥ 64): mountAvatar.
+ * Layout v3 F10 / v4 G9 — OkVevo BotFace on open-bot-avatar@0.5.2.
+ * Rows: still SVG. Large surfaces (size ≥ 64): mountAvatar with material.
  */
 import { mountAvatar, type MountedAvatar } from 'open-bot-avatar/dom'
 import { useLayoutEffect, useRef } from 'react'
 
-import { obaDefinition, obaStillSvg, parseObaShape } from './oba-face'
+import {
+  materialForName,
+  obaDefinition,
+  type ObaMaterialName,
+  obaStillSvg,
+  parseObaShape
+} from './oba-face'
 
 type FaceMood = 'idle' | 'work' | 'think' | string
 
 export interface BotFaceProps {
   color: string
   image?: null | string
+  material?: ObaMaterialName
   mood?: FaceMood
   name?: string
   shape: string
   size?: number
+  /** Picker preview: one painted still frame instead of live mount. */
+  still?: boolean
 }
 
 function mapMood(mood: FaceMood | undefined): {
@@ -33,15 +42,30 @@ function mapMood(mood: FaceMood | undefined): {
   return { state: 'idle', mood: 'neutral' }
 }
 
-export function BotFace({ shape, color, image, size = 36, name = 'agent', mood = 'idle' }: BotFaceProps) {
+const ROSTER_FLAT_MAX = 18
+const ROSTER_FLAT_COLOR = '#ff6d1f'
+
+export function BotFace({
+  shape,
+  color,
+  image,
+  material,
+  size = 36,
+  name = 'agent',
+  mood = 'idle',
+  still = false
+}: BotFaceProps) {
   const hostRef = useRef<HTMLDivElement>(null)
   const avatarRef = useRef<MountedAvatar | null>(null)
   const parts = parseObaShape(shape, name)
   const fill = color || parts.color
-  const live = size >= 64 && !image
+  const resolvedMaterial = material ?? parts.material
+  const rosterFlat = size <= ROSTER_FLAT_MAX
+  // F5: still SVG cannot paint fluffy/glass — mountAvatar(still) paints one material frame.
+  const needsMaterialPaint = resolvedMaterial !== 'flat'
+  const live = size >= 64 && !image && !rosterFlat && (!still || needsMaterialPaint)
   const mapped = mapMood(mood)
 
-  // Mount/destroy the live avatar on the host div (library lifecycle).
   useLayoutEffect(() => {
     if (!live) {
       avatarRef.current?.destroy()
@@ -66,17 +90,19 @@ export function BotFace({ shape, color, image, size = 36, name = 'agent', mood =
     avatarRef.current = mountAvatar(el, {
       definition,
       color: fill,
+      material: materialForName(resolvedMaterial),
       state: mapped.state,
       mood: mapped.mood,
       label: '',
-      reducedMotion: 'system'
+      reducedMotion: 'system',
+      still
     })
 
     return () => {
       avatarRef.current?.destroy()
       avatarRef.current = null
     }
-  }, [live, parts.shapeId, fill, mapped.state, mapped.mood])
+  }, [live, parts.shapeId, fill, mapped.state, mapped.mood, resolvedMaterial, still])
 
   if (image) {
     return (
@@ -99,7 +125,9 @@ export function BotFace({ shape, color, image, size = 36, name = 'agent', mood =
     return <div aria-hidden data-bot-face={name} ref={hostRef} style={{ width: size, height: size }} />
   }
 
-  const svg = obaStillSvg(parts.shapeId, fill, size)
+  const stillMaterial: ObaMaterialName = rosterFlat ? 'flat' : resolvedMaterial
+  const stillColor = rosterFlat ? ROSTER_FLAT_COLOR : fill
+  const svg = obaStillSvg(parts.shapeId, stillColor, size, stillMaterial)
 
   if (!svg) {
     return (
@@ -111,7 +139,7 @@ export function BotFace({ shape, color, image, size = 36, name = 'agent', mood =
           width: size,
           height: size,
           borderRadius: '22%',
-          background: fill
+          background: stillColor
         }}
       />
     )
