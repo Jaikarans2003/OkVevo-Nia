@@ -150,7 +150,8 @@ function installSidePaneAccordion(): () => void {
           // fold the group so the minimise chevron always has a truthful target.
           collapseTreePane(id)
 
-          const group = findGroupOfPane($layoutTree.get(), id)
+          const tree = $layoutTree.get()
+          const group = tree ? findGroupOfPane(tree, id) : null
 
           if (group && !group.minimized) {
             setTreeGroupMinimized(group.id, true)
