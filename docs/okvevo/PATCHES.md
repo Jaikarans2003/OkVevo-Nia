@@ -716,6 +716,13 @@ corresponding list **exactly**.
 - `apps/desktop/src/okvevo/overrides/app/shell/statusbar-controls.tsx` — polish2 hide Command Center from statusbar
 - `apps/desktop/src/okvevo/overrides/components/chat/wordmark.tsx` — polish2 drop aria-hidden twin (OkVevo agentOkVevo agent)
 - `apps/desktop/src/okvevo/overrides/app/contrib/layout-presets.ts` — polish2b Files|Terminal side-by-side tab group on the right
+- `apps/desktop/e2e/okvevo/polish2-evidence.spec.ts` — polish2 local UI evidence Playwright harness
+- `apps/desktop/e2e/okvevo/polish2-shots.mjs` — polish2 dist Electron screenshot script
+- `apps/desktop/src/okvevo/overrides/app/chat/composer/controls.tsx` — hide wake-word ear from composer / voice pill
+- `apps/desktop/src/okvevo/overrides/app/chat/composer/voice-fan.tsx` — hide wake-word disc from mic fan
+- `apps/desktop/src/okvevo/overrides/app/chat/composer/voice-menu.tsx` — hide wake-word row from folded voice menu
+- `apps/desktop/src/okvevo/wake-word-ui.test.ts` — source contract: wake-word UI stays hidden
+- `apps/desktop/src/app/contrib/wiring.tsx` — skip wake-word auto-arm (UI hidden; keep stopClientCapture)
 <!-- /okvevo-delta:apps/desktop -->
 
 ## Retired

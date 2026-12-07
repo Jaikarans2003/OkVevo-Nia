@@ -110,6 +110,15 @@ async function main() {
 
     await shot(page, '01-chat')
 
+    // Mic fan: hover dictation control — wake-word ear must not appear
+    const mic = page.getByLabel('Voice dictation').or(page.getByLabel('Voice controls')).first()
+    if (await mic.isVisible().catch(() => false)) {
+      await mic.hover({ timeout: 5_000 }).catch(() => {})
+      await page.waitForTimeout(700)
+      await shot(page, '01b-mic-fan-no-wake-word')
+      await page.mouse.move(0, 0).catch(() => {})
+    }
+
     await clickNav(page, 'Capabilities')
     await shot(page, '02-capabilities')
 

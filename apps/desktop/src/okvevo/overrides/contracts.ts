@@ -9,6 +9,9 @@ import type * as UpstreamIcons from '@upstream/lib/icons'
 import type * as UpstreamRemarkSoftBreaks from '@upstream/lib/remark-soft-breaks'
 
 import type * as UpstreamComposerControls from '@/app/chat/composer/control-classes'
+import type * as UpstreamComposerControlsRow from '@/app/chat/composer/controls'
+import type * as UpstreamVoiceFan from '@/app/chat/composer/voice-fan'
+import type * as UpstreamVoiceMenu from '@/app/chat/composer/voice-menu'
 import type * as UpstreamRowGeometry from '@/app/chat/sidebar/row-geometry'
 import type * as UpstreamLayoutConstants from '@/app/layout-constants'
 import type * as UpstreamOverlaySplit from '@/app/overlays/overlay-split-layout'
@@ -60,6 +63,9 @@ import type * as UpstreamTooltipPlacement from '@/components/ui/tooltip-placemen
 import type { AssertOverrideContract, ExpectTrue } from '../override-contract'
 
 import type * as OverrideComposerControls from './app/chat/composer/control-classes'
+import type * as OverrideComposerControlsRow from './app/chat/composer/controls'
+import type * as OverrideVoiceFan from './app/chat/composer/voice-fan'
+import type * as OverrideVoiceMenu from './app/chat/composer/voice-menu'
 import type * as OverrideRowGeometry from './app/chat/sidebar/row-geometry'
 import type * as OverrideLayoutConstants from './app/layout-constants'
 import type * as OverrideOverlaySplit from './app/overlays/overlay-split-layout'
@@ -171,6 +177,11 @@ type _composerDock = ExpectTrue<AssertOverrideContract<typeof UpstreamComposerDo
 type _composerControls = ExpectTrue<
   AssertOverrideContract<typeof UpstreamComposerControls, typeof OverrideComposerControls>
 >
+type _composerControlsRow = ExpectTrue<
+  AssertOverrideContract<typeof UpstreamComposerControlsRow, typeof OverrideComposerControlsRow>
+>
+type _voiceFan = ExpectTrue<AssertOverrideContract<typeof UpstreamVoiceFan, typeof OverrideVoiceFan>>
+type _voiceMenu = ExpectTrue<AssertOverrideContract<typeof UpstreamVoiceMenu, typeof OverrideVoiceMenu>>
 type _wordmark = ExpectTrue<AssertOverrideContract<typeof UpstreamWordmark, typeof OverrideWordmark>>
 type _pageSearchShell = ExpectTrue<
   AssertOverrideContract<typeof UpstreamPageSearchShell, typeof OverridePageSearchShell>
@@ -228,6 +239,9 @@ export type OverrideContractsReady =
   | _rowGeometry
   | _composerDock
   | _composerControls
+  | _composerControlsRow
+  | _voiceFan
+  | _voiceMenu
   | _wordmark
   | _pageSearchShell
   | _statusbarControls
