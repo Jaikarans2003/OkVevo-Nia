@@ -711,6 +711,18 @@ corresponding list **exactly**.
 - `apps/desktop/src/okvevo/hermes-tool-registry-names.ts` — UI v4 G14 registry tool-id list for plain labels
 - `apps/desktop/src/okvevo/statusbar-f2-repin.test.ts` — UI v4 F2 statusbar hide-list re-pin unit
 - `apps/desktop/src/okvevo/tsc-bridge.ts` — UI v4.11 ambient ZoomableImage props bridge (src .d.ts gitignored)
+- `apps/desktop/src/okvevo/overrides/components/chat/wordmark.tsx` — polish2 drop aria-hidden twin (OkVevo agentOkVevo agent)
+- `apps/desktop/e2e/okvevo/polish2-evidence.spec.ts` — polish2 local UI evidence Playwright harness
+- `apps/desktop/e2e/okvevo/polish2-shots.mjs` — polish2 dist Electron screenshot script
+- `apps/desktop/src/okvevo/wake-word-ui.test.ts` — source contract: wake-word UI stays hidden
+- `apps/desktop/src/app/contrib/wiring.tsx` — skip wake-word auto-arm (UI hidden; keep stopClientCapture)
+- `apps/desktop/src/app/chat/composer/voice-fan.tsx` — KEEP-PATCH: hide wake-word disc from mic fan
+- `apps/desktop/src/app/chat/composer/voice-menu.tsx` — KEEP-PATCH: hide wake-word row from folded voice menu
+- `apps/desktop/src/app/chat/composer/controls.tsx` — KEEP-PATCH: drop WakeWordButton from voice pill
+- `apps/desktop/src/app/chat/composer/controls.test.tsx` — OkVevo: assert wake-word UI stays hidden
+- `apps/desktop/src/app/page-search-shell.tsx` — KEEP-PATCH: stamp messaging/artifacts/capabilities data-slots
+- `apps/desktop/src/app/shell/statusbar-controls.tsx` — KEEP-PATCH: hide Command Center from statusbar
+- `apps/desktop/src/app/contrib/layout-presets.ts` — KEEP-PATCH: Files|Terminal side-by-side tab group
 <!-- /okvevo-delta:apps/desktop -->
 
 ## Retired

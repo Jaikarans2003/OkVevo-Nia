@@ -47,7 +47,9 @@ function statusbarHiddenMatchesProduct(ids: readonly string[]): boolean {
 
 const ADVANCED_TERMINAL_KEYS = ['terminal.backend', 'terminal.timeout'] as const
 
-const SIDE_ACCORDION_PANES = ['hermes-bots:routines', 'files', 'terminal'] as const
+// Files|Terminal share one tab group (layout-presets override) — do not
+// accordion-collapse siblings or the inactive tab's zone folds away.
+const SIDE_ACCORDION_PANES = ['hermes-bots:routines'] as const
 
 function trimAdvancedSettingsSurface(): void {
   const advanced = SECTIONS.find(section => section.id === 'advanced')

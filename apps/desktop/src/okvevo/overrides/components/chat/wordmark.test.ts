@@ -16,5 +16,7 @@ describe('okvevo Wordmark (P5.8)', () => {
     expect(src).toContain('tracking-[-0.02em]')
     expect(src).not.toContain('mix-blend-plus-lighter')
     expect(src).not.toContain('text-midground')
+    expect(src).not.toContain("aria-hidden='true'")
+    expect(src).not.toMatch(/<p[\s\S]*aria-hidden/)
   })
 })

@@ -24,10 +24,10 @@ describe('okvevo.css v4 polish', () => {
     expect(css).toContain('--composer-input-max-height: min(50vh, 24rem)')
   })
 
-  it('G5 elevates capabilities page like workspace card', () => {
-    expect(css).toMatch(
-      /\[data-slot='capabilities-page'\]\s*\{[^}]*box-shadow:\s*var\(--okvevo-shadow-overlay\)/s
-    )
+  it('G5 elevates capabilities/messaging/artifacts like workspace card', () => {
+    expect(css).toContain("[data-slot='messaging-page']")
+    expect(css).toContain("[data-slot='artifacts-page']")
+    expect(css).toMatch(/box-shadow:\s*var\(--okvevo-shadow-overlay\)/)
   })
 
   it('G10 restyles sidebar label dither glyphs', () => {
@@ -47,6 +47,12 @@ describe('okvevo.css v4 polish', () => {
     expect(css).toContain("button[aria-label='Minimize']")
   })
 
+  it('Files|Terminal tabstrip stays horizontal side-by-side', () => {
+    expect(css).toContain("[data-tree-tab='files']):has([data-tree-tab='terminal'])")
+    expect(css).toContain('flex-direction: row !important')
+    expect(css).toContain('writing-mode: horizontal-tb !important')
+  })
+
   it('F3 clears Capabilities header strip chrome', () => {
     expect(css).toContain("[data-slot='capabilities-page'] > .shrink-0")
     expect(css).toContain('border-bottom-color: transparent !important')
@@ -57,5 +63,21 @@ describe('okvevo.css v4 polish', () => {
     expect(css).toContain('anchor-name: --okvevo-card')
     expect(css).toContain("[data-titlebar-cluster='right']")
     expect(css).toContain('position-anchor: --okvevo-card')
+    expect(css).toContain('left: auto !important')
+    expect(css).toContain('calc(anchor(right) + 14px)')
+    expect(css).not.toContain('calc(anchor(right) - 14px)')
+    expect(css).toContain('padding-top: 0.75rem !important')
+  })
+
+  it('polish2b hides artifact paths and page ghost panel header', () => {
+    expect(css).toContain("[data-tour='artifact-card']")
+    expect(css).toContain('.group\\/location')
+    expect(css).toContain('[data-panel-header]')
+    expect(css).toContain("[data-slot='capabilities-page']")
+  })
+
+  it('polish2 hides duplicate create-bot preview and Command Center', () => {
+    expect(css).toContain("[data-slot='okvevo-avatar-picker']")
+    expect(css).toContain("button[title='Open Command Center']")
   })
 })

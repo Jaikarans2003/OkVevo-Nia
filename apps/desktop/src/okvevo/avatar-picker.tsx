@@ -16,6 +16,9 @@ import {
   randomObaShape
 } from './oba-face'
 
+const DEFAULT_COLOR = OBA_COLOR_SWATCHES[0].hex
+const DEFAULT_MATERIAL: ObaMaterialName = 'fluffy'
+
 interface AvatarPickerProps {
   color: null | string
   generateSeed?: { description?: string; name?: string; title?: string } | null
@@ -35,9 +38,10 @@ const MATERIALS: { id: ObaMaterialName; label: string }[] = [
 export function AvatarPicker({ shape, color, onShape, onColor, onImage, generateSeed }: AvatarPickerProps) {
   const botName = generateSeed?.name || 'agent'
   const parts = useMemo(() => parseObaShape(shape, botName), [shape, botName])
-  const [pickedShape, setPickedShape] = useState(parts.shapeId)
-  const [pickedColor, setPickedColor] = useState(color || parts.color)
-  const [pickedMaterial, setPickedMaterial] = useState<ObaMaterialName>(parts.material)
+  // Create dialog often starts blobatar/null — seed fluffy + brand orange once.
+  const [pickedShape, setPickedShape] = useState(() => parts.shapeId || OBA_SHAPE_IDS[0] || 'chat')
+  const [pickedColor, setPickedColor] = useState(() => (color || parts.color || DEFAULT_COLOR).toLowerCase())
+  const [pickedMaterial, setPickedMaterial] = useState<ObaMaterialName>(() => parts.material || DEFAULT_MATERIAL)
 
   const apply = (nextShape: string, nextColor: string, nextMaterial: ObaMaterialName = pickedMaterial) => {
     const wire = encodeObaShape(nextShape, nextColor, nextMaterial)

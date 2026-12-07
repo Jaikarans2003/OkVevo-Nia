@@ -17,10 +17,11 @@ describe('okvevo-locked-prefs layout guards (G2/G4)', () => {
     expect(prefs).toContain('import.meta.hot.dispose')
   })
 
-  it('collapses side panes with accordion listener safety', () => {
+  it('collapses Scheduled jobs with accordion listener safety (not Files|Terminal tabs)', () => {
     expect(prefs).toContain("'hermes-bots:routines'")
     expect(prefs).toContain('collapseTreePane')
-    expect(prefs).toMatch(/SIDE_ACCORDION_PANES[\s\S]*'files'[\s\S]*'terminal'/)
+    expect(prefs).toMatch(/SIDE_ACCORDION_PANES\s*=\s*\['hermes-bots:routines'\]/)
+    expect(prefs).not.toMatch(/SIDE_ACCORDION_PANES\s*=\s*\[[^\]]*files/)
   })
 
   it('F1 forces Files/Terminal/routines tab strips always for minimise chevrons', () => {

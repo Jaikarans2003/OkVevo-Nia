@@ -60,10 +60,19 @@ export function BotFace({
   const parts = parseObaShape(shape, name)
   const fill = color || parts.color
   const resolvedMaterial = material ?? parts.material
-  const rosterFlat = size <= ROSTER_FLAT_MAX
-  // F5: still SVG cannot paint fluffy/glass — mountAvatar(still) paints one material frame.
+  const rosterFlat = size <= ROSTER_FLAT_MAX && resolvedMaterial === 'flat'
+  // F5: still SVG cannot paint fluffy/glass — mountAvatar paints material frames.
+  // Roster (≥28): one still material frame (not live WebGL — that OOM'd the shell).
   const needsMaterialPaint = resolvedMaterial !== 'flat'
-  const live = size >= 64 && !image && !rosterFlat && (!still || needsMaterialPaint)
+  const materialStill = still || (needsMaterialPaint && size < 64)
+
+  const live =
+    !image &&
+    !rosterFlat &&
+    needsMaterialPaint &&
+    (size >= 64 || size >= 28) &&
+    (!still || needsMaterialPaint)
+
   const mapped = mapMood(mood)
 
   useLayoutEffect(() => {
@@ -95,14 +104,14 @@ export function BotFace({
       mood: mapped.mood,
       label: '',
       reducedMotion: 'system',
-      still
+      still: materialStill
     })
 
     return () => {
       avatarRef.current?.destroy()
       avatarRef.current = null
     }
-  }, [live, parts.shapeId, fill, mapped.state, mapped.mood, resolvedMaterial, still])
+  }, [live, parts.shapeId, fill, mapped.state, mapped.mood, resolvedMaterial, materialStill])
 
   if (image) {
     return (
