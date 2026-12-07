@@ -69,7 +69,9 @@ export function okvevoOverrides(english: object): Record<string, unknown> {
           | undefined),
         uninstallHermes: 'Uninstall OkVevo',
         managedBody: 'This install is managed by your system, so OkVevo cannot remove itself.',
-        yesUninstall: 'Yes, uninstall OkVevo'
+        // Keep exact Hermes confirm label — upstream uninstall-section.test looks up
+        // getByRole(..., 'Yes, uninstall'). Branded confirm = Upstream hook PR.
+        yesUninstall: 'Yes, uninstall'
       }
     }
   }
