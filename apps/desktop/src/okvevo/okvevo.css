@@ -1861,11 +1861,18 @@
   }
 }
 
-/* Files + Terminal: keep horizontal tab strip (never stacked vertical rail). */
+/* Files + Terminal: horizontal side-by-side tabs (never stacked vertical rail). */
+[data-tree-group]:has([data-tree-tab='files']):has([data-tree-tab='terminal']) [data-zone-tabstrip],
+[data-tree-group]:has([data-tree-tab='files']):has([data-tree-tab='terminal']) [data-zone-tabstrip] [role='tablist'] {
+  flex-direction: row !important;
+  writing-mode: horizontal-tb !important;
+}
+
 [data-tree-group]:has([data-tree-tab='files']):has([data-tree-tab='terminal']) [data-zone-tabstrip] [data-vertical='true'],
 [data-tree-group]:has([data-tree-tab='files']):has([data-tree-tab='terminal']) [role='tab'][data-vertical='true'] {
   writing-mode: horizontal-tb !important;
   max-height: none !important;
+  max-width: none !important;
 }
 
 

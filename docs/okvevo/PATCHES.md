@@ -92,6 +92,7 @@ to `apps/desktop/src/`. Empty until Phase 4+ lands real overrides.
 - `components/assistant-ui/tool/fallback-model/index.ts` — blob `40356da8b8319b386cb85302735059a369c24fa3`
 - `components/assistant-ui/tool/run-summary.ts` — blob `81e7f2142374f9feb5157335300b4fd3e36026dc`
 - `components/assistant-ui/tool/skill-activity.ts` — blob `891f94730529abc504cd97e59af12b078bc6ebf1`
+- `app/contrib/layout-presets.ts` — blob `f66c0faef233c6fe7513def72de7a2bd16b73a08`
 <!-- /okvevo-overrides -->
 
 ## Dependencies (sync)
@@ -714,6 +715,7 @@ corresponding list **exactly**.
 - `apps/desktop/src/okvevo/overrides/app/page-search-shell.tsx` — polish2 stamp messaging/artifacts/capabilities data-slots for elevated cards
 - `apps/desktop/src/okvevo/overrides/app/shell/statusbar-controls.tsx` — polish2 hide Command Center from statusbar
 - `apps/desktop/src/okvevo/overrides/components/chat/wordmark.tsx` — polish2 drop aria-hidden twin (OkVevo agentOkVevo agent)
+- `apps/desktop/src/okvevo/overrides/app/contrib/layout-presets.ts` — polish2b Files|Terminal side-by-side tab group on the right
 <!-- /okvevo-delta:apps/desktop -->
 
 ## Retired

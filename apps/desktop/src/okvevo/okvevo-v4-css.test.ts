@@ -47,6 +47,12 @@ describe('okvevo.css v4 polish', () => {
     expect(css).toContain("button[aria-label='Minimize']")
   })
 
+  it('Files|Terminal tabstrip stays horizontal side-by-side', () => {
+    expect(css).toContain("[data-tree-tab='files']):has([data-tree-tab='terminal'])")
+    expect(css).toContain('flex-direction: row !important')
+    expect(css).toContain('writing-mode: horizontal-tb !important')
+  })
+
   it('F3 clears Capabilities header strip chrome', () => {
     expect(css).toContain("[data-slot='capabilities-page'] > .shrink-0")
     expect(css).toContain('border-bottom-color: transparent !important')
