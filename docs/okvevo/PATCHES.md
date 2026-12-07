@@ -92,7 +92,6 @@ to `apps/desktop/src/`. Empty until Phase 4+ lands real overrides.
 - `components/assistant-ui/tool/fallback-model/index.ts` — blob `40356da8b8319b386cb85302735059a369c24fa3`
 - `components/assistant-ui/tool/run-summary.ts` — blob `81e7f2142374f9feb5157335300b4fd3e36026dc`
 - `components/assistant-ui/tool/skill-activity.ts` — blob `891f94730529abc504cd97e59af12b078bc6ebf1`
-- `app/contrib/layout-presets.ts` — blob `f66c0faef233c6fe7513def72de7a2bd16b73a08`
 <!-- /okvevo-overrides -->
 
 ## Dependencies (sync)
@@ -712,17 +711,18 @@ corresponding list **exactly**.
 - `apps/desktop/src/okvevo/hermes-tool-registry-names.ts` — UI v4 G14 registry tool-id list for plain labels
 - `apps/desktop/src/okvevo/statusbar-f2-repin.test.ts` — UI v4 F2 statusbar hide-list re-pin unit
 - `apps/desktop/src/okvevo/tsc-bridge.ts` — UI v4.11 ambient ZoomableImage props bridge (src .d.ts gitignored)
-- `apps/desktop/src/okvevo/overrides/app/page-search-shell.tsx` — polish2 stamp messaging/artifacts/capabilities data-slots for elevated cards
-- `apps/desktop/src/okvevo/overrides/app/shell/statusbar-controls.tsx` — polish2 hide Command Center from statusbar
 - `apps/desktop/src/okvevo/overrides/components/chat/wordmark.tsx` — polish2 drop aria-hidden twin (OkVevo agentOkVevo agent)
-- `apps/desktop/src/okvevo/overrides/app/contrib/layout-presets.ts` — polish2b Files|Terminal side-by-side tab group on the right
 - `apps/desktop/e2e/okvevo/polish2-evidence.spec.ts` — polish2 local UI evidence Playwright harness
 - `apps/desktop/e2e/okvevo/polish2-shots.mjs` — polish2 dist Electron screenshot script
-- `apps/desktop/src/okvevo/overrides/app/chat/composer/controls.tsx` — hide wake-word ear from composer / voice pill
-- `apps/desktop/src/okvevo/overrides/app/chat/composer/voice-fan.tsx` — hide wake-word disc from mic fan
-- `apps/desktop/src/okvevo/overrides/app/chat/composer/voice-menu.tsx` — hide wake-word row from folded voice menu
 - `apps/desktop/src/okvevo/wake-word-ui.test.ts` — source contract: wake-word UI stays hidden
 - `apps/desktop/src/app/contrib/wiring.tsx` — skip wake-word auto-arm (UI hidden; keep stopClientCapture)
+- `apps/desktop/src/app/chat/composer/voice-fan.tsx` — KEEP-PATCH: hide wake-word disc from mic fan
+- `apps/desktop/src/app/chat/composer/voice-menu.tsx` — KEEP-PATCH: hide wake-word row from folded voice menu
+- `apps/desktop/src/app/chat/composer/controls.tsx` — KEEP-PATCH: drop WakeWordButton from voice pill
+- `apps/desktop/src/app/chat/composer/controls.test.tsx` — OkVevo: assert wake-word UI stays hidden
+- `apps/desktop/src/app/page-search-shell.tsx` — KEEP-PATCH: stamp messaging/artifacts/capabilities data-slots
+- `apps/desktop/src/app/shell/statusbar-controls.tsx` — KEEP-PATCH: hide Command Center from statusbar
+- `apps/desktop/src/app/contrib/layout-presets.ts` — KEEP-PATCH: Files|Terminal side-by-side tab group
 <!-- /okvevo-delta:apps/desktop -->
 
 ## Retired
