@@ -26,8 +26,10 @@ describe('okvevo-locked-prefs layout guards (G2/G4)', () => {
   it('F1 forces Files/Terminal/routines tab strips always for minimise chevrons', () => {
     expect(prefs).toContain('ensureSideToolTabStrips')
     expect(prefs).toContain("setTreeGroupTabStrip(group.id, 'always')")
+    expect(prefs).toContain('setTreeGroupMinimized')
     expect(prefs).toContain("'files'")
     expect(prefs).toContain("'terminal'")
+    expect(prefs).toContain("'hermes-bots:routines'")
   })
 
   it('F2 re-pins statusbarHidden after ui-preferences sync prune', () => {

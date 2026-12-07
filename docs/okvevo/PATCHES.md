@@ -433,7 +433,7 @@ corresponding list **exactly**.
 - `apps/desktop/src/main.tsx` — imports `okvevo/okvevo.css` immediately after `styles.css`
 - `apps/desktop/src/plugins/hermes-bots/canonical-chat.ts`
 - `apps/desktop/src/plugins/hermes-bots/canonical-group-locales.ts` — group-chat error copy names OkVevo in every locale
-- `apps/desktop/src/plugins/hermes-bots/canonical-group-send.ts`
+- `apps/desktop/src/plugins/hermes-bots/canonical-group-send.ts` — **v4.12 restore:** exact `c5689a65ff` blob (English `throw new Error(...)`, no `botsText()`). Merge-drill i18n keys were never in BotsMessages; restoring drops Hermes delta. Path gate allows only while `git diff c5689a65ff HEAD -- <path>` is empty.
 - `apps/desktop/src/plugins/hermes-bots/chat-empty.test.tsx`
 - `apps/desktop/src/plugins/hermes-bots/data.identity.test.ts`
 - `apps/desktop/src/plugins/hermes-bots/data.ts`

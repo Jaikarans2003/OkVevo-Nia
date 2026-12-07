@@ -27,6 +27,7 @@ import {
   hasDeclaredDefaultTree,
   resetLayoutTree,
   restoreTreePane,
+  setTreeGroupMinimized,
   setTreeGroupTabStrip
 } from '@/components/pane-shell/tree/store'
 import { setFileBrowserOpen, setSidebarOpen } from '@/store/layout'
@@ -145,10 +146,17 @@ function installSidePaneAccordion(): () => void {
     try {
       for (const id of SIDE_ACCORDION_PANES) {
         if (id !== opened && $paneVisible(id).get()) {
+          // F1: closer-style collapse can leave an empty zone chrome; also
+          // fold the group so the minimise chevron always has a truthful target.
           collapseTreePane(id)
+          const group = findGroupOfPane($layoutTree.get(), id)
+          if (group && !group.minimized) {
+            setTreeGroupMinimized(group.id, true)
+          }
           prior.set(id, false)
         }
       }
+      ensureSideToolTabStrips()
     } finally {
       reentrant = false
     }

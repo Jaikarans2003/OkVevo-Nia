@@ -1700,8 +1700,14 @@
 [data-tree-group] button[aria-label]:is(.group-hover\/pane-header\:opacity-100, [class*='group-hover/pane-header']),
 [data-tree-group]:has([data-tree-tab='files']) [data-zone-tabstrip] button[aria-label],
 [data-tree-group]:has([data-tree-tab='terminal']) [data-zone-tabstrip] button[aria-label],
-[data-tree-group]:has([data-tree-tab='hermes-bots:routines']) [data-zone-tabstrip] button[aria-label] {
+[data-tree-group]:has([data-tree-tab='hermes-bots:routines']) [data-zone-tabstrip] button[aria-label],
+/* F1: trailing strip chevron (Minimize/Restore) — match by glyph button, not only pane id. */
+[data-zone-tabstrip] button.grid.size-5[aria-label],
+[data-zone-tabstrip] button[aria-label='Minimize'],
+[data-zone-tabstrip] button[aria-label='Minimise'],
+[data-zone-tabstrip] button[aria-label='Restore'] {
   opacity: 1 !important;
+  pointer-events: auto !important;
 }
 /*
  * F8: Codex-style frameless card — HUD / right-sidebar cluster anchors to the

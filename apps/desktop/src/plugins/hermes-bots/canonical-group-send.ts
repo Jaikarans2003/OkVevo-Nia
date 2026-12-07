@@ -1,7 +1,6 @@
 import { randomUuid } from '@hermes/plugin-sdk'
 
 import type { CanonicalGroupBinding } from './canonical-groups'
-import { botsText } from './i18n'
 
 const STORAGE_KEY = 'hermes.desktop.canonicalGroupSends.v1'
 
@@ -23,7 +22,7 @@ export interface PreparedCanonicalGroupSend {
 
 function journalKey(binding: CanonicalGroupBinding): string {
   if (![binding.connectionId, binding.profile, binding.roomId].every(value => typeof value === 'string' && value.trim())) {
-    throw new Error(botsText().group.sendRouteRequired)
+    throw new Error('Canonical group Send requires an explicit connection, profile and room')
   }
 
   // A separate namespace inside the existing origin-scoped native journal.
@@ -38,7 +37,7 @@ async function readJournal(): Promise<Record<string, PreparedCanonicalGroupSend>
     : window.localStorage.getItem(STORAGE_KEY) || '{}')
 
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-    throw new Error(botsText().group.savedMessagesUnreadable)
+    throw new Error('Invalid canonical group Send journal')
   }
 
   return parsed as Record<string, PreparedCanonicalGroupSend>
@@ -58,7 +57,7 @@ async function compareAndSet(
   // downgrade a native write failure to Chromium's deferred localStorage.
   if (native) {
     // An older preload has no atomic op: refuse rather than fall back to a racy read-then-write.
-    if (!native.compareAndSet) {throw new Error(botsText().group.sendNeedsUpdate)}
+    if (!native.compareAndSet) {throw new Error('Group Send needs an updated Desktop; restart OkVevo Desktop')}
 
     return native.compareAndSet(key, expected, entry)
   }
@@ -82,7 +81,7 @@ function validEntry(binding: CanonicalGroupBinding, key: string, entry: Prepared
     !entry.params.event_id || !entry.params.payload || typeof entry.params.payload !== 'object' ||
     (entry.attempts !== undefined && !(Number.isSafeInteger(entry.attempts) && entry.attempts >= 0)) ||
     (entry.handedBack !== undefined && (entry.handedBack !== true || entry.attempts !== 0)))) {
-    throw new Error(botsText().group.savedMessageUnreadable)
+    throw new Error('Invalid canonical group Send entry')
   }
 
   return entry

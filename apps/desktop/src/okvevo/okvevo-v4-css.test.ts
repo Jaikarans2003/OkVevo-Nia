@@ -39,9 +39,12 @@ describe('okvevo.css v4 polish', () => {
     expect(css).toContain('#setting-field-about\\\\.updates ~ dl.grid > div:nth-child(n + 3)')
   })
 
-  it('F1 exempts terminal from G1 opaque fill and forces Files/Terminal chevrons', () => {
+  it('F1 exempts terminal from G1 opaque fill and forces Files/Terminal/Scheduled chevrons', () => {
     expect(css).toContain(":not(:has([data-tree-tab='terminal']))")
     expect(css).toContain(":has([data-tree-tab='files']) [data-zone-tabstrip] button[aria-label]")
+    expect(css).toContain(":has([data-tree-tab='hermes-bots:routines']) [data-zone-tabstrip] button[aria-label]")
+    expect(css).toContain("[data-zone-tabstrip] button.grid.size-5[aria-label]")
+    expect(css).toContain("button[aria-label='Minimize']")
   })
 
   it('F3 clears Capabilities header strip chrome', () => {

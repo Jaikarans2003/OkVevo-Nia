@@ -15,8 +15,20 @@ import { fileURLToPath } from 'node:url'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const REPO_ROOT = path.resolve(__dirname, '../..')
 const DEFAULT_BASE = 'fb3f3d4049'
+/** Staging/gate tip: restored Hermes files must match this blob exactly. */
+const RESTORE_BASE = 'c5689a65ff'
 
 const FORBIDDEN_EXACT = new Set(['package.json', 'package-lock.json', '.npmrc'])
+
+/** @param {string} rel */
+function matchesRestoreBase(rel) {
+  const n = rel.replace(/\\/g, '/')
+  const out = execFileSync('git', ['diff', '--name-only', RESTORE_BASE, 'HEAD', '--', n], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8'
+  })
+  return out.trim().length === 0
+}
 
 /** @param {string} rel */
 function isAllowed(rel) {
@@ -33,6 +45,8 @@ function isAllowed(rel) {
   if (n.startsWith('docs/okvevo/')) return true
   if (n.startsWith('.cursor/agents/')) return true
   if (n.startsWith('graphify-out/')) return true
+  // Hermes path only if restored to exact c5689a65ff (no new Hermes lines).
+  if (matchesRestoreBase(n)) return true
   return false
 }
 

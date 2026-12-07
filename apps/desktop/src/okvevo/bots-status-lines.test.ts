@@ -9,6 +9,7 @@ import { memberStatusText, type RoomStatusLabels } from '@/plugins/hermes-bots/g
 import { plainToolLabel } from './tool-labels'
 
 const here = dirname(fileURLToPath(import.meta.url))
+const srcRoot = join(here, '..')
 
 const labels = {
   statusWorking: 'working',
@@ -43,13 +44,26 @@ describe('P8.8 polished status lines on every Bots surface', () => {
     expect(css).toContain('var(--okvevo-type-ui)')
   })
 
-  it('G14 plainToolLabel covers Bots working-tool ids (Sessions parity)', () => {
+  it('hold status + Sessions stack/tool slots stay wired', () => {
+    const hold = readFileSync(join(srcRoot, 'plugins/hermes-bots/group-hold-status.tsx'), 'utf8')
+    expect(hold).toContain('data-slot="bots-status-line"')
+    expect(hold).toContain('data-bots-status="hold"')
+
+    const stack = readFileSync(join(srcRoot, 'app/chat/composer/status-stack/index.tsx'), 'utf8')
+    const row = readFileSync(join(srcRoot, 'components/chat/status-row.tsx'), 'utf8')
+    const tool = readFileSync(join(srcRoot, 'components/assistant-ui/tool/fallback.tsx'), 'utf8')
+
+    expect(stack).toContain('data-slot="composer-status-stack"')
+    expect(row).toContain('data-slot="status-row"')
+    expect(tool).toContain('data-slot="tool-block"')
+  })
+
+  it('G14 plainToolLabel is the OkVevo Sessions-parity label path', () => {
     expect(plainToolLabel('web_search')).toBe('Searched the web')
     expect(plainToolLabel('execute_code')).toBe('Ran a command')
   })
 
-  it('upstream memberStatusText stays wire-id until Hermes adopts titleCaseTool (Needs Karan hook)', () => {
-    // Zero-Hermes: do not require plugins/hermes-bots/group-room-ui.tsx to contain OkVevo helpers.
+  it('upstream memberStatusText still emits wire tool ids (titleCaseTool = Upstream hook)', () => {
     expect(
       memberStatusText({ kind: 'working', tool: 'web_search', elapsedS: 12 }, labels)
     ).toBe('web_search · 12s')
