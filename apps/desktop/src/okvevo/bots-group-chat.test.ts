@@ -14,6 +14,8 @@ describe('P6.5 group chat (Addendum 3 theme layer)', () => {
     expect(css).toContain("[data-slot='bots-group-chat']")
     expect(css).toContain("[data-slot='bots-group-details']")
     expect(css).toContain('width: 290px')
+    expect(css).toContain('[data-avatar-stack] > span')
+    expect(css).toContain("[data-slot='room-composer-surface']")
     expect(css).toContain("[data-slot='bots-group-header']")
     expect(css).toContain("[data-slot='bots-group-row']")
   })

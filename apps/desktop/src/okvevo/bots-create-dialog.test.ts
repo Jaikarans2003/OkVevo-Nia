@@ -12,7 +12,8 @@ describe('P6.3 create-bot dialog (Addendum 3 theme layer)', () => {
     const css = readFileSync(join(here, 'okvevo.css'), 'utf8')
 
     expect(css).toContain("[data-slot='bots-create-dialog']")
-    expect(css).toContain("[data-slot='avatar-picker']")
+    expect(css).toContain("[data-slot='bots-bot-profile'],\n[data-slot='bots-create-dialog']")
+    expect(css).toContain('--tw-ring-width: 2px')
     expect(css).toContain('width: 28px')
   })
 
