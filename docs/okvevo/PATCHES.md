@@ -706,6 +706,11 @@ corresponding list **exactly**.
 - `apps/desktop/src/okvevo/overrides/components/assistant-ui/tool/skill-activity.ts` — UI v4 G14 skill-activity override
 - `apps/desktop/src/okvevo/tool-labels.test.ts` — UI v4 G14 plain tool labels unit
 - `apps/desktop/src/okvevo/tool-labels.ts` — UI v4 G14 plain-language tool labels
+- `apps/desktop/src/okvevo/avatar-picker.f6.test.ts` — UI v4 F6 nine avatar colour swatches unit
+- `apps/desktop/src/okvevo/bot-face.f5.test.ts` — UI v4 F5 Fluffy/Glass mountAvatar paint unit
+- `apps/desktop/src/okvevo/hermes-tool-registry-names.ts` — UI v4 G14 registry tool-id list for plain labels
+- `apps/desktop/src/okvevo/statusbar-f2-repin.test.ts` — UI v4 F2 statusbar hide-list re-pin unit
+- `apps/desktop/src/okvevo/tsc-bridge.ts` — UI v4.11 ambient ZoomableImage props bridge (src .d.ts gitignored)
 <!-- /okvevo-delta:apps/desktop -->
 
 ## Retired
