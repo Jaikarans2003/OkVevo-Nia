@@ -97,8 +97,11 @@ describe('AboutSettings', (): void => {
   it('shows shared version details and refreshes each remote gateway independently', (): void => {
     const { rerender } = render(<AboutSettings />)
 
-    expect(screen.getByRole('heading', { name: en.updates.appName })).toBeTruthy()
-    expect(screen.getByText(en.updates.versionDetailsInstallId)).toBeTruthy()
+    expect(screen.getByRole('heading', { name: /OkVevo/ })).toBeTruthy()
+    expect(screen.getByText('Company')).toBeTruthy()
+    expect(screen.getByText('OkVevo by Azonova Technologies Pvt Ltd')).toBeTruthy()
+    expect(screen.getByText(en.updates.versionDetailsVersion)).toBeTruthy()
+    expect(screen.queryByText(en.updates.versionDetailsInstallId)).toBeNull()
     expect(screen.getByText(en.updates.latestBody)).toBeTruthy()
     expect(screen.queryByText(en.updates.latestBodyBackend)).toBeNull()
     expect(refreshDesktopVersion).toHaveBeenCalledTimes(1)

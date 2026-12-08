@@ -401,7 +401,7 @@ corresponding list **exactly**.
 - `apps/desktop/src/components/provider-status-chip.test.tsx`
 - `apps/desktop/src/components/provider-status-chip.tsx`
 - `apps/desktop/src/components/send-diagnostics-dialog.tsx`
-- `apps/desktop/src/components/version-details.tsx`
+- `apps/desktop/src/components/version-details.tsx` — user-facing panel: Company + Version only (hide commit / build / install provenance)
 - `apps/desktop/src/contrib/plugin-files.ts` — OkVevo "no plugin file access" copy
 - `apps/desktop/src/contrib/runtime-loader.ts`
 - `apps/desktop/src/global.d.ts`
@@ -666,7 +666,7 @@ corresponding list **exactly**.
 - `apps/desktop/electron/bootstrap-runner.test.ts` — bootstrap pin args + HERMES_REPO_URL → OkVevo-Nia
 - `apps/desktop/src/okvevo/overrides/app/layout-constants.ts` — dock minHeight floor 700 via Vite shadow
 - `apps/desktop/src/okvevo/overrides/lib/remark-soft-breaks.ts` — inject remarkDisplayPaths into soft-breaks chain
-- `apps/desktop/src/plugins/hermes-bots/avatar.tsx` — F10 KEEP-PATCH one-line re-export `BotFace` from `@/okvevo/bot-face` (Vite `@upstream` visual override hit Rolldown `MISSING_EXPORT` / `check_overrides` ban)
+- `apps/desktop/src/plugins/hermes-bots/avatar.tsx` — F10 KEEP-PATCH one-line re-export `BotFace` from `@/okvevo/bot-face` (Vite `@upstream` visual override hit Rolldown `MISSING_EXPORT` / `check_overrides` ban); default/`PRIMARY_AVATAR_COLOR` = brand orange `#ff6d1f` (not Hermes violet)
 - `apps/desktop/src/plugins/hermes-bots/avatar-picker.tsx` — F10 KEEP-PATCH one-line re-export `AvatarPicker` from `@/okvevo/avatar-picker` (same Rolldown / overrides reason)
 - `apps/desktop/src/okvevo/remark-display-paths.test.ts` — remark plugin maps data-folder paths only
 - `apps/desktop/src/okvevo/remark-display-paths.ts` — AST walk for displayPaths in markdown paint
