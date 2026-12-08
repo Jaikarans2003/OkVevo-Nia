@@ -988,9 +988,9 @@ export function stopFaceClock() {
 // eslint-disable-next-line no-restricted-imports -- OkVevo BotFace lives outside the plugin SDK surface
 export { BotFace } from '@/okvevo/bot-face'
 
-/** The friendly violet the primary profile has always worn, and the last
- *  resort for a draft that has no name to derive a hue from yet. */
-const PRIMARY_AVATAR_COLOR = '#8b5cf6'
+/** OkVevo brand orange (brand/nia.json palette.orange) for the default agent;
+ *  also the last resort for a draft that has no name to derive a hue from yet. */
+const PRIMARY_AVATAR_COLOR = '#ff6d1f'
 
 /** A picked color wins; with none, fall back to the name's deterministic hue —
  *  the same one `botAppearance` seeds — so "no choice" means the app's color
@@ -1003,9 +1003,9 @@ export function botAppearance(name: string, meta: BotMeta | null | undefined): A
   // The primary profile is literally named "default"; the SDK's profileColor
   // can hand it a near-black that renders as an ugly black square, and any
   // auto-seeded color in local bot-meta would otherwise stick. Give the
-  // primary a nice fixed generic look (a friendly violet squircle). A user's
-  // EXPLICIT customization still wins: an uploaded/generated/pet image, or a
-  // shape/color they set via the editor (tracked by meta.custom === true).
+  // primary OkVevo brand orange (squircle). A user's EXPLICIT customization
+  // still wins: an uploaded/generated/pet image, or a shape/color they set via
+  // the editor (tracked by meta.custom === true).
   const isPrimary = (name || '').trim().toLowerCase() === 'default'
   const userCustomized = Boolean(meta?.custom)
 
