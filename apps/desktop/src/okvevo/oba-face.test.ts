@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   encodeObaShape,
+  isDefaultProductBot,
   isObaShape,
   OBA_SHAPE_IDS,
   obaStillSvg,
@@ -25,6 +26,9 @@ describe('oba-face (F10)', () => {
   })
 
   it('default product bot is always fluffy + brand orange', () => {
+    expect(isDefaultProductBot('default')).toBe(true)
+    expect(isDefaultProductBot('OkVevo agent')).toBe(true)
+    expect(isDefaultProductBot('Senior Developer')).toBe(false)
     expect(parseObaShape(null, 'default')).toEqual({
       shapeId: 'chat',
       color: '#ff6d1f',
@@ -32,6 +36,11 @@ describe('oba-face (F10)', () => {
     })
     expect(parseObaShape('oba:mug:#2c5a55:glass', 'default')).toEqual({
       shapeId: 'mug',
+      color: '#ff6d1f',
+      material: 'fluffy'
+    })
+    expect(parseObaShape('squircle', 'OkVevo agent')).toEqual({
+      shapeId: 'chat',
       color: '#ff6d1f',
       material: 'fluffy'
     })

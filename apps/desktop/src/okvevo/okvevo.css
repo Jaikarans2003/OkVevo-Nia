@@ -1906,10 +1906,11 @@
   background-image: none !important;
 }
 
-/* G11: About VersionDetails — keep Company + Version rows only. */
+/* G11: VersionDetails — Company + Version only (Settings About + updates overlay). */
 #setting-field-about\\.updates ~ dl.grid > div:nth-child(n + 3),
-.max-w-2xl > dl.grid.rounded-lg > div:nth-child(n + 3) {
-  display: none;
+.max-w-2xl > dl.grid.rounded-lg > div:nth-child(n + 3),
+[data-slot='dialog-content'] dl.grid.rounded-lg.border > div:nth-child(n + 3) {
+  display: none !important;
 }
 
 /*

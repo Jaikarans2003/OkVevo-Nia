@@ -37,6 +37,7 @@ describe('okvevo.css v4 polish', () => {
 
   it('G11 hides About version rows after company + version', () => {
     expect(css).toContain('#setting-field-about\\\\.updates ~ dl.grid > div:nth-child(n + 3)')
+    expect(css).toContain("[data-slot='dialog-content'] dl.grid.rounded-lg.border > div:nth-child(n + 3)")
   })
 
   it('F1 exempts terminal from G1 opaque fill and forces Files/Terminal/Scheduled chevrons', () => {
