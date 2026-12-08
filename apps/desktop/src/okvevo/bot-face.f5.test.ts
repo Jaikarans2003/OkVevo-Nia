@@ -32,4 +32,10 @@ describe('F5 BotFace materials', () => {
     expect(src).toContain('material: materialForName(resolvedMaterial)')
     expect(src).toContain('still: materialStill')
   })
+
+  it('locks brand orange for the product default bot', () => {
+    const src = readFileSync(join(root, 'bot-face.tsx'), 'utf8')
+    expect(src).toContain('isDefaultProductBot')
+    expect(src).toContain('isDefaultProductBot(name) ? parts.color')
+  })
 })

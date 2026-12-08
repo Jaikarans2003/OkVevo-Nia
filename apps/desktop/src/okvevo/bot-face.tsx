@@ -6,6 +6,7 @@ import { mountAvatar, type MountedAvatar } from 'open-bot-avatar/dom'
 import { useLayoutEffect, useRef } from 'react'
 
 import {
+  isDefaultProductBot,
   materialForName,
   obaDefinition,
   type ObaMaterialName,
@@ -58,8 +59,9 @@ export function BotFace({
   const hostRef = useRef<HTMLDivElement>(null)
   const avatarRef = useRef<MountedAvatar | null>(null)
   const parts = parseObaShape(shape, name)
-  const fill = color || parts.color
-  const resolvedMaterial = material ?? parts.material
+  // parseObaShape locks brand orange for the product default; ignore Hermes violet.
+  const fill = isDefaultProductBot(name) ? parts.color : color || parts.color
+  const resolvedMaterial = isDefaultProductBot(name) ? parts.material : (material ?? parts.material)
   const rosterFlat = size <= ROSTER_FLAT_MAX && resolvedMaterial === 'flat'
   // F5: still SVG cannot paint fluffy/glass — mountAvatar paints material frames.
   // Roster (≥28): one still material frame (not live WebGL — that OOM'd the shell).

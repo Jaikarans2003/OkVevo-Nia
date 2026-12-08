@@ -141,7 +141,8 @@ export function encodeObaShape(shapeId: string, color: string, material: ObaMate
 
 const DEFAULT_BOT_IDS = new Set(['default', 'okvevo', 'okvevo agent', 'hermes agent', 'hermes-agent'])
 
-function isDefaultProductBot(botId: string): boolean {
+/** Primary product bot — brand orange is locked; Hermes violet must not win. */
+export function isDefaultProductBot(botId: string): boolean {
   return DEFAULT_BOT_IDS.has((botId || '').trim().toLowerCase())
 }
 
