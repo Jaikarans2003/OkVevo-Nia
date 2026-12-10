@@ -23,7 +23,7 @@ Identity uses generated `SOUL.md` (`scripts/okvevo/make_soul.py`) plus
 `install_script.rs` is **not** patched. Customer packs should use
 `HERMES_DESKTOP_VARIANT=bundled` (agent-payload in extraResources) instead of
 a first-run clone. `bootstrap-runner.ts` `installerEnv` sets
-`HERMES_REPO_URL=https://github.com/Jaikarans2003/OkVevo-Nia.git` so first-run
+`HERMES_REPO_URL=https://github.com/Jaikarans2003/okvevo-app-local-machine.git` so first-run
 clone never hits Nous with an OkVevo-only branch stamp.
 
 Root `package-lock.json` may differ from the tag for desktop packaging
@@ -238,7 +238,7 @@ corresponding list **exactly**.
 - `apps/desktop/scripts/okvevo-feed-urls.test.mjs`
 - `apps/desktop/scripts/okvevo-overrides-plugin.mjs` — Vite `src/` → `src/okvevo/overrides/` shadow + `@upstream/` bypass (skipped under VITEST)
 - `apps/desktop/scripts/okvevo-overrides-plugin.test.mjs`
-- `apps/desktop/scripts/overlay-brand-assets.mjs` — brand/assets → tree overlay (CLI root = hermes-agent)
+- `apps/desktop/scripts/overlay-brand-assets.mjs` — brand/assets → tree overlay (CLI root = okvevo-app-local-machine)
 - `apps/desktop/scripts/overlay-brand-assets.test.mjs` — overlay + brand≠Hermes hash guard
 - `apps/desktop/scripts/prepare-app-icon.mjs`
 - `apps/desktop/scripts/prepare-packaging-tools.mjs`
@@ -663,7 +663,7 @@ corresponding list **exactly**.
 - `apps/desktop/src/okvevo/bot-face.tsx` — Layout v3 F10 OkVevo BotFace (SVG / mountAvatar)
 - `apps/desktop/src/okvevo/avatar-picker.tsx` — Layout v3 F10 catalog×token picker (no Upload/Generate/Pet)
 - `apps/desktop/e2e/okvevo/v3-evidence-collect.mjs` — Layout v3 packed Simple/Advanced evidence harness
-- `apps/desktop/electron/bootstrap-runner.test.ts` — bootstrap pin args + HERMES_REPO_URL → OkVevo-Nia
+- `apps/desktop/electron/bootstrap-runner.test.ts` — bootstrap pin args + HERMES_REPO_URL → okvevo-app-local-machine
 - `apps/desktop/src/okvevo/overrides/app/layout-constants.ts` — dock minHeight floor 700 via Vite shadow
 - `apps/desktop/src/okvevo/overrides/lib/remark-soft-breaks.ts` — inject remarkDisplayPaths into soft-breaks chain
 - `apps/desktop/src/plugins/hermes-bots/avatar.tsx` — F10 KEEP-PATCH one-line re-export `BotFace` from `@/okvevo/bot-face` (Vite `@upstream` visual override hit Rolldown `MISSING_EXPORT` / `check_overrides` ban)

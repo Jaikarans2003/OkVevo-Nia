@@ -5,9 +5,9 @@ alwaysApply: true
 
 # OkVevo fork deltas
 
-**Canonical ledgers:** `hermes-agent/docs/okvevo/` — especially `PATCHES.md`, `WORKAROUNDS.md`, `UI-CONTRACT.md`, `SYNC.md`, `NOUS-TOUCHPOINTS.md`, `VENDOR-TOUCHPOINTS.md`. Full sync / UI / OkVevo-owned surface rules: `okvevo-upstream.mdc`.
+**Canonical ledgers:** `okvevo-app-local-machine/docs/okvevo/` — especially `PATCHES.md`, `WORKAROUNDS.md`, `UI-CONTRACT.md`, `SYNC.md`, `NOUS-TOUCHPOINTS.md`, `VENDOR-TOUCHPOINTS.md`. Full sync / UI / OkVevo-owned surface rules: `okvevo-upstream.mdc`.
 
-**Not canonical:** `hermes-agent/docs/fork-deltas/` is legacy. Do not treat it as the source of truth; do not add new ledger files there.
+**Not canonical:** `okvevo-app-local-machine/docs/fork-deltas/` is legacy. Do not treat it as the source of truth; do not add new ledger files there.
 
 Before editing agent/desktop/portal paths that change an OkVevo delta, read the matching `docs/okvevo/` ledger (usually `PATCHES.md` or `WORKAROUNDS.md`).
 
@@ -19,7 +19,7 @@ Before editing agent/desktop/portal paths that change an OkVevo delta, read the 
 - Before merging any upstream Hermes/Nous change: rebrand user-facing strings, window names, icons, bundle IDs, URLs, CLI help, telemetry endpoints, default provider (OkVevo portal), and update/channel URLs. Follow `docs/okvevo/SYNC.md`.
 - Run `python3 scripts/okvevo/check_branding.py` before commits that touch user-facing product copy or identity files.
 - Keep `LICENSE` / NOTICE / copyright attribution. Keep internal ids: `~/.hermes`, `hermes` CLI, `hermes://`, `HERMES_*`, Python module paths.
-- Push only `okvevo` (`Jaikarans2003/OkVevo-Nia`). Never push `origin` (Nous). Land via PRs (`okvevo-remote.mdc` / `okvevo-cicd.mdc`).
+- Push only `okvevo` (`Jaikarans2003/okvevo-app-local-machine`). Never push `origin` (Nous). Land via PRs (`okvevo-remote.mdc` / `okvevo-cicd.mdc`).
 
 ## Do not
 
