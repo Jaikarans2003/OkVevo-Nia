@@ -229,7 +229,7 @@ function downloadInstallScript(ref, destPath) {
   // install, the branch for an existing checkout or a non-git fallback stamp
   // (never the all-zero placeholder, which is not a real GitHub commit).
   const scriptName = installScriptName()
-  const url = `https://raw.githubusercontent.com/Jaikarans2003/OkVevo-Nia/${ref}/scripts/${scriptName}`
+  const url = `https://raw.githubusercontent.com/Jaikarans2003/okvevo-app-local-machine/${ref}/scripts/${scriptName}`
 
   return new Promise((resolve, reject) => {
     fs.mkdirSync(path.dirname(destPath), { recursive: true })
@@ -428,8 +428,8 @@ function cleanInstallerLogLine(raw: string): string {
 
 // Pack stamps often name OkVevo-only branches (e.g. feat/okvevo-ui-revamp).
 // install.sh defaults REPO_URL to NousResearch/hermes-agent — that remote
-// never has those branches. Always point the clone at OkVevo-Nia (FORK G14).
-const OKVEVO_REPO_URL = 'https://github.com/Jaikarans2003/OkVevo-Nia.git'
+// never has those branches. Always point the clone at okvevo-app-local-machine (FORK G14).
+const OKVEVO_REPO_URL = 'https://github.com/Jaikarans2003/okvevo-app-local-machine.git'
 
 // The installer drives Hermes's own toolchain (install.sh takes a uv from PATH
 // when it is new enough), so store dirs already on PATH stay ahead of the

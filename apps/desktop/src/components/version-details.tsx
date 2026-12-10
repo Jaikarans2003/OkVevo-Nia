@@ -114,7 +114,7 @@ export function VersionDetails({ version, channelAction }: { version: DesktopVer
           <dd className="break-all text-right">
             <ExternalLink
               className="break-all font-mono text-xs"
-              href={`https://github.com/Jaikarans2003/OkVevo-Nia/commit/${version.commit}`}
+              href={`https://github.com/Jaikarans2003/okvevo-app-local-machine/commit/${version.commit}`}
               native
             >
               {version.commit.slice(0, 14)}

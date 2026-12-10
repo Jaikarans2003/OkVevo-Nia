@@ -79,15 +79,15 @@ test('fresh bootstrap args include the packaged commit pin', () => {
   )
 })
 
-test('installerEnv defaults HERMES_REPO_URL to OkVevo-Nia (not Nous)', () => {
+test('installerEnv defaults HERMES_REPO_URL to okvevo-app-local-machine (not Nous)', () => {
   const prev = process.env.HERMES_REPO_URL
   delete process.env.HERMES_REPO_URL
 
   try {
     const env = installerEnv('/tmp/hermes-home-okvevo')
     assert.equal(env.HERMES_HOME, '/tmp/hermes-home-okvevo')
-    assert.equal(env.HERMES_REPO_URL, 'https://github.com/Jaikarans2003/OkVevo-Nia.git')
-    assert.equal(OKVEVO_REPO_URL, 'https://github.com/Jaikarans2003/OkVevo-Nia.git')
+    assert.equal(env.HERMES_REPO_URL, 'https://github.com/Jaikarans2003/okvevo-app-local-machine.git')
+    assert.equal(OKVEVO_REPO_URL, 'https://github.com/Jaikarans2003/okvevo-app-local-machine.git')
   } finally {
     if (prev === undefined) {
       delete process.env.HERMES_REPO_URL

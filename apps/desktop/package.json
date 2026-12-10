@@ -6,7 +6,7 @@
   "author": "Azonova Technologies Pvt Ltd",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Jaikarans2003/OkVevo-Nia.git"
+    "url": "git+https://github.com/Jaikarans2003/okvevo-app-local-machine.git"
   },
   "type": "module",
   "main": "dist/electron-main.mjs",
