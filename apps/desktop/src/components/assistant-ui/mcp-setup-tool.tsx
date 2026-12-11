@@ -1,6 +1,7 @@
 'use client'
 
 import { type ToolCallMessagePartProps, useAuiState } from '@assistant-ui/react'
+import type { ConnectionTargetLaunchKind } from '@hermes/shared'
 import { useStore } from '@nanostores/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
@@ -61,6 +62,11 @@ const DONE = {
   install: (copy: SetupCopy, server: string) => copy.installed(server)
 } satisfies Record<SetupAction, (copy: SetupCopy, server: string) => string>
 
+const LAUNCH_LINE = {
+  remote: (copy: SetupCopy, target: string) => copy.launchRemote(target),
+  stdio: (copy: SetupCopy, target: string) => copy.launchCommand(target)
+} satisfies Record<ConnectionTargetLaunchKind, (copy: SetupCopy, target: string) => string>
+
 /** The row's one verb. `approve` is the user's consent, `working` is the backend acting on it, `open`
  *  is a sign-in link the backend already minted, `reissue` asks for a fresh attempt. */
 type McpVerb = 'approve' | 'none' | 'open' | 'reissue' | 'working'
@@ -110,7 +116,12 @@ function McpSetupSummary({ action, rows }: { action: SetupAction; rows: SettledT
   const copy = t.assistant.mcpSetup
 
   return (
-    <div className="my-2 grid min-w-0 max-w-lg gap-1" data-connector-offer>
+    <div
+      className="my-2 grid min-w-0 max-w-lg gap-1"
+      data-connector-offer
+      data-slot="tool-card"
+      data-tool-card="manage_connections"
+    >
       {rows.map(row => {
         const title = prettyName(row.name)
         const connected = row.state === 'connected'
@@ -206,7 +217,11 @@ export function McpSetupPending(props: ToolCallMessagePartProps) {
   // `tool.start` arrives before `connection.request`.
   if (!live || !request) {
     return (
-      <div className={cn(SHELL_CLASS, 'my-1.5 flex items-center gap-2')} data-slot="connector-card">
+      <div
+        className={cn(SHELL_CLASS, 'my-1.5 flex items-center gap-2')}
+        data-slot="connector-card"
+        data-tool-card="manage_connections"
+      >
         <Loader2 aria-hidden className="size-4 animate-spin text-(--ui-text-tertiary)" />
         <span className="text-(--ui-text-tertiary)">{TITLE[action](copy)}</span>
       </div>
@@ -271,7 +286,13 @@ export function McpSetupOffer({ action, owner, request }: McpSetupOfferProps) {
   }
 
   return (
-    <div className="my-2 grid min-w-0 max-w-lg gap-1" data-connector-offer ref={cardRef}>
+    <div
+      className="my-2 grid min-w-0 max-w-lg gap-1"
+      data-connector-offer
+      data-slot="tool-card"
+      data-tool-card="manage_connections"
+      ref={cardRef}
+    >
       <ConnectorCard title={TITLE[action](copy)}>
         {request.targets.map(target => (
           <McpSetupRow
@@ -392,6 +413,11 @@ function McpSetupRow({ action, onReissue, reissueBlocked, reissuing, request, ta
       ? t.connectors.waiting
       : undefined
 
+  // What approving runs or contacts, shown until the row resolves. Plain text from the backend's
+  // scrubbed line: React escapes it. The backend never cuts the line, so it wraps in full; a very
+  // long one scrolls inside a bounded box, and every argument stays reachable without hover.
+  const launch = target.launch && !phase.resolved ? target.launch : null
+
   return (
     <>
       <ConnectorRow
@@ -401,6 +427,16 @@ function McpSetupRow({ action, onReissue, reissueBlocked, reissuing, request, ta
         mark={phase.mark}
         markLabel={MARK_LABEL[phase.mark](t.connectors)}
       />
+      {launch ? (
+        <p
+          className="-mt-1 max-h-40 overflow-y-auto break-all whitespace-pre-wrap pl-[3.375rem] font-mono text-[0.6875rem] leading-4 text-(--ui-text-tertiary)"
+          data-slot="mcp-launch-target"
+        >
+          {LAUNCH_LINE[launch.kind](copy, launch.target)}
+          {launch.cwd ? <span className="block">{copy.launchCwd(launch.cwd)}</span> : null}
+          {launch.env?.length ? <span className="block">{copy.launchEnv(launch.env.join(', '))}</span> : null}
+        </p>
+      ) : null}
       <SetupFormDialog
         copy={{
           cancel: t.connectors.setupCancel,

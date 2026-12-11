@@ -1,5 +1,6 @@
 import { translateNow } from '@/i18n/runtime'
 import { peekCachedSlashCompletion } from '@/lib/slash-completion-cache'
+import { displayText } from '@/okvevo/display-text'
 
 import desktopSlashRegistry from './desktop-slash-registry.json'
 
@@ -243,7 +244,7 @@ const DESKTOP_COMMAND_SPECS: readonly DesktopCommandSpec[] = [
   { name: '/help', description: 'Show desktop slash commands', aliases: ['/commands'], surface: action('help') },
   {
     name: '/browser',
-    description: 'Manage the agent browser [connect|disconnect|status|use]',
+    description: 'Manage the agent browser [connect|disconnect|status]',
     surface: action('browser'),
     argumentMode: 'options'
   },
@@ -864,13 +865,13 @@ export function desktopSlashDescription(command: string, fallback = ''): string 
   const description = translated !== key ? translated : SPEC_BY_NAME.get(canonical)?.description
 
   if (!description) {
-    return fallback
+    return displayText(fallback)
   }
 
   // Keep backend-owned flags and placeholders verbatim when replacing prose.
   const usage = fallback.match(/\s+\(usage:\s+(.+)\)$/s)?.[0] ?? ''
 
-  return `${description}${usage}`
+  return displayText(`${description}${usage}`)
 }
 
 export function desktopSlashCommandArgumentMode(command: string): DesktopSlashArgumentMode | null {

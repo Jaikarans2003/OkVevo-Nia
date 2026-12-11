@@ -1,6 +1,6 @@
-# Syncing Hermes upstream into OkVevo-Nia
+# Syncing Hermes upstream into okvevo-app-local-machine
 
-Push target is always `okvevo` (`Jaikarans2003/OkVevo-Nia`). Never `origin`.
+Push target is always `okvevo` (`Jaikarans2003/okvevo-app-local-machine`). Never `origin`.
 
 ```bash
 git fetch origin --tags
@@ -29,20 +29,34 @@ KEEP-PATCH in `docs/okvevo/PATCHES.md` (cap 3).
   toggle off. If Hermes passes, recommend removing ours (set Applied-Upstream,
   delete the code). If ours is clearly better, keep it and write down why.
   Karan decides.
+- If an upstream sync changes the help-guidance text overridden by
+  `plugins/okvevo/identity.py` (`HERMES_AGENT_HELP_GUIDANCE` / `_NO_SKILLS`),
+  take upstream's change, then re-apply the OkVevo wording from
+  `okvevo/config/identity.json`. The identity seam test
+  (`plugins/okvevo/tests/test_identity.py`) must pass before merging.
+- **Icon / BrandMark pack hooks** (`apps/desktop/scripts/before-build.mjs`,
+  `after-pack.mjs` `restoreLegacyMacIcon`, `set-exe-identity.mjs`,
+  `electron-builder.config.cjs` NSIS/DMG icons / DMG layout helper, `brand-mark.tsx`):
+  on conflict, take upstream, then re-apply the OkVevo one-line hook / brand path
+  helper (`okvevo-brand-paths.mjs` / `overlayBrandAssets` / `okvevo-dmg-layout.mjs`).
+  Before merge, every sync PR must pass: `ci-assert-packaged-icons.mjs` (Mac +
+  Windows), `ci-assert-dmg-layout.mjs`, packed `@okvevo` mention E2E
+  (`e2e/okvevo/packed-mention-menu.spec.ts` only — not packed-chat/signin),
+  About-version / `HERMES_PAYLOAD_VERSION` stamp, and UI-CONTRACT visual baselines.
 - `check_upstream_delta.sh` prints the patch budget (desktop / installer /
   other). A new desktop or installer entry in PATCHES.md needs a one-line
   reason: ``- `path` — why``.
 
 Gitleaks: `docs/okvevo/gitleaks-baseline.json` is a native `gitleaks detect
---redact` report of findings already in history (upstream `v0.22.4` plus
+--redact` report of findings already in history (upstream `v0.23.0` plus
 OkVevo snapshot commits). CI fails only on findings not in that file. Do not
 re-serialize the JSON with Python — gitleaks matches on entropy/message
 equality, not fingerprint. To refresh after a known false positive that is
 already in git history:
 
 ```bash
-gitleaks detect --source . --log-opts="v0.22.4" --report-path /tmp/gitleaks-up.json --report-format json --redact --exit-code 0
-gitleaks detect --source . --log-opts="v0.22.4..HEAD" --report-path /tmp/gitleaks-ok.json --report-format json --redact --exit-code 0
+gitleaks detect --source . --log-opts="v0.23.0" --report-path /tmp/gitleaks-up.json --report-format json --redact --exit-code 0
+gitleaks detect --source . --log-opts="v0.23.0..HEAD" --report-path /tmp/gitleaks-ok.json --report-format json --redact --exit-code 0
 # concatenate the two JSON arrays without rewriting objects, then commit.
 ```
 
@@ -53,12 +67,22 @@ git diff --name-only --diff-filter=A <old-tag> <new-tag> -- .github/workflows
 ```
 
 Disable Nous-only publish/release workflows with `gh workflow disable <name>`
-(`--repo Jaikarans2003/OkVevo-Nia`). Do not edit those YAML files.
+(`--repo Jaikarans2003/okvevo-app-local-machine`). Do not edit those YAML files.
 
 Also disable every remaining workflow that `runs-on: blacksmith-*` (CI, Tests,
-Lint, Nix, JS Tests, …). OkVevo-Nia has no Blacksmith runners; those jobs
+Lint, Nix, JS Tests, …). okvevo-app-local-machine has no Blacksmith runners; those jobs
 queue forever. Do not KEEP-PATCH the runner labels. Required checks stay the
 OkVevo jobs on `ubuntu-latest` / `macos-latest` / `windows-latest`.
+
+### Disabled workflows (okvevo-app-local-machine)
+
+`gh workflow disable` state on `Jaikarans2003/okvevo-app-local-machine`, checked 2026-11-10 with
+`gh workflow list --all`. Re-check after every sync; a new Nous workflow that
+runs on `blacksmith-*` or publishes for Nous is disabled the same way.
+
+- Blacksmith runners (queue forever here): `ci-review-comment.yml` (CI review comment), `ci.yaml` (CI), `contributor-check.yml` (Contributor Attribution Check), `deploy-site.yml` (Deploy Site), `docker-lint.yml` (Docker / shell lint), `docker.yml` (Docker Build, Test, and Publish), `docs-site-checks.yml` (Docs Site Checks), `e2e-desktop.yml` (E2E Desktop), `history-check.yml` (History Check), `infographic-check.yml` (Infographic Check), `js-autofix.yml` (auto-fix lint issues & formatting), `js-tests.yml` (JS Tests), `label-rerun.yml` (Label rerun), `lint.yml` (Lint (ruff + ty)), `lockfile-diff.yml` (Lockfile diff), `nix.yml` (Nix flake check), `plugin-catalog-ci.yml` (Plugin Catalog CI), `profile-artifact-check.yml` (Profile Artifact Boundary), `rust-tests.yml` (Rust tests), `skills-index-freshness.yml` (Skills Index Freshness Check), `skills-index.yml` (Build Skills Index), `supply-chain-audit.yml` (Supply Chain Audit), `termux-verify.yml` (Termux verification), `tests-os.yml` (OS-specific tests), `tests.yml` (Tests), `uv-lockfile-check.yml` (uv.lock check), `windows-venv-e2e.yml` (Windows venv-holder live E2E). `plugin-catalog-ci.yml` disabled 2026-11-10 after the v0.23.0 sync (PR #76 showed it queued).
+- Nous-only jobs (Nous registries, sandboxes, installers): `install-e2e-run.yml` (Install & Update E2E (reusable)), `install-e2e.yml` (Install & Update E2E), `pm-bundle.yml` (PM Bundle), `sandbox-image.yml` (Sandbox desktop image), `windows-bundle-sdk.yml` (Windows bundle SDK).
+- Retired OkVevo / fork workflows (YAML removed, kept disabled): `desktop-pack.yml` (Desktop pack (reusable)), `desktop-preview.yml` (Desktop preview (artifacts only)), `desktop-production.yml` (Desktop production), `desktop-publish.yml` (Publish release), `desktop-staging.yml` (Desktop staging), `installer-tests.yml` (Installer tests), `nia-dep-audit.yml` (Nia dependency audit), `publish-e2e-evidence.yml` (Publish E2E evidence), `review-labels.yml` (Review labels).
 
 R2: do not mkdir prefixes or upload `.keep`. `okvevo/staging/` and
 `okvevo/stable/` appear on the first installer upload from our pack/publish
@@ -91,3 +115,19 @@ git grep -n -E 'nousresearch\.com|hermes-sandbox' vX.Y.Z -- '*.py' '*.ts' '*.tsx
 Do not edit the upstream file to delete the string. Switch it off from
 OkVevo config, `isByokChromeVisible()`, or an OkVevo plugin, then record the
 row.
+
+## UI contract (every sync and every OkVevo UI change)
+
+See `docs/okvevo/UI-CONTRACT.md`.
+
+On every upstream sync:
+
+1. Re-apply everything in `UI-CONTRACT.md`.
+2. List every new or changed upstream screen with screenshots.
+3. Brand each new screen via tokens + overrides before merging — **no Hermes UI ships un-reskinned**.
+4. Visual tests green, or diffs explicitly approved before baseline update.
+5. Run `node scripts/okvevo/check_overrides.mjs` (also via `check_upstream_delta.sh`): override SHAs must match the pinned tag; port upstream changes into `src/okvevo/overrides/` when the original blob moves.
+6. Enable `git config rerere.enabled true` on the merging clone (local only — not CI).
+
+On every OkVevo UI change (yours, not only syncs): same rules — tokens, OkVevo-owned paths / PATCHES.md, inventory row, baselines in the same PR.
+

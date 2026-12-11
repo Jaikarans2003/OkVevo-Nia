@@ -14,6 +14,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const feedContract = require('./update-feed.cjs')
 const { createMacSigner } = require('./scripts/mac-sign.mjs')
+const { loadDmgLayout } = require('./scripts/okvevo-dmg-layout.mjs')
 
 const {
   light,
@@ -56,7 +57,7 @@ const channelRequest = channelBuildRequest()
 
 /** @typedef {import("app-builder-lib").Configuration} Configuration */
 
-const [owner, repo] = (process.env.GITHUB_REPOSITORY || 'Jaikarans2003/OkVevo-Nia').split('/')
+const [owner, repo] = (process.env.GITHUB_REPOSITORY || 'Jaikarans2003/okvevo-app-local-machine').split('/')
 if (!owner || !repo) {
   throw new Error(`invalid GITHUB_REPOSITORY ${process.env.GITHUB_REPOSITORY}`)
 }
@@ -168,6 +169,8 @@ module.exports = {
     icon: '../../brand/assets/apps/desktop/assets/icon.icns',
     // The afterSign hook owns notarization, including keychain-profile builds.
     notarize: false,
+    // Electron 44 no longer supports macOS 11 or 12.
+    minimumSystemVersion: '13.0',
     // The packaged client reads this generated app-update.yml by default.
     publish: channelRequest?.receiverCandidate
       ? [{ provider: 'generic', url: `${channelRequest.publicBase}/releases/darwin/stable/`, channel: 'stable' }]
@@ -212,32 +215,8 @@ module.exports = {
       }
     })
   },
-  dmg: {
-    // Avoid the failing optional APFS shrink pass; keep compressed conversion.
-    shrink: false,
-    icon: '../../brand/assets/apps/desktop/assets/icon.icns',
-    title: 'OkVevo',
-    backgroundColor: '#f5f5f7',
-    iconSize: 96,
-    iconTextSize: 11,
-    window: {
-      width: 660,
-      height: 400
-    },
-    contents: [
-      {
-        x: 253,
-        y: 238,
-        type: 'file'
-      },
-      {
-        x: 512,
-        y: 235,
-        type: 'link',
-        path: '/Applications'
-      }
-    ]
-  },
+  // OkVevo DMG layout SoT: brand/.../dmg-layout.json via okvevo-dmg-layout.mjs
+  dmg: loadDmgLayout(),
   win: {
     executableName: windowsExecutableName,
     legalTrademarks: displayName,
@@ -251,7 +230,10 @@ module.exports = {
   },
   nsis: {
     shortcutName: 'OkVevo',
-    uninstallDisplayName: 'OkVevo'
+    uninstallDisplayName: 'OkVevo',
+    installerIcon: '../../brand/assets/apps/desktop/assets/icon.ico',
+    uninstallerIcon: '../../brand/assets/apps/desktop/assets/icon.ico',
+    installerHeaderIcon: '../../brand/assets/apps/desktop/assets/icon.ico'
   },
   msix: {
     // A store build uses the Partner Center packaging identity (the Store

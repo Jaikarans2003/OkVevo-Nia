@@ -6,6 +6,7 @@ import { useI18n } from '@/i18n'
 import { distributionLabelKey } from '@/lib/distribution-label'
 import { ExternalLink } from '@/lib/external-link'
 import { shortVersion } from '@/lib/version-label'
+import { displayText } from '@/okvevo/display-text'
 import { $updateStatus, sourceUpdateTrack } from '@/store/updates'
 
 /**
@@ -15,7 +16,7 @@ import { $updateStatus, sourceUpdateTrack } from '@/store/updates'
 function runtimeSourceLabel(source: RuntimeSource): string {
   const where = 'root' in source && source.root ? source.root : 'command' in source ? source.command : null
 
-  return where ? `${source.type} (${where})` : source.type
+  return displayText(where ? `${source.type} (${where})` : source.type)
 }
 
 /** What this source install follows (stable, main or a branch); packages render nothing. */
@@ -37,6 +38,20 @@ function ChannelRow({ action }: { action?: ReactNode }) {
         {label}
         {action && <> · {action}</>}
       </dd>
+    </div>
+  )
+}
+
+/** One side of a client/backend pair; a side that did not answer renders nothing. */
+function SideVersionRow({ label, value }: { label: string; value?: string }) {
+  if (!value) {
+    return null
+  }
+
+  return (
+    <div className="flex justify-between gap-4">
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd>v{shortVersion(value)}</dd>
     </div>
   )
 }
@@ -81,8 +96,8 @@ export function VersionDetails({ version, channelAction }: { version: DesktopVer
   return (
     <dl className="grid gap-2 rounded-lg border border-border/70 bg-muted/20 px-3 py-3 text-sm">
       <div className="flex justify-between gap-4">
-        <dt className="text-muted-foreground">Built on</dt>
-        <dd>Hermes Agent by Nous Research</dd>
+        <dt className="text-muted-foreground">Company</dt>
+        <dd>OkVevo by Azonova Technologies Pvt Ltd</dd>
       </div>
       <div className="flex justify-between gap-4">
         <dt className="text-muted-foreground">{u.versionDetailsVersion}</dt>
@@ -91,13 +106,15 @@ export function VersionDetails({ version, channelAction }: { version: DesktopVer
           {version.dirty && <span className="text-warning"> (!)</span>}
         </dd>
       </div>
+      <SideVersionRow label={u.versionDetailsClient} value={version.clientVersion} />
+      <SideVersionRow label={u.versionDetailsBackend} value={version.backendVersion} />
       {version.commit && (
         <div className="flex justify-between gap-4">
           <dt className="text-muted-foreground">{u.versionDetailsCommit}</dt>
           <dd className="break-all text-right">
             <ExternalLink
               className="break-all font-mono text-xs"
-              href={`https://github.com/Jaikarans2003/OkVevo-Nia/commit/${version.commit}`}
+              href={`https://github.com/Jaikarans2003/okvevo-app-local-machine/commit/${version.commit}`}
               native
             >
               {version.commit.slice(0, 14)}
@@ -119,20 +136,20 @@ export function VersionDetails({ version, channelAction }: { version: DesktopVer
       {distribution && (
         <div className="flex justify-between gap-4">
           <dt className="text-muted-foreground">{u.versionDetailsDistribution}</dt>
-          <dd>{distribution}</dd>
+          <dd>{displayText(distribution)}</dd>
         </div>
       )}
       {runtime && (
         <div className="flex justify-between gap-4">
           <dt className="text-muted-foreground">{u.versionDetailsRuntime}</dt>
-          <dd className="break-all text-right">{runtime}</dd>
+          <dd className="break-all text-right">{displayText(runtime)}</dd>
         </div>
       )}
       {version.installId && (
         <div className="flex justify-between gap-4">
           <dt className="text-muted-foreground">{u.versionDetailsInstallId}</dt>
           <dd className="break-all text-right font-mono text-xs">
-            {version.installId} ({version.hermesRoot})
+            {displayText(`${version.installId} (${version.hermesRoot})`)}
           </dd>
         </div>
       )}

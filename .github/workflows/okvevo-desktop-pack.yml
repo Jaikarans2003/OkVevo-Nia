@@ -64,18 +64,6 @@ jobs:
           PACK_TARGET: ${{ inputs.pack_target }}
           STAGING_OKVEVO_WEB_ORIGIN: ${{ secrets.STAGING_OKVEVO_WEB_ORIGIN }}
           PROD_OKVEVO_WEB_ORIGIN: ${{ secrets.PROD_OKVEVO_WEB_ORIGIN }}
-          STAGING_VITE_OKVEVO_FIREBASE_API_KEY: ${{ secrets.STAGING_VITE_OKVEVO_FIREBASE_API_KEY }}
-          PROD_VITE_OKVEVO_FIREBASE_API_KEY: ${{ secrets.PROD_VITE_OKVEVO_FIREBASE_API_KEY }}
-          STAGING_VITE_OKVEVO_FIREBASE_AUTH_DOMAIN: ${{ secrets.STAGING_VITE_OKVEVO_FIREBASE_AUTH_DOMAIN }}
-          PROD_VITE_OKVEVO_FIREBASE_AUTH_DOMAIN: ${{ secrets.PROD_VITE_OKVEVO_FIREBASE_AUTH_DOMAIN }}
-          STAGING_VITE_OKVEVO_FIREBASE_PROJECT_ID: ${{ secrets.STAGING_VITE_OKVEVO_FIREBASE_PROJECT_ID }}
-          PROD_VITE_OKVEVO_FIREBASE_PROJECT_ID: ${{ secrets.PROD_VITE_OKVEVO_FIREBASE_PROJECT_ID }}
-          STAGING_VITE_OKVEVO_FIREBASE_STORAGE_BUCKET: ${{ secrets.STAGING_VITE_OKVEVO_FIREBASE_STORAGE_BUCKET }}
-          PROD_VITE_OKVEVO_FIREBASE_STORAGE_BUCKET: ${{ secrets.PROD_VITE_OKVEVO_FIREBASE_STORAGE_BUCKET }}
-          STAGING_VITE_OKVEVO_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.STAGING_VITE_OKVEVO_FIREBASE_MESSAGING_SENDER_ID }}
-          PROD_VITE_OKVEVO_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.PROD_VITE_OKVEVO_FIREBASE_MESSAGING_SENDER_ID }}
-          STAGING_VITE_OKVEVO_FIREBASE_APP_ID: ${{ secrets.STAGING_VITE_OKVEVO_FIREBASE_APP_ID }}
-          PROD_VITE_OKVEVO_FIREBASE_APP_ID: ${{ secrets.PROD_VITE_OKVEVO_FIREBASE_APP_ID }}
         run: node apps/desktop/scripts/ci-map-pack-env.mjs
       - name: Unsigned pack warning
         if: ${{ inputs.allow_unsigned }}
@@ -131,14 +119,16 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 120
     env:
-      CSC_LINK: ${{ secrets.CSC_LINK }}
-      CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+      CSC_LINK: ${{ needs.require-secrets.outputs.mac_signing == 'true' && secrets.CSC_LINK || '' }}
+      CSC_KEY_PASSWORD: ${{ needs.require-secrets.outputs.mac_signing == 'true' && secrets.CSC_KEY_PASSWORD || '' }}
       APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
       APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
       APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
       CSC_IDENTITY_AUTO_DISCOVERY: ${{ needs.require-secrets.outputs.mac_signing == 'true' && 'true' || 'false' }}
       OKVEVO_REQUIRE_NOTARIZE: ${{ needs.require-secrets.outputs.mac_signing == 'true' && '1' || '0' }}
       GH_TOKEN: ${{ github.token }}
+      # apps/desktop has no lockfile of its own; the workspace lock is the root one.
+      ELECTRON_BUILDER_CACHE: ${{ github.workspace }}/.cache/electron-builder
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
       - uses: ./.github/actions/setup-pm
@@ -157,18 +147,6 @@ jobs:
           PACK_TARGET: ${{ inputs.pack_target }}
           STAGING_OKVEVO_WEB_ORIGIN: ${{ secrets.STAGING_OKVEVO_WEB_ORIGIN }}
           PROD_OKVEVO_WEB_ORIGIN: ${{ secrets.PROD_OKVEVO_WEB_ORIGIN }}
-          STAGING_VITE_OKVEVO_FIREBASE_API_KEY: ${{ secrets.STAGING_VITE_OKVEVO_FIREBASE_API_KEY }}
-          PROD_VITE_OKVEVO_FIREBASE_API_KEY: ${{ secrets.PROD_VITE_OKVEVO_FIREBASE_API_KEY }}
-          STAGING_VITE_OKVEVO_FIREBASE_AUTH_DOMAIN: ${{ secrets.STAGING_VITE_OKVEVO_FIREBASE_AUTH_DOMAIN }}
-          PROD_VITE_OKVEVO_FIREBASE_AUTH_DOMAIN: ${{ secrets.PROD_VITE_OKVEVO_FIREBASE_AUTH_DOMAIN }}
-          STAGING_VITE_OKVEVO_FIREBASE_PROJECT_ID: ${{ secrets.STAGING_VITE_OKVEVO_FIREBASE_PROJECT_ID }}
-          PROD_VITE_OKVEVO_FIREBASE_PROJECT_ID: ${{ secrets.PROD_VITE_OKVEVO_FIREBASE_PROJECT_ID }}
-          STAGING_VITE_OKVEVO_FIREBASE_STORAGE_BUCKET: ${{ secrets.STAGING_VITE_OKVEVO_FIREBASE_STORAGE_BUCKET }}
-          PROD_VITE_OKVEVO_FIREBASE_STORAGE_BUCKET: ${{ secrets.PROD_VITE_OKVEVO_FIREBASE_STORAGE_BUCKET }}
-          STAGING_VITE_OKVEVO_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.STAGING_VITE_OKVEVO_FIREBASE_MESSAGING_SENDER_ID }}
-          PROD_VITE_OKVEVO_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.PROD_VITE_OKVEVO_FIREBASE_MESSAGING_SENDER_ID }}
-          STAGING_VITE_OKVEVO_FIREBASE_APP_ID: ${{ secrets.STAGING_VITE_OKVEVO_FIREBASE_APP_ID }}
-          PROD_VITE_OKVEVO_FIREBASE_APP_ID: ${{ secrets.PROD_VITE_OKVEVO_FIREBASE_APP_ID }}
         run: node apps/desktop/scripts/ci-map-pack-env.mjs
       - name: Require pack-env
         working-directory: apps/desktop
@@ -176,12 +154,19 @@ jobs:
       # desktop.py refuses a dirty checkout. Upstream's Desktop pack restores
       # ffmpeg into apps/desktop/resources/ffmpeg and then builds. Those files
       # are untracked, so this pack prepares the payload before that restore.
+      # The prepared payload is built every time. actions/cache drops Git
+      # symlinks on Windows (tools/git-*/etc/mtab), and 7za then fails.
       - name: Prepare bundled agent payload
         run: bash apps/desktop/scripts/ci-prepare-bundled-payload.sh
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: apps/desktop/resources/ffmpeg
           key: lgpl-ffmpeg-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('apps/desktop/scripts/build-ffmpeg-macos.mjs', 'apps/desktop/scripts/fetch-ffmpeg.mjs') }}
+      - name: Cache electron-builder
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: .cache/electron-builder
+          key: electron-builder-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
       - name: Stamp version and pack (public channel, publish never)
         working-directory: apps/desktop
         env:
@@ -199,13 +184,38 @@ jobs:
           fi
           echo "OKVEVO_CI_VERSION=$VERSION" >> "$GITHUB_ENV"
           echo "Pack version $VERSION"
+          # Stamp install-stamp + About via write-build-stamp (hides 0.0.0 placeholders).
+          export HERMES_PAYLOAD_VERSION="$VERSION"
           # Empty CSC_LINK makes electron-builder treat cwd as a cert file.
           if [ -z "${CSC_LINK:-}" ]; then unset CSC_LINK CSC_KEY_PASSWORD || true; fi
+          # Actions always sets GITHUB_TOKEN; with publish:github that can POST
+          # /releases on tag packs. ci-map-pack-env sets CLOUDFLARE_R2_PUBLIC_URL
+          # (generic); strip tokens so a misconfig cannot hit GitHub Releases.
+          unset GH_TOKEN GITHUB_TOKEN || true
           node scripts/fetch-ffmpeg.mjs
           npm run build
           npm run builder -- --mac dmg zip --publish never \
             -c.extraMetadata.version="$VERSION"
           node scripts/publish-release-feed.mjs write-yml --dir release --platform mac --version "$VERSION"
+      - name: Measure unpacked Mac Resources
+        run: |
+          set +e
+          app=$(ls -d apps/desktop/release/mac*/OkVevo.app 2>/dev/null | head -1)
+          {
+            echo "## Unpacked Mac Resources (KiB, top 30)"
+            if [ -z "${app:-}" ]; then
+              echo "No OkVevo.app Resources tree to measure."
+            else
+              du -sk "$app/Contents/Resources"/* "$app/Contents/Resources/agent-payload"/* 2>/dev/null | sort -nr | head -30
+              echo "### tools"
+              du -sk "$app/Contents/Resources/agent-payload/tools"/* 2>/dev/null | sort -nr | head -30
+              echo "### venv / uv-cache"
+              du -sk "$app/Contents/Resources/agent-payload/venv"/* "$app/Contents/Resources/agent-payload/uv-cache"/* 2>/dev/null | sort -nr | head -30
+            fi
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          exit 0
+      - name: B5 coding smoke (packed Mac runtime)
+        run: bash scripts/okvevo/b5-coding-smoke.sh "$(ls -d apps/desktop/release/mac*/OkVevo.app | head -1)/Contents/Resources/agent-payload"
       - name: Assert bundled payload and baked feed
         run: |
           set -euo pipefail
@@ -214,6 +224,15 @@ jobs:
             --resources "$app/Contents/Resources" \
             --target "${{ inputs.pack_target }}" \
             --prefix "${{ inputs.feed_prefix }}"
+      - name: Assert packaged OkVevo icons (no Hermes asar marks)
+        run: |
+          set -euo pipefail
+          app=$(ls -d apps/desktop/release/mac*/OkVevo.app | head -1)
+          node apps/desktop/scripts/ci-assert-packaged-icons.mjs \
+            --app "$app" \
+            --platform darwin
+      - name: Assert DMG layout matches brand/
+        run: node apps/desktop/scripts/ci-assert-dmg-layout.mjs
       - name: No E2E sign-in hook in public pack
         run: |
           set -euo pipefail
@@ -287,6 +306,7 @@ jobs:
       WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
       OKVEVO_REQUIRE_WIN_SIGN: ${{ needs.require-secrets.outputs.win_signing == 'true' && '1' || '0' }}
       GH_TOKEN: ${{ github.token }}
+      ELECTRON_BUILDER_CACHE: ${{ github.workspace }}/.cache/electron-builder
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
       - uses: ./.github/actions/setup-pm
@@ -306,31 +326,38 @@ jobs:
           PACK_TARGET: ${{ inputs.pack_target }}
           STAGING_OKVEVO_WEB_ORIGIN: ${{ secrets.STAGING_OKVEVO_WEB_ORIGIN }}
           PROD_OKVEVO_WEB_ORIGIN: ${{ secrets.PROD_OKVEVO_WEB_ORIGIN }}
-          STAGING_VITE_OKVEVO_FIREBASE_API_KEY: ${{ secrets.STAGING_VITE_OKVEVO_FIREBASE_API_KEY }}
-          PROD_VITE_OKVEVO_FIREBASE_API_KEY: ${{ secrets.PROD_VITE_OKVEVO_FIREBASE_API_KEY }}
-          STAGING_VITE_OKVEVO_FIREBASE_AUTH_DOMAIN: ${{ secrets.STAGING_VITE_OKVEVO_FIREBASE_AUTH_DOMAIN }}
-          PROD_VITE_OKVEVO_FIREBASE_AUTH_DOMAIN: ${{ secrets.PROD_VITE_OKVEVO_FIREBASE_AUTH_DOMAIN }}
-          STAGING_VITE_OKVEVO_FIREBASE_PROJECT_ID: ${{ secrets.STAGING_VITE_OKVEVO_FIREBASE_PROJECT_ID }}
-          PROD_VITE_OKVEVO_FIREBASE_PROJECT_ID: ${{ secrets.PROD_VITE_OKVEVO_FIREBASE_PROJECT_ID }}
-          STAGING_VITE_OKVEVO_FIREBASE_STORAGE_BUCKET: ${{ secrets.STAGING_VITE_OKVEVO_FIREBASE_STORAGE_BUCKET }}
-          PROD_VITE_OKVEVO_FIREBASE_STORAGE_BUCKET: ${{ secrets.PROD_VITE_OKVEVO_FIREBASE_STORAGE_BUCKET }}
-          STAGING_VITE_OKVEVO_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.STAGING_VITE_OKVEVO_FIREBASE_MESSAGING_SENDER_ID }}
-          PROD_VITE_OKVEVO_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.PROD_VITE_OKVEVO_FIREBASE_MESSAGING_SENDER_ID }}
-          STAGING_VITE_OKVEVO_FIREBASE_APP_ID: ${{ secrets.STAGING_VITE_OKVEVO_FIREBASE_APP_ID }}
-          PROD_VITE_OKVEVO_FIREBASE_APP_ID: ${{ secrets.PROD_VITE_OKVEVO_FIREBASE_APP_ID }}
         run: node apps/desktop/scripts/ci-map-pack-env.mjs
       - name: Require pack-env
         working-directory: apps/desktop
         shell: bash
         run: node scripts/write-okvevo-pack-env.mjs --require
       # Same order as macOS: prepare while the checkout is still clean.
+      # Always fresh. A restored payload loses Git's etc/mtab symlink on Windows.
       - name: Prepare bundled agent payload
         shell: bash
         run: bash apps/desktop/scripts/ci-prepare-bundled-payload.sh
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: apps/desktop/resources/ffmpeg
-          key: lgpl-ffmpeg-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('apps/desktop/scripts/build-ffmpeg-macos.mjs', 'apps/desktop/scripts/fetch-ffmpeg.mjs') }}
+          # cold1: force cache miss so ensure+fetch prove the R2 mirror path.
+          key: lgpl-ffmpeg-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('apps/desktop/scripts/build-ffmpeg-macos.mjs', 'apps/desktop/scripts/fetch-ffmpeg.mjs') }}-cold1
+          restore-keys: |
+            lgpl-ffmpeg-${{ runner.os }}-${{ runner.arch }}-
+      - name: Seed/verify Windows FFmpeg R2 mirror (cold fetch)
+        working-directory: apps/desktop
+        shell: bash
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.RELEASES_S3_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.RELEASES_S3_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          RELEASES_S3_BUCKET: ${{ secrets.RELEASES_S3_BUCKET }}
+          RELEASES_S3_ENDPOINT: ${{ secrets.RELEASES_S3_ENDPOINT }}
+        run: node scripts/ensure-ffmpeg-win-mirror.mjs --cold
+      - name: Cache electron-builder
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: .cache/electron-builder
+          key: electron-builder-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
       - name: Stamp version and pack (public channel, publish never)
         working-directory: apps/desktop
         shell: bash
@@ -349,13 +376,38 @@ jobs:
           fi
           echo "OKVEVO_CI_VERSION=$VERSION" >> "$GITHUB_ENV"
           echo "Pack version $VERSION"
+          # Stamp install-stamp + About via write-build-stamp (hides 0.0.0 placeholders).
+          export HERMES_PAYLOAD_VERSION="$VERSION"
           if [ -z "${CSC_LINK:-}" ]; then unset CSC_LINK CSC_KEY_PASSWORD || true; fi
           if [ -z "${WIN_CSC_LINK:-}" ]; then unset WIN_CSC_LINK WIN_CSC_KEY_PASSWORD || true; fi
+          # See mac pack step: no GitHub Releases from electron-builder.
+          unset GH_TOKEN GITHUB_TOKEN || true
           node scripts/fetch-ffmpeg.mjs
           npm run build
           npm run builder -- --win nsis --publish never \
             -c.extraMetadata.version="$VERSION"
           node scripts/publish-release-feed.mjs write-yml --dir release --platform win --version "$VERSION"
+      - name: Measure unpacked Windows tree
+        shell: bash
+        run: |
+          set +e
+          win=apps/desktop/release/win-unpacked
+          {
+            echo "## Unpacked Windows tree (KiB, top 30)"
+            if [ ! -d "$win/resources" ]; then
+              echo "No win-unpacked resources tree to measure."
+            else
+              du -sk "$win/resources"/* "$win/resources/agent-payload"/* 2>/dev/null | sort -nr | head -30
+              echo "### tools"
+              du -sk "$win/resources/agent-payload/tools"/* 2>/dev/null | sort -nr | head -30
+              echo "### venv / uv-cache"
+              du -sk "$win/resources/agent-payload/venv"/* "$win/resources/agent-payload/uv-cache"/* 2>/dev/null | sort -nr | head -30
+            fi
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          exit 0
+      - name: B5 coding smoke (packed Windows runtime)
+        shell: bash
+        run: bash scripts/okvevo/b5-coding-smoke.sh apps/desktop/release/win-unpacked/resources/agent-payload
       - name: Assert bundled payload and baked feed
         shell: bash
         run: |
@@ -364,6 +416,16 @@ jobs:
             --resources apps/desktop/release/win-unpacked/resources \
             --target "${{ inputs.pack_target }}" \
             --prefix "${{ inputs.feed_prefix }}"
+      - name: Assert packaged OkVevo icons (no Hermes asar marks)
+        shell: bash
+        run: |
+          set -euo pipefail
+          node apps/desktop/scripts/ci-assert-packaged-icons.mjs \
+            --app apps/desktop/release/win-unpacked \
+            --platform win32
+      - name: Assert DMG layout matches brand/
+        shell: bash
+        run: node apps/desktop/scripts/ci-assert-dmg-layout.mjs
       - name: No E2E sign-in hook in public pack
         shell: bash
         run: |
@@ -443,6 +505,8 @@ jobs:
     if: ${{ inputs.yml_mode == 'build' }}
     runs-on: macos-latest
     timeout-minutes: 60
+    env:
+      ELECTRON_BUILDER_CACHE: ${{ github.workspace }}/.cache/electron-builder
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
       - uses: ./.github/actions/setup-pm
@@ -461,24 +525,17 @@ jobs:
           PACK_TARGET: ${{ inputs.pack_target }}
           STAGING_OKVEVO_WEB_ORIGIN: ${{ secrets.STAGING_OKVEVO_WEB_ORIGIN }}
           PROD_OKVEVO_WEB_ORIGIN: ${{ secrets.PROD_OKVEVO_WEB_ORIGIN }}
-          STAGING_VITE_OKVEVO_FIREBASE_API_KEY: ${{ secrets.STAGING_VITE_OKVEVO_FIREBASE_API_KEY }}
-          PROD_VITE_OKVEVO_FIREBASE_API_KEY: ${{ secrets.PROD_VITE_OKVEVO_FIREBASE_API_KEY }}
-          STAGING_VITE_OKVEVO_FIREBASE_AUTH_DOMAIN: ${{ secrets.STAGING_VITE_OKVEVO_FIREBASE_AUTH_DOMAIN }}
-          PROD_VITE_OKVEVO_FIREBASE_AUTH_DOMAIN: ${{ secrets.PROD_VITE_OKVEVO_FIREBASE_AUTH_DOMAIN }}
-          STAGING_VITE_OKVEVO_FIREBASE_PROJECT_ID: ${{ secrets.STAGING_VITE_OKVEVO_FIREBASE_PROJECT_ID }}
-          PROD_VITE_OKVEVO_FIREBASE_PROJECT_ID: ${{ secrets.PROD_VITE_OKVEVO_FIREBASE_PROJECT_ID }}
-          STAGING_VITE_OKVEVO_FIREBASE_STORAGE_BUCKET: ${{ secrets.STAGING_VITE_OKVEVO_FIREBASE_STORAGE_BUCKET }}
-          PROD_VITE_OKVEVO_FIREBASE_STORAGE_BUCKET: ${{ secrets.PROD_VITE_OKVEVO_FIREBASE_STORAGE_BUCKET }}
-          STAGING_VITE_OKVEVO_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.STAGING_VITE_OKVEVO_FIREBASE_MESSAGING_SENDER_ID }}
-          PROD_VITE_OKVEVO_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.PROD_VITE_OKVEVO_FIREBASE_MESSAGING_SENDER_ID }}
-          STAGING_VITE_OKVEVO_FIREBASE_APP_ID: ${{ secrets.STAGING_VITE_OKVEVO_FIREBASE_APP_ID }}
-          PROD_VITE_OKVEVO_FIREBASE_APP_ID: ${{ secrets.PROD_VITE_OKVEVO_FIREBASE_APP_ID }}
         run: node apps/desktop/scripts/ci-map-pack-env.mjs
       - name: Require pack-env
         working-directory: apps/desktop
         run: node scripts/write-okvevo-pack-env.mjs --require
       - name: Prepare bundled agent payload
         run: bash apps/desktop/scripts/ci-prepare-bundled-payload.sh
+      - name: Restore electron-builder cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: .cache/electron-builder
+          key: electron-builder-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: apps/desktop/resources/ffmpeg
@@ -496,10 +553,18 @@ jobs:
           VERSION=$(node scripts/ci-desktop-version.mjs "$PKG_VER" "$GITHUB_RUN_NUMBER")
           echo "E2E pack version $VERSION"
           if [ -z "${CSC_LINK:-}" ]; then unset CSC_LINK CSC_KEY_PASSWORD || true; fi
+          unset GH_TOKEN GITHUB_TOKEN || true
           node scripts/fetch-ffmpeg.mjs
           npm run build
           npm run builder -- --dir --publish never \
             -c.extraMetadata.version="$VERSION"
+      - name: Stamp bundle before launch
+        working-directory: apps/desktop
+        run: |
+          set -euo pipefail
+          app=$(ls -d release/mac*/OkVevo.app | head -1)
+          touch release/.bundle-stamp
+          echo "Stamped $app"
       - name: Packed sign-in chat E2E
         working-directory: apps/desktop
         run: |
@@ -508,6 +573,20 @@ jobs:
           export OKVEVO_E2E_EXECUTABLE="$PWD/$app/Contents/MacOS/OkVevo"
           test -f "$OKVEVO_E2E_EXECUTABLE"
           npx playwright test --config e2e/okvevo/playwright.config.ts packed-signin-chat
+          npx playwright test --config e2e/okvevo/playwright.config.ts packed-mention-menu
+          npx playwright test --config e2e/okvevo/playwright.config.ts packed-quit-relaunch
+      - name: Prove Mac bundle unchanged after launch
+        working-directory: apps/desktop
+        run: |
+          set +e
+          app=$(ls -d release/mac*/OkVevo.app | head -1)
+          bash "$GITHUB_WORKSPACE/scripts/okvevo/prove-bundle-unchanged.sh" "$PWD/$app" "$PWD/release/.bundle-stamp"
+          status=$?
+          if [ "$status" -eq 1 ]; then
+            echo "::warning::Mac bundle changed after launch. Every changed path is listed above. Report-only until Mac signing."
+            exit 0
+          fi
+          exit "$status"
       - name: Upload sign-in E2E screenshots
         if: ${{ always() }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
@@ -525,6 +604,8 @@ jobs:
     if: ${{ inputs.yml_mode == 'build' }}
     runs-on: windows-latest
     timeout-minutes: 60
+    env:
+      ELECTRON_BUILDER_CACHE: ${{ github.workspace }}/.cache/electron-builder
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
       - uses: ./.github/actions/setup-pm
@@ -544,18 +625,6 @@ jobs:
           PACK_TARGET: ${{ inputs.pack_target }}
           STAGING_OKVEVO_WEB_ORIGIN: ${{ secrets.STAGING_OKVEVO_WEB_ORIGIN }}
           PROD_OKVEVO_WEB_ORIGIN: ${{ secrets.PROD_OKVEVO_WEB_ORIGIN }}
-          STAGING_VITE_OKVEVO_FIREBASE_API_KEY: ${{ secrets.STAGING_VITE_OKVEVO_FIREBASE_API_KEY }}
-          PROD_VITE_OKVEVO_FIREBASE_API_KEY: ${{ secrets.PROD_VITE_OKVEVO_FIREBASE_API_KEY }}
-          STAGING_VITE_OKVEVO_FIREBASE_AUTH_DOMAIN: ${{ secrets.STAGING_VITE_OKVEVO_FIREBASE_AUTH_DOMAIN }}
-          PROD_VITE_OKVEVO_FIREBASE_AUTH_DOMAIN: ${{ secrets.PROD_VITE_OKVEVO_FIREBASE_AUTH_DOMAIN }}
-          STAGING_VITE_OKVEVO_FIREBASE_PROJECT_ID: ${{ secrets.STAGING_VITE_OKVEVO_FIREBASE_PROJECT_ID }}
-          PROD_VITE_OKVEVO_FIREBASE_PROJECT_ID: ${{ secrets.PROD_VITE_OKVEVO_FIREBASE_PROJECT_ID }}
-          STAGING_VITE_OKVEVO_FIREBASE_STORAGE_BUCKET: ${{ secrets.STAGING_VITE_OKVEVO_FIREBASE_STORAGE_BUCKET }}
-          PROD_VITE_OKVEVO_FIREBASE_STORAGE_BUCKET: ${{ secrets.PROD_VITE_OKVEVO_FIREBASE_STORAGE_BUCKET }}
-          STAGING_VITE_OKVEVO_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.STAGING_VITE_OKVEVO_FIREBASE_MESSAGING_SENDER_ID }}
-          PROD_VITE_OKVEVO_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.PROD_VITE_OKVEVO_FIREBASE_MESSAGING_SENDER_ID }}
-          STAGING_VITE_OKVEVO_FIREBASE_APP_ID: ${{ secrets.STAGING_VITE_OKVEVO_FIREBASE_APP_ID }}
-          PROD_VITE_OKVEVO_FIREBASE_APP_ID: ${{ secrets.PROD_VITE_OKVEVO_FIREBASE_APP_ID }}
         run: node apps/desktop/scripts/ci-map-pack-env.mjs
       - name: Require pack-env
         working-directory: apps/desktop
@@ -564,10 +633,27 @@ jobs:
       - name: Prepare bundled agent payload
         shell: bash
         run: bash apps/desktop/scripts/ci-prepare-bundled-payload.sh
+      - name: Restore electron-builder cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: .cache/electron-builder
+          key: electron-builder-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: apps/desktop/resources/ffmpeg
-          key: lgpl-ffmpeg-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('apps/desktop/scripts/build-ffmpeg-macos.mjs', 'apps/desktop/scripts/fetch-ffmpeg.mjs') }}
+          key: lgpl-ffmpeg-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('apps/desktop/scripts/build-ffmpeg-macos.mjs', 'apps/desktop/scripts/fetch-ffmpeg.mjs') }}-cold1
+          restore-keys: |
+            lgpl-ffmpeg-${{ runner.os }}-${{ runner.arch }}-
+      - name: Seed/verify Windows FFmpeg R2 mirror (cold fetch)
+        working-directory: apps/desktop
+        shell: bash
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.RELEASES_S3_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.RELEASES_S3_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          RELEASES_S3_BUCKET: ${{ secrets.RELEASES_S3_BUCKET }}
+          RELEASES_S3_ENDPOINT: ${{ secrets.RELEASES_S3_ENDPOINT }}
+        run: node scripts/ensure-ffmpeg-win-mirror.mjs --cold
       - name: Stamp version and pack (E2E sign-in variant, unpacked only)
         working-directory: apps/desktop
         shell: bash
@@ -583,6 +669,7 @@ jobs:
           echo "E2E pack version $VERSION"
           if [ -z "${CSC_LINK:-}" ]; then unset CSC_LINK CSC_KEY_PASSWORD || true; fi
           if [ -z "${WIN_CSC_LINK:-}" ]; then unset WIN_CSC_LINK WIN_CSC_KEY_PASSWORD || true; fi
+          unset GH_TOKEN GITHUB_TOKEN || true
           node scripts/fetch-ffmpeg.mjs
           npm run build
           npm run builder -- --dir --publish never \
@@ -595,6 +682,7 @@ jobs:
           export OKVEVO_E2E_EXECUTABLE="$PWD/release/win-unpacked/OkVevo.exe"
           test -f "$OKVEVO_E2E_EXECUTABLE"
           npx playwright test --config e2e/okvevo/playwright.config.ts packed-signin-chat
+          npx playwright test --config e2e/okvevo/playwright.config.ts packed-mention-menu
       - name: Upload sign-in E2E screenshots
         if: ${{ always() }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
@@ -611,7 +699,7 @@ jobs:
     if: ${{ inputs.yml_mode == 'staging' }}
     needs: [macos, windows]
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
@@ -621,6 +709,8 @@ jobs:
         with:
           path: feed
           merge-multiple: true
+      # Installers, then an HTTPS check of their sha512/size against latest*.yml,
+      # then latest*.yml last. A mismatch fails here with the old feed untouched.
       - name: Publish to S3/R2
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.RELEASES_S3_ACCESS_KEY_ID }}
@@ -645,3 +735,16 @@ jobs:
     timeout-minutes: 5
     steps:
       - run: echo "archive complete"
+
+  ci-gate:
+    name: ci-gate / reusable pack
+    needs: [require-secrets, macos, windows, macos-e2e, windows-e2e, publish-feed, archive-complete]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Evaluate job results
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: printf '%s' "$NEEDS" | python3 scripts/ci/required_results.py

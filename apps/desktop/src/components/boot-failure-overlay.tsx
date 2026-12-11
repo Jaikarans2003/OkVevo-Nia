@@ -10,11 +10,13 @@ import { Loader } from '@/components/ui/loader'
 import { LogView } from '@/components/ui/log-view'
 import type { DesktopConnectionConfig, DesktopOauthLoginResult } from '@/global'
 import { useI18n } from '@/i18n'
+import { WEBAPP_LAUNCH_REQUIRED } from '@/lib/browser-launch-session'
 import { reestablishCloudAgentSession } from '@/lib/cloud-agent-session'
 import { DESKTOP_DOCS_URL } from '@/lib/docs'
 import { openExternalLink } from '@/lib/external-link'
 import { ChevronLeft, ExternalLink, FileText, Loader2, LogIn, RefreshCw, SlidersHorizontal, Wrench } from '@/lib/icons'
 import { LOCAL_ONLY_V1 } from '@/lib/product'
+import { displayText } from '@/okvevo/display-text'
 import { $desktopBoot } from '@/store/boot'
 import { notify, notifyError } from '@/store/notifications'
 import { $desktopOnboarding } from '@/store/onboarding'
@@ -86,6 +88,36 @@ function BootFailureModal({
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>
+  )
+}
+
+/** What the app shows over a failed startup: sign-in instructions for a signed-out Webapp tab,
+ * recovery steps for everything else. */
+export function StartupOverlay() {
+  const error = useStore($desktopBoot).error
+
+  return error?.includes(WEBAPP_LAUNCH_REQUIRED) ? <WebappSignInOverlay /> : <BootFailureOverlay />
+}
+
+/** A Webapp tab without a valid sign-in. The service is running, so there is nothing to recover or
+ * dismiss: only hermes webapp signs the tab in. */
+function WebappSignInOverlay() {
+  const copy = useI18n().t.boot.failure
+
+  return (
+    <BootFailureModal onDismiss={() => undefined}>
+      <div className="relative w-full max-w-[40rem] overflow-hidden rounded-xl border border-(--stroke-nous) bg-(--ui-chat-bubble-background) shadow-nous">
+        <div className="flex items-start gap-3 px-5 py-4">
+          <LogIn className="mt-0.5 size-5" />
+          <div>
+            <DialogPrimitive.Title asChild>
+              <h2 className="text-[0.9375rem] font-semibold tracking-tight">{copy.webappTitle}</h2>
+            </DialogPrimitive.Title>
+            <p className="mt-1 text-[0.8125rem] leading-5 text-(--ui-text-tertiary)">{copy.webappDescription}</p>
+          </div>
+        </div>
+      </div>
+    </BootFailureModal>
   )
 }
 
@@ -513,8 +545,8 @@ export function BootFailureOverlay() {
         </div>
 
         <div className="grid gap-4 p-5 pt-0">
-          <div className="rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-xs text-destructive">
-            {failureCopy.headline}
+          <div className="rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-xs text-destructive" data-slot="boot-failure">
+            {displayText(failureCopy.headline)}
             {failureCopy.rawDetail ? (
               <details className="mt-2 text-muted-foreground">
                 <summary className="cursor-pointer select-none font-medium">{copy.details}</summary>
@@ -522,7 +554,7 @@ export function BootFailureOverlay() {
                   className="mt-1 max-h-32 overflow-auto whitespace-pre-wrap wrap-break-word font-mono text-[0.6875rem] leading-relaxed"
                   data-selectable-text="true"
                 >
-                  {failureCopy.rawDetail}
+                  {displayText(failureCopy.rawDetail)}
                 </pre>
               </details>
             ) : null}

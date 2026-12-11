@@ -4,7 +4,10 @@ import { type ComponentProps, type MouseEvent, type ReactNode, useEffect, useSta
 import { useLocation, useNavigate } from 'react-router'
 
 import { hudTargetSessionId } from '@/app/hud/handoff'
+import { PANE_TOGGLE_REVEAL_EVENT } from '@/components/pane-shell'
 import { toggleLayoutEditMode } from '@/components/pane-shell/edit-mode'
+import { $narrowOverlayPaneIds } from '@/components/pane-shell/narrow-overlay-state'
+import { $narrowViewport } from '@/components/pane-shell/tree/store'
 import { resetLayoutTree } from '@/components/pane-shell/tree/store'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -13,20 +16,25 @@ import { Slot } from '@/contrib/react/slot'
 import { useContributions } from '@/contrib/react/use-contributions'
 import { useI18n } from '@/i18n'
 import { triggerHaptic } from '@/lib/haptics'
+import { hostHas } from '@/lib/host-capabilities'
 import { formatModifierToken } from '@/lib/keybinds/combo'
 import { cn } from '@/lib/utils'
 import { recordAction } from '@/store/desktop-metrics'
-import { toggleHud } from '@/store/hud'
+import { canUseHud, toggleHud } from '@/store/hud'
 import { $interfaceMode, shownInMode, type Tiered } from '@/store/interface-mode'
-import { useOkvevoAuth } from '@/store/okvevo-auth'
 import {
   $fileBrowserOpen,
   $leftSideOpen,
+  $okvevoLayoutLock,
   $panesFlipped,
+  CHAT_SIDEBAR_PANE_ID,
+  FILE_BROWSER_PANE_ID,
   toggleLeftSide,
   togglePanesFlipped,
   toggleRightSide
 } from '@/store/layout'
+import { useOkvevoAuth } from '@/store/okvevo-auth'
+import { REVIEW_PANE_ID } from '@/store/review'
 import { $unreadSessionCount } from '@/store/session-dot-state'
 import { $titlebarAppActionsSide, TITLEBAR_FIXED_TOOLS } from '@/store/titlebar-app-actions'
 
@@ -45,6 +53,7 @@ export interface TitlebarTool extends Tiered {
   id: string
   label: string
   active?: boolean
+  expanded?: boolean
   className?: string
   disabled?: boolean
   hidden?: boolean
@@ -135,14 +144,54 @@ function useModifierHeld(): boolean {
   return held
 }
 
+interface SidebarEdge {
+  /** Whether the side reads as open, which picks the button's Show or Hide label. */
+  open: boolean
+  /** The button's aria-expanded; only the browser-hosted Desktop reports it. */
+  expanded?: boolean
+  toggle: () => void
+}
+
+/** The titlebar's two sidebar buttons. The browser-hosted Desktop's narrow layout has no hover to
+ * reveal by, so there the buttons read and drive the overlay itself, and they send an explicit open
+ * or close: a visible hover reveal is not pinned, and a generic toggle would pin it rather than
+ * perform the labelled Hide. A narrow native window keeps the docked toggles, which already route
+ * through the overlay's toggle. */
+function useSidebarEdges(): { left: SidebarEdge; right: SidebarEdge } {
+  const fileBrowserOpen = useStore($fileBrowserOpen)
+  const leftSideOpen = useStore($leftSideOpen)
+  const narrow = useStore($narrowViewport)
+  const overlayPanes = useStore($narrowOverlayPaneIds)
+  const browserHost = hostHas('narrowOverlayChrome')
+  const overlayChrome = narrow && browserHost
+  const rightOverlayId = overlayPanes.has(REVIEW_PANE_ID) ? REVIEW_PANE_ID : FILE_BROWSER_PANE_ID
+
+  const edge = (id: string, dockedOpen: boolean, toggleDocked: () => void): SidebarEdge => {
+    const open = overlayChrome ? overlayPanes.has(id) : dockedOpen
+    const revealMode = open ? 'close' : 'open'
+
+    return {
+      open,
+      expanded: browserHost ? open : undefined,
+      toggle: overlayChrome
+        ? () => window.dispatchEvent(new CustomEvent(PANE_TOGGLE_REVEAL_EVENT, { detail: { id, mode: revealMode } }))
+        : toggleDocked
+    }
+  }
+
+  return {
+    left: edge(CHAT_SIDEBAR_PANE_ID, leftSideOpen, toggleLeftSide),
+    right: edge(rightOverlayId, fileBrowserOpen, toggleRightSide)
+  }
+}
+
 export function TitlebarControls({ leftTools = [], tools = [], onOpenSettings }: TitlebarControlsProps) {
   const { t } = useI18n()
   const navigate = useNavigate()
   const location = useLocation()
   const modHeld = useModifierHeld()
-  const fileBrowserOpen = useStore($fileBrowserOpen)
-  const leftSideOpen = useStore($leftSideOpen)
   const panesFlipped = useStore($panesFlipped)
+  const layoutLocked = useStore($okvevoLayoutLock)
   const unreadCount = useStore($unreadSessionCount)
   const appActionsSide = useStore($titlebarAppActionsSide)
   const okvevoAuth = useOkvevoAuth()
@@ -166,8 +215,7 @@ export function TitlebarControls({ leftTools = [], tools = [], onOpenSettings }:
   // from the live tree (see toggleLeftSide / toggleRightSide) — the browser
   // column, the sessions column, whatever is physically left / right. Never an
   // active highlight — plain show/hide affordances.
-  const leftEdge = { open: leftSideOpen, toggle: toggleLeftSide }
-  const rightEdge = { open: fileBrowserOpen, toggle: toggleRightSide }
+  const { left: leftEdge, right: rightEdge } = useSidebarEdges()
   const leftLabel = leftEdge.open ? t.titlebar.hideSidebar : t.titlebar.showSidebar
   const rightLabel = rightEdge.open ? t.titlebar.hideRightSidebar : t.titlebar.showRightSidebar
 
@@ -177,6 +225,7 @@ export function TitlebarControls({ leftTools = [], tools = [], onOpenSettings }:
     badge: panesFlipped ? undefined : unreadBadge,
     icon: <TitlebarIcon name="layout-sidebar-left" />,
     id: 'sidebar',
+    expanded: leftEdge.expanded,
     label: `${leftLabel}${panesFlipped ? '' : unreadHint}`,
     onSelect: () => {
       triggerHaptic('tap')
@@ -202,6 +251,7 @@ export function TitlebarControls({ leftTools = [], tools = [], onOpenSettings }:
     badge: panesFlipped ? unreadBadge : undefined,
     icon: <TitlebarIcon name="layout-sidebar-right" />,
     id: 'right-sidebar',
+    expanded: rightEdge.expanded,
     label: `${rightLabel}${panesFlipped ? unreadHint : ''}`,
     onSelect: () => {
       triggerHaptic('tap')
@@ -222,8 +272,10 @@ export function TitlebarControls({ leftTools = [], tools = [], onOpenSettings }:
           ? t.titlebar.signedInAs(okvevoAuth.email)
           : t.titlebar.signOut
         : t.titlebar.signIn,
+      tour: 'sign-in',
       onSelect: () => {
         triggerHaptic('tap')
+
         if (okvevoAuth.signedIn) {
           void window.hermesDesktop?.signOutOkvevo?.()
         } else {
@@ -270,6 +322,7 @@ export function TitlebarControls({ leftTools = [], tools = [], onOpenSettings }:
       // crowds the ⌘⇧H hint off the tooltip. Label only — the hint is appended
       // from the action registry, same as every other tool here.
       actionId: 'view.toggleHud',
+      hidden: !canUseHud(),
       icon: <TitlebarIcon name="comment-discussion" />,
       id: 'hud',
       label: t.titlebar.enterHud,
@@ -327,13 +380,38 @@ export function TitlebarControls({ leftTools = [], tools = [], onOpenSettings }:
     )
   }
 
+  // Layout v2 lock: left = toggle/account/settings; right = HUD/right-sidebar.
+  // Ignore $titlebarAppActionsSide while locked — account/settings must stay left.
+  // Hide layout editor + flip panes. HUD moves out of the system list onto the right.
+  const systemToolsForLeft = layoutLocked
+    ? systemTools.filter(tool => tool.id !== 'layout' && tool.id !== 'hud')
+    : systemTools
+
+  const hudTool = systemTools.find(tool => tool.id === 'hud')
+
   const visibleLeftTools = (
-    appActionsSide === 'left' ? [sidebarTool, ...systemTools, ...leftTools] : [sidebarTool, ...leftTools]
+    layoutLocked || appActionsSide === 'left'
+      ? [sidebarTool, ...systemToolsForLeft, ...leftTools]
+      : [sidebarTool, ...leftTools]
   ).filter(visibleTool)
 
-  const visibleSystemTools = appActionsSide === 'right' ? systemTools.filter(visibleTool) : []
+  const visibleSystemTools =
+    !layoutLocked && appActionsSide === 'right' ? systemToolsForLeft.filter(visibleTool) : []
   const visiblePaneTools = tools.filter(visibleTool)
-  const visibleRightFixedTools = [flipTool, rightSidebarTool].filter(visibleTool)
+
+  // F5: under layout lock, right-sidebar toggle shows in Simple and Advanced
+  // (bypass advanced tier). HUD stays Advanced-only via visibleTool.
+  const visibleRightFixedTools = (
+    layoutLocked
+      ? [hudTool, rightSidebarTool].filter((tool): tool is TitlebarTool => Boolean(tool))
+      : [flipTool, rightSidebarTool]
+  ).filter(tool => {
+    if (layoutLocked && tool.id === 'right-sidebar') {
+      return !tool.hidden
+    }
+
+    return visibleTool(tool)
+  })
 
   return (
     <>
@@ -410,6 +488,7 @@ function TitlebarToolButton({ navigate, tool }: { navigate: ReturnType<typeof us
   return (
     <Tip label={tooltipLabel} placement="toolbar">
       <Button
+        aria-expanded={tool.expanded}
         aria-label={tool.label}
         aria-pressed={tool.active ?? undefined}
         className={className}

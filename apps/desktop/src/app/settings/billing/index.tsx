@@ -10,7 +10,11 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useI18n } from '@/i18n'
 import { isByokChromeVisible } from '@/lib/build-channel'
 import { BarChart3, CreditCard, ExternalLink, LogIn, Package, Wrench } from '@/lib/icons'
-import { formatPctLabel, type OkvevoBillingData, subscribeOkvevoUserBilling } from '@/lib/okvevo-billing-listener'
+import {
+  billingViewFromSummary,
+  formatPctLabel,
+  type OkvevoBillingData
+} from '@/lib/okvevo-billing-listener'
 import { fmtDate } from '@/lib/time'
 import { cn } from '@/lib/utils'
 import { useOkvevoAuth } from '@/store/okvevo-auth'
@@ -32,6 +36,7 @@ import { clampAmount, formatMoney } from './billing-amounts'
 import { CurrentPlanCard } from './current-plan-card'
 import { type BillingDevFixtureName, billingDevFixtures } from './dev-fixtures'
 import { StepUpInlineAction } from './inline-feedback'
+import { KeepGoingOnCreditsRow } from './keep-going-on-credits-row'
 import { openExternal } from './open-external'
 import { BillingPlansView } from './plans-view'
 import { createSimulatedBillingApi } from './simulated-api'
@@ -84,10 +89,22 @@ function okvevoPlanDescription(billing: OkvevoBillingData, livePlan: boolean): s
   return `${name} · ${when} ${fmtDate.format(billing.currentPeriodEnd)}`
 }
 
-function OkvevoPortalActions({ canCancelPlan, livePlan }: { canCancelPlan: boolean; livePlan: boolean }) {
+function OkvevoPortalActions({
+  canCancelPlan,
+  livePlan,
+  canPurchase,
+  entitled
+}: {
+  canCancelPlan: boolean
+  livePlan: boolean
+  canPurchase: boolean
+  entitled: boolean
+}) {
+  const showBuy = canPurchase && (!livePlan || entitled)
+
   return (
     <div className="flex min-w-0 flex-wrap items-center justify-start gap-2 @2xl:justify-end">
-      {livePlan ? (
+      {canPurchase && livePlan ? (
         <Button
           onClick={() => openOkvevoPortal('/billing/change-plan')}
           size="sm"
@@ -97,22 +114,24 @@ function OkvevoPortalActions({ canCancelPlan, livePlan }: { canCancelPlan: boole
           Change Plan
           <ExternalLink className="size-3.5" />
         </Button>
-      ) : (
+      ) : canPurchase && !livePlan ? (
         <Button onClick={() => openOkvevoPortal('/pricing')} size="sm" type="button" variant="outline">
           See plans
           <ExternalLink className="size-3.5" />
         </Button>
-      )}
-      {canCancelPlan ? (
+      ) : null}
+      {canPurchase && canCancelPlan ? (
         <Button onClick={() => openOkvevoPortal('/billing/cancel')} size="sm" type="button" variant="outline">
           Cancel Plan
           <ExternalLink className="size-3.5" />
         </Button>
       ) : null}
-      <Button onClick={() => openOkvevoPortal('/billing')} size="sm" type="button" variant="outline">
-        Add Credits
-        <ExternalLink className="size-3.5" />
-      </Button>
+      {showBuy ? (
+        <Button onClick={() => openOkvevoPortal('/billing')} size="sm" type="button" variant="outline">
+          Add Credits
+          <ExternalLink className="size-3.5" />
+        </Button>
+      ) : null}
     </div>
   )
 }
@@ -149,75 +168,129 @@ function OkvevoAccountChrome() {
   const [billing, setBilling] = useState<OkvevoBillingData | null>(null)
   const [billingState, setBillingState] = useState<'idle' | 'loading' | 'live' | 'error'>('idle')
 
+  const [memberships, setMemberships] = useState<
+    Array<{ orgPublicId: string; name: string; kind: string; role: string }>
+  >([])
+
+  const [hidePersonal, setHidePersonal] = useState(false)
+  const [activeOrg, setActiveOrg] = useState<string | null>(null)
+
   useEffect(() => {
     if (!auth.signedIn || !auth.uid) {
       setBilling(null)
       setBillingState('idle')
+      setMemberships([])
+      setHidePersonal(false)
+      setActiveOrg(null)
 
       return
     }
 
     let cancelled = false
-    let unsubscribe: (() => void) | undefined
+    let previousAdditional = -1
+    let timer: ReturnType<typeof setInterval> | null = null
 
-    setBillingState('loading')
-
-    void (async () => {
-      const tokenResult = await window.hermesDesktop?.getOkvevoCustomToken?.()
-
-      if (cancelled) {
-        return
-      }
-
-      if (!tokenResult?.ok || !tokenResult.customToken || tokenResult.uid !== auth.uid) {
-        setBilling(null)
-        setBillingState('error')
-
-        return
-      }
-
+    const pullMe = async () => {
       try {
-        let previousAdditional = -1
+        const result = await window.hermesDesktop?.getOkvevoMe?.()
 
-        unsubscribe = await subscribeOkvevoUserBilling(
-          auth.uid!,
-          tokenResult.customToken,
-          data => {
-            if (previousAdditional >= 0 && data.additionalPct > previousAdditional) {
-              void window.hermesDesktop?.resetOkvevoCredentialCooldown?.()
-            }
+        if (cancelled || !result?.ok || !result.me) {
+          return
+        }
 
-            previousAdditional = data.additionalPct
+        setHidePersonal(result.me.hidePersonal === true)
+        setMemberships(Array.isArray(result.me.memberships) ? result.me.memberships : [])
+        setActiveOrg(result.orgPublicId ?? null)
+      } catch {
+        /* billing poll still runs */
+      }
+    }
 
-            if (!cancelled) {
-              setBilling(data)
-              setBillingState('live')
-            }
-          },
-          () => {
-            if (!cancelled) {
-              setBilling(null)
-              setBillingState('error')
-            }
-          }
-        )
+    const pull = async () => {
+      try {
+        const result = await window.hermesDesktop?.getOkvevoBilling?.()
+
+        if (cancelled) {
+          return
+        }
+
+        if (!result?.ok || !result.summary) {
+          setBilling(null)
+          setBillingState('error')
+
+          return
+        }
+
+        const data = billingViewFromSummary(result.summary as Record<string, unknown>)
+
+        if (previousAdditional >= 0 && data.additionalPct > previousAdditional) {
+          void window.hermesDesktop?.resetOkvevoCredentialCooldown?.()
+        }
+
+        previousAdditional = data.additionalPct
+        setBilling(data)
+        setBillingState('live')
       } catch {
         if (!cancelled) {
           setBilling(null)
           setBillingState('error')
         }
       }
-    })()
+    }
+
+    setBillingState('loading')
+    void pullMe()
+    void pull()
+    timer = setInterval(() => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+        return
+      }
+
+      void pull()
+    }, 30_000)
+
+    const onFocus = () => {
+      void pullMe()
+      void pull()
+    }
+
+    window.addEventListener('focus', onFocus)
 
     return () => {
       cancelled = true
-      unsubscribe?.()
+
+      if (timer) {
+        clearInterval(timer)
+      }
+
+      window.removeEventListener('focus', onFocus)
     }
   }, [auth.signedIn, auth.uid])
 
   const liveSnapshot = billingState === 'live' ? billing : null
   const livePlan = Boolean(liveSnapshot && isLiveOkvevoPlan(liveSnapshot.planStatus))
   const canCancelPlan = liveSnapshot?.planStatus === 'active' && !liveSnapshot.cancelAtPeriodEnd
+  const showOrgPicker = auth.signedIn && (memberships.length > 0 || !hidePersonal)
+
+  const onOrgChange = async (value: string) => {
+    const next = value === '' ? null : value
+    await window.hermesDesktop?.setOkvevoOrg?.(next)
+    setActiveOrg(next)
+    setBillingState('loading')
+
+    try {
+      const result = await window.hermesDesktop?.getOkvevoBilling?.()
+
+      if (result?.ok && result.summary) {
+        setBilling(billingViewFromSummary(result.summary as Record<string, unknown>))
+        setBillingState('live')
+      } else {
+        setBillingState('error')
+      }
+    } catch {
+      setBillingState('error')
+    }
+  }
 
   const accountDescription = (() => {
     if (!auth.signedIn) {
@@ -276,14 +349,42 @@ function OkvevoAccountChrome() {
         description={accountDescription}
         title={auth.signedIn ? auth.email || 'Signed in' : 'Not signed in'}
       />
+      {showOrgPicker ? (
+        <ListRow
+          action={
+            <select
+              aria-label="Use credits from"
+              className="max-w-[220px] rounded-md border border-(--ui-border) bg-transparent px-2 py-1 text-sm"
+              onChange={(e) => void onOrgChange(e.target.value)}
+              value={activeOrg ?? ''}
+            >
+              {!hidePersonal ? <option value="">Personal</option> : null}
+              {memberships.map((m) => (
+                <option key={m.orgPublicId} value={m.orgPublicId}>
+                  {m.name}
+                </option>
+              ))}
+            </select>
+          }
+          description="Chat, media, and billing use this account’s wallet."
+          title="Use credits from"
+        />
+      ) : null}
       {auth.signedIn ? (
         <ListRow
           action={
-            <OkvevoPortalActions canCancelPlan={Boolean(canCancelPlan)} livePlan={livePlan} />
+            <OkvevoPortalActions
+              canCancelPlan={Boolean(canCancelPlan)}
+              canPurchase={liveSnapshot?.canPurchase !== false}
+              entitled={liveSnapshot?.entitled !== false}
+              livePlan={livePlan}
+            />
           }
           description={
             liveSnapshot
-              ? okvevoPlanDescription(liveSnapshot, livePlan)
+              ? liveSnapshot.canPurchase === false && liveSnapshot.fundedBy
+                ? `Credits are provided by ${liveSnapshot.fundedBy}. Ask your organisation admin for more.`
+                : okvevoPlanDescription(liveSnapshot, livePlan)
               : billingState === 'error'
                 ? 'Open the portal to manage your plan.'
                 : 'Plan details appear once billing is live.'
@@ -295,6 +396,18 @@ function OkvevoAccountChrome() {
         <>
           <OkvevoUsageRow label="Plan remaining" pct={liveSnapshot.remainingPct} />
           <OkvevoUsageRow label="Additional remaining" pct={liveSnapshot.additionalPct} />
+          {liveSnapshot.sponsoredPct > 0 ? (
+            <OkvevoUsageRow
+              label={liveSnapshot.fundedBy ? `From ${liveSnapshot.fundedBy}` : 'From super-organisation'}
+              pct={liveSnapshot.sponsoredPct}
+            />
+          ) : null}
+          {liveSnapshot.additionalNextExpiry ? (
+            <ListRow
+              description={`Additional credits expire ${fmtDate.format(liveSnapshot.additionalNextExpiry)}`}
+              title="Additional credit expiry"
+            />
+          ) : null}
         </>
       ) : null}
     </SettingsSection>
@@ -582,13 +695,25 @@ function UsageBar({ bar, fallbackLabel }: { bar?: BillingUsageRowView['bar']; fa
   // Plain shared primitive — no bespoke track chrome. Only the fill tone carries
   // billing meaning: destructive when over-limit, green for healthy remaining
   // credits, muted otherwise. Color rides the sanctioned `fillClassName` override.
-  const isOk = resolvedBar.state === 'ok' && (resolvedBar.tone === 'subscription' || resolvedBar.tone === 'topup')
+  // Window gauges add the picker's middle rung: yellow once more than half is used.
+  const isOk =
+    resolvedBar.state === 'ok' &&
+    (resolvedBar.tone === 'subscription' || resolvedBar.tone === 'topup' || resolvedBar.tone === 'window')
+
+  const fillClassName =
+    resolvedBar.state === 'danger'
+      ? undefined
+      : resolvedBar.state === 'warn'
+        ? 'bg-(--ui-yellow)'
+        : isOk
+          ? 'bg-(--ui-green)'
+          : 'bg-muted-foreground/45'
 
   return (
     <Progress
       aria-label={resolvedBar.label}
       destructive={resolvedBar.state === 'danger'}
-      fillClassName={resolvedBar.state === 'danger' ? undefined : isOk ? 'bg-(--ui-green)' : 'bg-muted-foreground/45'}
+      fillClassName={fillClassName}
       fillStyle={{ minWidth: resolvedBar.value > 0 ? 4 : undefined }}
       size="lg"
       value={resolvedBar.value}
@@ -614,7 +739,11 @@ function UsageRow({ row }: { row: BillingUsageRowView }) {
         <div
           className={cn(
             'min-w-0 whitespace-nowrap text-[length:var(--conversation-text-font-size)] font-medium tabular-nums @2xl:w-[220px] @2xl:flex-none @2xl:text-right',
-            row.bar?.state === 'danger' ? 'text-destructive' : 'text-foreground'
+            row.bar?.state === 'danger'
+              ? 'text-destructive'
+              : row.bar?.state === 'warn'
+                ? 'text-(--ui-yellow)'
+                : 'text-foreground'
           )}
         >
           {row.value}
@@ -796,7 +925,7 @@ function BillingSettingsContent({
         </SettingsSection>
       )}
 
-      {(paymentRow || accountRows.length > 0) && (
+      {(paymentRow || accountRows.length > 0 || billing?.keep_going_on_credits != null) && (
         <SettingsSection
           aside={paymentRow ? <PaymentMethodAside row={paymentRow} /> : undefined}
           icon={CreditCard}
@@ -805,11 +934,13 @@ function BillingSettingsContent({
           {accountRows.map(row => (
             <AccountRow billing={billing} key={row.id} row={row} />
           ))}
+          {/* Window plans only (null for other plans and non-admins). */}
+          {billing?.keep_going_on_credits != null && <KeepGoingOnCreditsRow enabled={billing.keep_going_on_credits} />}
         </SettingsSection>
       )}
 
       {view.usageRows.length > 0 && (
-        <SettingsSection icon={BarChart3} title={b.sections.usage}>
+        <SettingsSection icon={BarChart3} meta={view.usagePlanName} title={b.sections.usage}>
           <div className="@container">
             {view.usageRows.map(row => (
               <UsageRow key={row.id} row={row} />
@@ -857,16 +988,26 @@ export function BillingSettings() {
   // Public OkVevo: OkVevo listener only. Hermes/Nous billing stays on the internal channel.
   if (!isByokChromeVisible()) {
     return (
-      <SettingsContent>
-        <BillingHeader />
-        <OkvevoAccountChrome />
-      </SettingsContent>
+      <div data-slot="settings-billing">
+        <SettingsContent>
+          <BillingHeader />
+          <OkvevoAccountChrome />
+        </SettingsContent>
+      </div>
     )
   }
 
   if (import.meta.env.DEV) {
-    return <BillingSettingsWithDevFixtures />
+    return (
+      <div data-slot="settings-billing">
+        <BillingSettingsWithDevFixtures />
+      </div>
+    )
   }
 
-  return <BillingSettingsContent />
+  return (
+    <div data-slot="settings-billing">
+      <BillingSettingsContent />
+    </div>
+  )
 }

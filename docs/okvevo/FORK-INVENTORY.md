@@ -1,7 +1,7 @@
 # FORK-INVENTORY — every OkVevo change vs upstream, classified
 
 Generated 2026-10-22 during the upstream reset ([plan](../../.cursor/plans/okvevo-upstream-reset.plan.md)).
-Upstream merge target: **`v0.22.4`** (latest stable release tag).
+Upstream merge target: **`v0.23.0`** (latest stable release tag; synced 2026-11-09 from `v0.22.4`).
 Comparator for this inventory: **`v2026.8.31`** — the upstream tag with the smallest diff to `okvevo/staging` (2,806 files; the repo history is a 48-commit grafted snapshot, so commits alone under-count fork edits; amendment 1).
 
 In plain words: this file lists everything our product changed relative to the open-source Hermes Agent, and what happens to each change in the reset — kept in our own files, re-applied to the desktop app, patched into upstream with justification, or dropped so the upstream release wins.
@@ -17,7 +17,7 @@ Evidence: the 48 repo commits + marker scan (`okvevo|NIA_|drama|…`) across cor
 | G3 | Credits + user-facing error mapping | `agent/user_facing_errors.py`, `agent/user_facing_brand.py` + tests | KEEP-PLUGIN → error mapping inside `plugins/okvevo*`; concealment parts dropped |
 | G4 | Image / video / TTS via portal Fal (incl. GPT Image 2, wan-3.0, seedance pins) | patches in `plugins/image_gen/openai*`, `plugins/video_gen/fal`, `tools/fal_common.py`, `tools/image_generation_tool.py`, `tools/video_generation_tool.py`, `tools/tts_tool.py`, `agent/image_gen_provider.py`, `agent/image_routing.py`, `agent/provider_media.py` | KEEP-PLUGIN → image/video providers registered from `plugins/okvevo/` via upstream registries |
 | G5 | Web search via portal gateway | patch in `plugins/web/tavily/provider.py` (tavily itself exists upstream at v0.22.4) | KEEP-PLUGIN → OkVevo web provider in `plugins/okvevo/` |
-| G6 | Short-drama pipeline (portal Fal adapter, quote fail-closed, voice clone, schemas) | `okvevo/drama_fal_adapter.py`, `okvevo/fal-schemas/*`, `okvevo/drama-cards.json`, `okvevo/media-catalog.json`, 31 fork-only `skills/creative/*` dirs | KEEP-OWNED (`okvevo/`) + KEEP-SKILL (relocate skills to `okvevo/skills/creative/`, load via upstream `skills.external_dirs`) |
+| G6 | Short-drama pipeline | Desktop skill folders, `okvevo/fal-schemas/*`, and `okvevo/drama-cards.json` removed 2026-11-26 (`fd37346e39`). `okvevo/media-catalog.json` stays. Portal drama route and rate-card audio stay in OkVevo-Web. | DROPPED from the desktop pack. No runtime importer remained outside the skill. |
 | G7 | Generated-media durability / output_dir honoring (PRs #57–#58) | `agent/nia_generated_media.py`, `tools/media_catalog.py`, `scripts/check_media_catalog.py` | CHECK: upstream v0.22.4 has `tests/agent/test_generated_media_durable.py` — compare; port only the residual not covered upstream |
 | G8 | manage_bot + bots/group UX deltas | `tools/manage_bot_tool.py` delta, `tui_gateway/methods_bot_relay.py`, group member picker (#46) | manage_bot exists upstream (fork delta = OkVevo copy) → re-express or drop; #46 see G11 |
 | G9 | Brand overlay (icons, locale catalogs at pack time) | `brand/**`, `scripts/overlay-brand-assets.mjs(+test)`, `apps/desktop/scripts/prepare-app-icon.mjs` | KEEP-OWNED + KEEP-UI; move `scripts/overlay-brand-assets.*` under `apps/desktop/scripts/` (upstream-owned `scripts/` must stay clean) |
@@ -28,13 +28,16 @@ Evidence: the 48 repo commits + marker scan (`okvevo|NIA_|drama|…`) across cor
 | G14 | Bootstrap/install pointing at our repo | `apps/bootstrap-installer/src-tauri/src/install_script.rs`, `apps/desktop/electron/bootstrap-runner.ts`, `scripts/install.sh` / `install.ps1` deltas | RESOLVED 2026-10-22: upstream `install.sh` line 23 / `install.ps1` line 80 accept `HERMES_REPO_URL` (re-runs included) → scripts reset clean; desktop (KEEP-UI) passes our repo URL + the build-time commit SHA (amendment 13). Installer Rust patch only if we ship the Tauri bootstrap-installer — decide in commit 3 |
 | G15 | Fork tests for kept features | `tests/**` A-status subset | Move the ones covering kept features into `plugins/okvevo/tests` or `okvevo/tests`; the rest DROP-RESET |
 
-## KEEP-PATCH ledger (hard cap 3 — final list lives in PATCHES.md)
+## KEEP-PATCH ledger (final list lives in PATCHES.md)
 
-1. `apps/bootstrap-installer/src-tauri/src/install_script.rs` — clone our repo at the build-time-pinned commit SHA. Upstream hard-codes `NousResearch/hermes-agent` with only a dev-env override. **Only needed if we ship the Tauri bootstrap-installer** (the Electron DMG path uses `bootstrap-runner.ts` + `HERMES_REPO_URL`, both ours/UI). Decide in commit 3.
-2. — (eliminated: G13 redaction ports via upstream plugin hooks)
-3. — (eliminated: G14 install scripts honor `HERMES_REPO_URL`)
+Upstream files this PR still changes, outside the desktop UI list:
 
-Anything beyond cap 3 → stop and ask Karan (plan stop condition).
+1. `lefthook.yml` — extends the OkVevo hook file
+2. `agent/auxiliary_client.py` — portal org header survives the async client rebuild
+3. `.gitignore` — ignores `.cursor/coordination/`
+4. `docs/fork-deltas/portal-gateway-billing.md` — sponsored billing row
+
+`pm/`, `scripts/bundles/native.py`, `scripts/bundles/payload.py`, and `.github/workflows/ci.yaml` match staging. Quit and update call `apps/desktop/electron/okvevo-gateway-lifecycle.ts`. `main.ts` only calls that module.
 ## Full classification (generated 2026-10-22)
 
 Comparator: `git diff v2026.8.31 okvevo/staging` — the upstream tag with the smallest diff to the product branch (2,806 files; scan: v2026.8.16→v0.22.4, minimum at v2026.8.31).
@@ -56,8 +59,8 @@ Status: A = only in fork, M = modified vs comparator, D = only in comparator.
 
 | S | Path | Why |
 |---|---|---|
-| A | `.cursor/rules/nia-fork-deltas.mdc` | OkVevo-owned path; survives merge |
-| A | `.cursor/rules/okvevo-nia-remote.mdc` | OkVevo-owned path; survives merge |
+| A | `.cursor/rules/okvevo-fork-deltas.mdc` | OkVevo-owned path; survives merge |
+| A | `.cursor/rules/okvevo-remote.mdc` | OkVevo-owned path; survives merge |
 | A | `ENVIRONMENT.md` | OkVevo-owned path; survives merge |
 | A | `PRE-LIVE-BACKLOG.md` | OkVevo-owned path; survives merge |
 | A | `brand/assets/apps/bootstrap-installer/src-tauri/icons/128x128.png` | OkVevo-owned path; survives merge |
@@ -68,51 +71,10 @@ Status: A = only in fork, M = modified vs comparator, D = only in comparator.
 | A | `brand/assets/apps/desktop/assets/icon.icns` | OkVevo-owned path; survives merge |
 | A | `brand/assets/apps/desktop/assets/icon.ico` | OkVevo-owned path; survives merge |
 | A | `brand/assets/apps/desktop/assets/icon.png` | OkVevo-owned path; survives merge |
-| A | `brand/locales/af.overlay.json` | OkVevo-owned path; survives merge |
-| A | `brand/locales/ar.overlay.json` | OkVevo-owned path; survives merge |
-| A | `brand/locales/de.overlay.json` | OkVevo-owned path; survives merge |
-| A | `brand/locales/desktop/ar.ts` | OkVevo-owned path; survives merge |
-| A | `brand/locales/desktop/en.ts` | OkVevo-owned path; survives merge |
-| A | `brand/locales/desktop/ja.ts` | OkVevo-owned path; survives merge |
-| A | `brand/locales/desktop/zh-hant.ts` | OkVevo-owned path; survives merge |
-| A | `brand/locales/desktop/zh.ts` | OkVevo-owned path; survives merge |
-| A | `brand/locales/en.overlay.json` | OkVevo-owned path; survives merge |
-| A | `brand/locales/es.overlay.json` | OkVevo-owned path; survives merge |
-| A | `brand/locales/fr.overlay.json` | OkVevo-owned path; survives merge |
-| A | `brand/locales/ga.overlay.json` | OkVevo-owned path; survives merge |
-| A | `brand/locales/hu.overlay.json` | OkVevo-owned path; survives merge |
-| A | `brand/locales/it.overlay.json` | OkVevo-owned path; survives merge |
-| A | `brand/locales/ja.overlay.json` | OkVevo-owned path; survives merge |
-| A | `brand/locales/ko.overlay.json` | OkVevo-owned path; survives merge |
-| A | `brand/locales/pt.overlay.json` | OkVevo-owned path; survives merge |
-| A | `brand/locales/ru.overlay.json` | OkVevo-owned path; survives merge |
-| A | `brand/locales/tr.overlay.json` | OkVevo-owned path; survives merge |
-| A | `brand/locales/uk.overlay.json` | OkVevo-owned path; survives merge |
-| A | `brand/locales/zh-hant.overlay.json` | OkVevo-owned path; survives merge |
-| A | `brand/locales/zh.overlay.json` | OkVevo-owned path; survives merge |
 | A | `brand/nia.json` | OkVevo-owned path; survives merge |
-| A | `okvevo/drama-cards.json` | OkVevo-owned path; survives merge |
-| A | `okvevo/drama_fal_adapter.py` | OkVevo-owned path; survives merge |
-| A | `okvevo/fal-schemas/alibaba__wan-3.0-prime__image-to-video.json` | OkVevo-owned path; survives merge |
-| A | `okvevo/fal-schemas/alibaba__wan-3.0-prime__reference-to-video.json` | OkVevo-owned path; survives merge |
-| A | `okvevo/fal-schemas/alibaba__wan-3.0-prime__text-to-video.json` | OkVevo-owned path; survives merge |
-| A | `okvevo/fal-schemas/bytedance__seedance-2.0__image-to-video.json` | OkVevo-owned path; survives merge |
-| A | `okvevo/fal-schemas/bytedance__seedance-2.0__reference-to-video.json` | OkVevo-owned path; survives merge |
-| A | `okvevo/fal-schemas/bytedance__seedance-2.0__text-to-video.json` | OkVevo-owned path; survives merge |
-| A | `okvevo/fal-schemas/bytedance__seedance-2.5__image-to-video.json` | OkVevo-owned path; survives merge |
-| A | `okvevo/fal-schemas/bytedance__seedance-2.5__reference-to-video.json` | OkVevo-owned path; survives merge |
-| A | `okvevo/fal-schemas/bytedance__seedance-2.5__text-to-video.json` | OkVevo-owned path; survives merge |
-| A | `okvevo/fal-schemas/fal-ai__minimax__speech-02-hd.json` | OkVevo-owned path; survives merge |
-| A | `okvevo/fal-schemas/fal-ai__minimax__voice-clone.json` | OkVevo-owned path; survives merge |
-| A | `okvevo/fal-schemas/minimax__h3-max__image-to-video.json` | OkVevo-owned path; survives merge |
-| A | `okvevo/fal-schemas/minimax__h3-max__reference-to-video.json` | OkVevo-owned path; survives merge |
-| A | `okvevo/fal-schemas/minimax__h3-max__text-to-video.json` | OkVevo-owned path; survives merge |
-| A | `okvevo/fal-schemas/minimax__music-3.json` | OkVevo-owned path; survives merge |
-| A | `okvevo/fal-schemas/openai__gpt-image-2.json` | OkVevo-owned path; survives merge |
-| A | `okvevo/fal-schemas/openai__gpt-image-2__edit.json` | OkVevo-owned path; survives merge |
 | A | `okvevo/media-catalog.json` | OkVevo-owned path; survives merge |
 
-### KEEP-SKILL (1145 files)
+### KEEP-SKILL (1145 files as of 2026-10-22; short-drama groups removed 2026-11-26)
 
 Grouped (path, status, count):
 
@@ -124,25 +86,14 @@ Grouped (path, status, count):
 | `skills/creative/hyperframes-animation` | A | 108 |
 | `skills/creative/hyperframes-creative` | A | 78 |
 | `skills/creative/remotion-to-hyperframes` | A | 70 |
-| `skills/creative/short-drama-develop` | A | 37 |
-| `skills/creative/short-drama` | A | 35 |
 | `skills/creative/pr-to-video` | A | 30 |
-| `skills/creative/short-drama-edit` | A | 30 |
 | `skills/creative/product-launch-video` | A | 29 |
 | `skills/creative/talking-head-recut` | A | 28 |
-| `skills/creative/short-drama-video-prompts` | A | 27 |
 | `skills/creative/faceless-explainer` | A | 24 |
-| `skills/creative/short-drama-storyboard` | A | 24 |
 | `skills/creative/motion-graphics` | A | 23 |
-| `skills/creative/short-drama-assets` | A | 22 |
 | `skills/creative/hyperframes-core` | A | 20 |
-| `skills/creative/short-drama-write` | A | 20 |
-| `skills/creative/short-drama-image-prompts` | A | 19 |
 | `skills/creative/hyperframes` | A | 17 |
-| `skills/creative/short-drama-review` | A | 17 |
-| `skills/creative/short-drama-produce` | A | 14 |
 | `skills/creative/hyperframes-cli` | A | 11 |
-| `skills/creative/short-drama-novel-analyze` | A | 11 |
 | `skills/creative/hyperframes-registry` | A | 10 |
 | `skills/creative/hyperframes-audio` | A | 7 |
 | `skills/creative/general-video` | A | 4 |
@@ -257,6 +208,7 @@ Grouped (path, status, count):
 | A | `apps/desktop/scripts/run-internal-builder.mjs` | OkVevo desktop delta; re-apply on upstream desktop (commit 3) |
 | M | `apps/desktop/scripts/set-exe-identity.mjs` | OkVevo desktop delta; re-apply on upstream desktop (commit 3) |
 | A | `apps/desktop/scripts/sign-windows.mjs` | OkVevo desktop delta; re-apply on upstream desktop (commit 3) |
+| A | `apps/desktop/scripts/smoke-release-feed.mjs` | OkVevo desktop delta; re-apply on upstream desktop (commit 3). Restored in PR 1.5 |
 | A | `apps/desktop/scripts/smoke-release-feed.test.mjs` | OkVevo desktop delta; re-apply on upstream desktop (commit 3) |
 | M | `apps/desktop/scripts/test-desktop.mjs` | OkVevo desktop delta; re-apply on upstream desktop (commit 3) |
 | A | `apps/desktop/scripts/write-okvevo-pack-env.mjs` | OkVevo desktop delta; re-apply on upstream desktop (commit 3) |
@@ -320,7 +272,7 @@ Grouped (path, status, count):
 | A | `apps/desktop/src/lib/okvevo-billing-listener.selfcheck.ts` | OkVevo desktop delta; re-apply on upstream desktop (commit 3) |
 | A | `apps/desktop/src/lib/okvevo-billing-listener.test.ts` | OkVevo desktop delta; re-apply on upstream desktop (commit 3) |
 | A | `apps/desktop/src/lib/okvevo-billing-listener.ts` | OkVevo desktop delta; re-apply on upstream desktop (commit 3) |
-| A | `apps/desktop/src/lib/okvevo-firebase.ts` | OkVevo desktop delta; re-apply on upstream desktop (commit 3) |
+| A | `apps/desktop/src/lib/okvevo-billing-listener.ts` (HTTP summary; no Firebase client) | OkVevo desktop delta; re-apply on upstream desktop |
 | A | `apps/desktop/src/lib/provider-branding.test.ts` | OkVevo desktop delta; re-apply on upstream desktop (commit 3) |
 | A | `apps/desktop/src/lib/provider-branding.ts` | OkVevo desktop delta; re-apply on upstream desktop (commit 3) |
 | A | `apps/desktop/src/lib/user-facing-error.ts` | OkVevo desktop delta; re-apply on upstream desktop (commit 3) |
@@ -733,14 +685,14 @@ Every model-facing identity string at the tag, and how it resolves — zero core
 
 | Surface | Where | Resolution |
 |---|---|---|
-| `SOUL.md` seeded to users (`DEFAULT_SOUL_MD`) | `hermes_cli/default_soul.py`, seeded by `hermes_cli/config.py::_ensure_default_soul_md` + `hermes_cli/profiles_initialization.py` | `scripts/okvevo/make_soul.py` generates the OkVevo SOUL (identity phrases only, fail-closed); desktop writes it before first backend boot and the config migration upgrades any SOUL.md that byte-matches the upstream/Nia default (root + every `~/.hermes/profiles/*`) |
+| `SOUL.md` seeded to users (`DEFAULT_SOUL_MD`) | `hermes_cli/default_soul.py`, seeded by `hermes_cli/config.py::_ensure_default_soul_md` + `hermes_cli/profiles_initialization.py` | `scripts/okvevo/make_soul.py` and the desktop's `makeOkvevoSoul` generate the OkVevo SOUL from `okvevo/config/identity.json` (identity phrases only, fail-closed: `Hermes Agent` → `OkVevo agent`, `built by Nous Research` → `made by OkVevo`). Desktop writes it before first backend boot and the config migration upgrades any SOUL.md that matches the upstream SOUL or a SOUL an earlier OkVevo build wrote (`legacyReplacementSets` + `legacySouls` in `identity.json`: the `built by OkVevo` output and the Nia personality paragraph) — root + every `~/.hermes/profiles/*`, backup `SOUL.md.okvevo-migrate.bak`; any other text is kept. **Changed 2026-11-05 (PR 1.4)** |
 | `DEFAULT_AGENT_IDENTITY` fallback | `agent/prompt_builder.py:159`; used by `agent/system_prompt.py::_identity_parts`, codex transports | Fires only for soul-skipping internal sessions (curator, `ignore_rules` managed workers, gateway platforms that opt into `skip_context_files`, codex instructions fallback). Internal-only; accepted residual, tested in `plugins/okvevo/tests/test_identity.py::test_internal_fallback_is_upstream_default` |
-| `HERMES_AGENT_HELP_GUIDANCE(_NO_SKILLS)` — "You run on Hermes Agent (by Nous Research)… docs" | `agent/prompt_builder.py:170/182`, injected in every session's stable parts | **Changed 2026-11-03 (PR 1.3):** bots repeated this verbatim when asked who made the app — user-visible misattribution, not engine attribution. Replaced by the `identity_guidance` workaround (`plugins/okvevo/identity.py`, applied at plugin `register()`; toggle in `okvevo-defaults.yaml`). Accepted residuals: internal `DEFAULT_AGENT_IDENTITY` fallback (row above) and upstream platform hints (next row) |
+| `HERMES_AGENT_HELP_GUIDANCE(_NO_SKILLS)` — "You run on Hermes Agent (by Nous Research)… docs" | `agent/prompt_builder.py:170/182`, injected in every session's stable parts | **Changed 2026-11-03 (PR 1.3):** bots repeated this verbatim when asked who made the app — user-visible misattribution, not engine attribution. Replaced by the `identity_guidance` workaround (`plugins/okvevo/identity.py`, applied at plugin `register()`; toggle in `okvevo-defaults.yaml`). **Changed 2026-11-05 (PR 1.4):** the wording is composed from `okvevo/config/identity.json` and says "You are OkVevo agent, made by OkVevo." — it no longer names Nia (the PR 1.3 text did, and bots answered "I'm Nia"). Accepted residuals: internal `DEFAULT_AGENT_IDENTITY` fallback (row above) and upstream platform hints (next row) |
 | Desktop/TUI platform hints — "Hermes desktop app", "Hermes terminal UI" | `agent/prompt_builder.py:691/700` | Upstream hook `agent.platform_hints.<platform>.replace` (`agent/agent_init.py:1440`, `agent/system_prompt.py::_resolve_platform_hint`); commit-3 config migration sets `agent.platform_hints.desktop.replace` with OkVevo wording |
 | Curator / MoA / compaction / ACP "Hermes" mentions | `agent/curator.py:291`, `agent/moa_loop.py`, `agent/compaction_events.py`, `agent/copilot_acp_client.py:49` | Internal machinery prompts, not user-persona surfaces. Accepted |
-| Default bot name on Bots screen | desktop renderer | Commit 3: default agent/bot = "OkVevo agent"; bots created in the app get the generated SOUL |
+| Default bot name on Bots screen | desktop renderer | Commit 3: default agent/bot = "OkVevo agent"; bots created in the app get the generated SOUL. Since PR 1.4 the label fallbacks (`labels.ts`, `group-chat.ts`) read `__OKVEVO_AGENT_NAME__`, a Vite define from `identity.json` |
 
-Prompt-assembly tests: `plugins/okvevo/tests/test_identity.py` (default bot, new bot profile, subagent → "You are OkVevo agent, built by OkVevo."; reverse-swap restores upstream SOUL byte-for-byte; `is_legacy_template_soul` must not match the generated soul so upstream's scaffold upgrade can never overwrite it).
+Prompt-assembly tests: `plugins/okvevo/tests/test_identity.py` (default bot, new bot profile, subagent → "You are OkVevo agent, made by OkVevo."; full stable prompt for the main chat, default bot, new bot and a migrated old bot contains no "Nia", "You are Hermes Agent", "You run on Hermes" or "Nous Research"; reverse-swap restores upstream SOUL byte-for-byte; `is_legacy_template_soul` must not match the generated soul so upstream's scaffold upgrade can never overwrite it). `apps/desktop/electron/okvevo-config-migration.test.ts` locks `makeOkvevoSoul` to `make_soul.py` byte-for-byte and covers the legacy rewrite + custom-SOUL keep. `scripts/okvevo/check_branding.py` fails on a "Nia" word in desktop string literals (outside `src/i18n/`) and in the composed guidance / generated SOUL.
 
 ## Pre-existing test failures on clean v0.22.4 (not caused by this fork)
 

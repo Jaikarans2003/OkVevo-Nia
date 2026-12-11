@@ -19,7 +19,7 @@
  * composes no CLI handoff and delivers nothing itself.
  */
 
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { RosterRow } from './types'
 
@@ -256,7 +256,7 @@ describe('@-mention completions', () => {
     expect(provide('').map(item => item.insert)).toContain('@default-vera')
   })
 
-  it('surfaces default as @hermes and prefix-filters on the handle', async () => {
+  it('surfaces default as @okvevo and prefix-filters on the handle', async () => {
     const { provide } = await contributions({
       focused: 'researcher',
       profiles: [
@@ -266,7 +266,7 @@ describe('@-mention completions', () => {
       ]
     })
 
-    expect(provide('').map(item => item.insert)).toEqual(expect.arrayContaining(['@hermes', '@writer-homelab']))
+    expect(provide('').map(item => item.insert)).toEqual(expect.arrayContaining(['@okvevo', '@writer-homelab']))
     expect(provide('wri').map(item => item.insert)).toEqual(['@writer-homelab'])
   })
 
@@ -285,18 +285,48 @@ describe('@-mention completions', () => {
     expect(inserts).not.toContain('@renametest')
   })
 
-  it('yields nothing, and never throws, on a cold roster cache', async () => {
-    const { provide } = await contributions({ profiles: [] })
+  it('claims @okvevo on a cold empty roster cache', async () => {
+    const { provide } = await contributions({ focused: 'researcher', profiles: [] })
 
-    expect(provide('')).toEqual([])
+    expect(provide('')).toEqual([
+      {
+        insert: '@okvevo',
+        display: '@okvevo',
+        meta: 'OkVevo agent',
+        handles: ['@default', '@hermes', '@nia']
+      }
+    ])
+    expect(provide('ok')).toHaveLength(1)
+    expect(provide('zzz')).toEqual([])
   })
 
-  it('never offers the bot whose chat you are already in', async () => {
+  it('still claims @okvevo when focused on default with a cold roster', async () => {
+    const { provide } = await contributions({ focused: 'default', profiles: [] })
+
+    expect(provide('')).toEqual([
+      {
+        insert: '@okvevo',
+        display: '@okvevo',
+        meta: 'OkVevo agent',
+        handles: ['@default', '@hermes', '@nia']
+      }
+    ])
+  })
+
+  it('still claims @okvevo when focused on default with a live roster', async () => {
+    const { provide } = await contributions({ focused: 'default' })
+
+    const okvevo = provide('').find(item => item.insert === '@okvevo')
+    expect(okvevo?.meta).toBe('OkVevo agent')
+    expect(okvevo?.handles).toEqual(['@default', '@hermes', '@nia'])
+  })
+
+  it('never offers the non-default bot whose chat you are already in', async () => {
     const { provide } = await contributions()
 
-    // 'default' on the LIVE connection is the active bot; only the Vera twin
-    // is a real handoff target.
-    expect(provide('').map(item => item.insert)).toEqual(['@default-vera'])
+    // Default still claims @okvevo (display alias); only the Vera twin is an
+    // extra handoff target. Self-focused non-default bots stay hidden.
+    expect(provide('').map(item => item.insert)).toEqual(['@okvevo', '@default-vera'])
   })
 
   it('narrows on the typed prefix and labels the source device', async () => {
@@ -308,7 +338,7 @@ describe('@-mention completions', () => {
 
   /** Local default plus two remote defaults, each titled on its own host
    *  (#103731). Order-flipped so a Map-last-wins slip in the resolver or the
-   *  picker would surface as a retargeted local @hermes. */
+   *  picker would surface as a retargeted local @okvevo. */
   const REMOTE_DEFAULTS: Array<Record<string, unknown>> = [
     {
       connectionId: 'vps',
@@ -337,24 +367,24 @@ describe('@-mention completions', () => {
       profiles: [...REMOTE_DEFAULTS].reverse().concat([{ name: 'researcher' }, { name: 'default' }])
     }
   ])(
-    'lists titled remote defaults under their slug, qualified on collision, and keeps @hermes local ($label)',
+    'lists titled remote defaults under their slug, qualified on collision, and keeps @okvevo local ($label)',
     async ({ profiles }) => {
       const { handler, provide } = await contributions({ focused: 'researcher', profiles })
       const inserts = provide('').map(item => item.insert)
 
       // Both remote defaults tag as "CoS Bot" — the bare slug names neither, so
-      // the picker pins each to its connection; the local default stays @hermes.
-      expect(inserts).toEqual(expect.arrayContaining(['@hermes', '@cos-bot@vps', '@cos-bot@wsl']))
+      // the picker pins each to its connection; the local default stays @okvevo.
+      expect(inserts).toEqual(expect.arrayContaining(['@okvevo', '@cos-bot@vps', '@cos-bot@wsl']))
       expect(inserts).not.toContain('@cos-bot')
-      expect(inserts.filter(insert => insert === '@hermes')).toHaveLength(1)
+      expect(inserts.filter(insert => insert === '@okvevo')).toHaveLength(1)
 
       const qualified = await handler({ text: 'ask @cos-bot@wsl for the plan' })
       expect(qualified.text).toMatch(/message_agent target: "default@wsl"/)
       expect(qualified.text).not.toMatch(/default@vps/)
 
-      // A bare @hermes is this machine's default in either roster order.
-      const local = await handler({ text: '@hermes summarize' })
-      expect(local.text).toMatch(/@hermes = agent profile "default"/)
+      // A bare @okvevo is this machine's default in either roster order.
+      const local = await handler({ text: '@okvevo summarize' })
+      expect(local.text).toMatch(/@okvevo = agent profile "default"/)
       expect(local.text).not.toMatch(/message_agent target: "default@/)
     }
   )
@@ -386,6 +416,16 @@ describe('@-mention completions', () => {
 
     expect(john?.handles).toEqual(['@john-2'])
     expect(eva?.handles).toEqual(['@eva-2'])
+  })
+
+  it('claims gateway twins for the local default so @okvevo is the only row', async () => {
+    const { provide } = await contributions({
+      focused: 'researcher',
+      profiles: [{ name: 'default' }, { name: 'researcher' }]
+    })
+
+    const okvevo = provide('').find(item => item.insert === '@okvevo')
+    expect(okvevo?.handles).toEqual(['@default', '@hermes', '@nia'])
   })
 
   it('claims its own text when a bot tags as its raw profile name', async () => {
@@ -537,5 +577,50 @@ describe('the mention middleware', () => {
     const untouched = 'mail user@example.com and ping @nosuchbot'
 
     expect((await handler({ text: untouched })).text).toBe(untouched)
+  })
+})
+
+describe('the local default when a real hermes profile exists', () => {
+  const RAW = ['default', 'hermes', 'researcher'].map(name => ({
+    connectionId: 'local',
+    connectionKind: 'local',
+    connectionLabel: 'This device',
+    name
+  }))
+
+  afterEach(() => {
+    hostMock.request.mockImplementation(async () => ({}))
+  })
+
+  it.each([
+    ['a warm roster cache', 'warm'],
+    ['a cold cache primed from the raw backend rows', 'cold']
+  ])('hands the agent a target that reaches the profile the user tagged (%s)', async (_label, cache) => {
+    if (cache === 'cold') {
+      // What the backend's profiles.list and Electron's union roster report: raw names, bare handles.
+      hostMock.request.mockImplementation(async () => ({ profiles: RAW }))
+      hostMock.agents.mockResolvedValueOnce({
+        agents: RAW.map(({ name, ...row }) => ({ ...row, handle: name, profile: name, targetProfile: name })),
+        sources: [{ connectionId: 'local', kind: 'local' }]
+      })
+    }
+
+    const { claimDefaultHandles } = await import('./data')
+
+    const { handler } = await contributions({
+      focused: 'researcher',
+      profiles: cache === 'warm' ? (claimDefaultHandles(RAW as RosterRow[]) as never) : null
+    })
+
+    const toDefault = (await handler({ text: 'please ask @default to review' })).text
+    const toHermes = (await handler({ text: 'please ask @hermes to review' })).text
+
+    // Display alias is @okvevo; protocol target stays "default" when a real
+    // hermes profile holds @hermes (message_agent must never get "hermes" for default).
+    expect(toDefault).toMatch(/@okvevo = agent profile "default"/)
+    expect(toDefault).toMatch(/message_agent target: "default"/)
+    expect(toDefault).not.toMatch(/message_agent target: "hermes"/)
+    expect(toHermes).toMatch(/@hermes = agent profile "hermes"/)
+    expect(toHermes).not.toMatch(/agent profile "default"/)
   })
 })

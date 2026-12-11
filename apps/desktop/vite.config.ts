@@ -1,7 +1,8 @@
 import babel from '@rolldown/plugin-babel'
 import react, { reactCompilerPreset } from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
 import { load as parseYaml } from 'js-yaml'
+import { defineConfig } from 'vite'
+
 import { resolveBuildChannel } from './scripts/resolve-build-channel.mjs'
 
 /** React Compiler preset scoped to modules that can actually contain
@@ -20,7 +21,10 @@ function compilerPreset() {
  *  lockfile and this config (the preset and its filter) pin the toolchain it keys on. The
  *  cache lives under node_modules: ignored, and outside every freshness hash. */
 async function cachedCompilerPass(command: string) {
-  return withCompilerCache(await babel({ presets: [compilerPreset()] }), {
+  // Babel resolves the compiler preset's plugin from its cwd. Pin it here: the
+  // Webapp build runs Vite from the checkout root, which a fresh clone leaves
+  // without node_modules (its dependencies live in the private workspace).
+  return withCompilerCache(await babel({ cwd: __dirname, presets: [compilerPreset()] }), {
     command,
     cacheRoot: path.join(__dirname, 'node_modules/.cache/hermes-react-compiler'),
     base: __dirname,
@@ -36,6 +40,7 @@ import { fileURLToPath } from 'url'
 import tailwindcss from '@tailwindcss/vite'
 
 import { withCompilerCache } from './scripts/compiler-cache.mjs'
+import { okvevoOverridesPlugin } from './scripts/okvevo-overrides-plugin.mjs'
 
 // The runner loads this as ESM without the default bundler's CJS globals.
 const __dirname: string = path.dirname(fileURLToPath(import.meta.url))
@@ -143,13 +148,21 @@ function okvevoWorkarounds(): Record<string, boolean> {
   return defaults?.okvevo?.workarounds ?? {}
 }
 
+/** `agentName` from okvevo/config/identity.json, the one place the agent's name lives. */
+function okvevoAgentName(): string {
+  const text = fs.readFileSync(path.resolve(__dirname, '../../okvevo/config/identity.json'), 'utf8')
+
+  return (JSON.parse(text) as { agentName: string }).agentName
+}
+
 export default defineConfig(({ command }) => ({
   base: './',
   define: {
     __OKVEVO_BUILD_CHANNEL__: JSON.stringify(resolveBuildChannel({ isDev: command === 'serve' })),
-    __OKVEVO_WORKAROUNDS__: JSON.stringify(okvevoWorkarounds())
+    __OKVEVO_WORKAROUNDS__: JSON.stringify(okvevoWorkarounds()),
+    __OKVEVO_AGENT_NAME__: JSON.stringify(okvevoAgentName())
   },
-  plugins: [react(), cachedCompilerPass(command), tailwindcss(), emojibaseAssets()],
+  plugins: [okvevoOverridesPlugin(), react(), cachedCompilerPass(command), tailwindcss(), emojibaseAssets()],
   css: {
     // Pin an explicit (empty) PostCSS config. Tailwind is handled entirely by
     // `@tailwindcss/vite`, so the renderer needs no PostCSS plugins — and
@@ -197,15 +210,13 @@ export default defineConfig(({ command }) => ({
             // heavy groups for the same boot-path reason.
             {
               name: 'vendor-util',
-              test: /node_modules[\\/](lodash-es|es-toolkit|uuid|dayjs|d3-array|d3-color|d3-force|d3-interpolate|d3-time[^\\/]*|dompurify|stylis)[\\/]/
+              test: /node_modules[\\/](lodash-es|es-toolkit|dayjs|d3-array|d3-color|d3-force|d3-interpolate|d3-time[^\\/]*|dompurify)[\\/]/
             },
             // One chunk per heavyweight, lazy-only library family.
             // @streamdown/code lives WITH shiki because it statically imports
-            // the full shiki bundle.
-            {
-              name: 'mermaid',
-              test: /node_modules[\\/](mermaid|cytoscape|dagre|khroma|elkjs|d3|d3-[^\\/]+|@mermaid-js)[\\/]/
-            },
+            // the full shiki bundle. Pele (mermaid fences) is deliberately not
+            // grouped: `pele/lazy` keeps each diagram type in its own small
+            // chunk, and a group would merge them back into one.
             {
               name: 'shiki',
               test: /node_modules[\\/](shiki|@shikijs|react-shiki|@streamdown[\\/]code|oniguruma-to-es|oniguruma-parser|regex(-[^\\/]+)?)[\\/]/
@@ -236,6 +247,8 @@ export default defineConfig(({ command }) => ({
     alias: {
       '@/debug/dev-only': debugEntry(command, process.env as Record<string, string>),
       '@': path.resolve(__dirname, './src'),
+      // Banned Lucide: only Puzzle was imported; shim re-exports Phosphor PuzzlePiece.
+      'lucide-react': path.resolve(__dirname, './src/okvevo/shims/lucide-react.ts'),
       '@hermes/plugin-sdk': path.resolve(__dirname, './src/sdk/index.ts'),
       '@hermes/shared/billing': path.resolve(__dirname, '../shared/src/billing-types.ts'),
       '@hermes/shared/color': path.resolve(__dirname, '../shared/src/color.ts'),

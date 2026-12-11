@@ -2,11 +2,12 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { TRANSLATIONS } from '@/i18n'
+import { WEBAPP_LAUNCH_REQUIRED } from '@/lib/browser-launch-session'
 import { $desktopBoot } from '@/store/boot'
 import { $notifications } from '@/store/notifications'
 import { $desktopOnboarding } from '@/store/onboarding'
 
-import { BootFailureOverlay } from './boot-failure-overlay'
+import { BootFailureOverlay, StartupOverlay } from './boot-failure-overlay'
 
 // Remote-backend users hit a hard boot failure that isn't OAuth reauth (token
 // auth, wrong URL, unreachable host). The recovery screen must let them fix the
@@ -290,6 +291,45 @@ describe('BootFailureOverlay', () => {
     }
   })
 
+  it('asks a signed-out Webapp tab to sign in instead of offering recovery for a working service', async () => {
+    const restore = stubDesktop({ mode: 'local' })
+    $desktopBoot.set({
+      error: WEBAPP_LAUNCH_REQUIRED,
+      fakeMode: false,
+      message: 'boot failed',
+      phase: 'renderer.error',
+      progress: 40,
+      running: false,
+      timestamp: Date.now(),
+      visible: true
+    })
+
+    try {
+      render(<StartupOverlay />)
+      expect(await screen.findByText(TRANSLATIONS.en.boot.failure.webappTitle)).toBeTruthy()
+      expect(screen.getByText(TRANSLATIONS.en.boot.failure.webappDescription)).toBeTruthy()
+      expect(screen.queryByText(TRANSLATIONS.en.boot.failure.title)).toBeNull()
+      expect(screen.queryByRole('button', { name: /retry/i })).toBeNull()
+      expect(screen.queryByRole('button', { name: /repair/i })).toBeNull()
+      expect(screen.queryByRole('button', { name: /logs/i })).toBeNull()
+      expect(screen.queryByRole('button', { name: /close/i })).toBeNull()
+    } finally {
+      restore()
+    }
+  })
+
+  it('shows the recovery steps for any other startup failure', async () => {
+    const restore = stubDesktop({ mode: 'local' })
+
+    try {
+      render(<StartupOverlay />)
+      expect(await screen.findByText(TRANSLATIONS.en.boot.failure.title)).toBeTruthy()
+      expect(screen.queryByText(TRANSLATIONS.en.boot.failure.webappTitle)).toBeNull()
+    } finally {
+      restore()
+    }
+  })
+
   it('hides the Nous Cloud recovery screen while OkVevo is local-only', async () => {
     const restore = stubDesktop(remoteToken)
     $desktopBoot.set({
@@ -310,7 +350,8 @@ describe('BootFailureOverlay', () => {
       expect(await screen.findByText(/OkVevo couldn't start/i)).toBeTruthy()
       expect(screen.queryByText(/OkVevo Cloud agent is down/i)).toBeNull()
       expect(screen.queryByRole('button', { name: /discord/i })).toBeNull()
-      expect(screen.getByText(/ares-3009\.agents\.nousresearch\.com/i)).toBeTruthy()
+      // displayText rewrites bare "Nous" → OkVevo; hostnames stay (display-text contract).
+      expect(screen.getByText(/OkVevo Cloud agent ares-3009\.agents\.nousresearch\.com/i)).toBeTruthy()
     } finally {
       restore()
     }
@@ -349,7 +390,7 @@ describe('BootFailureOverlay', () => {
 
       fireEvent.click(screen.getByRole('button', { name: /reinstall the app/i }))
       await waitFor(() =>
-        expect(openExternal).toHaveBeenCalledWith('https://hermes-agent.nousresearch.com/docs/user-guide/desktop')
+        expect(openExternal).toHaveBeenCalledWith('https://www.okvevo.com')
       )
     } finally {
       restore()

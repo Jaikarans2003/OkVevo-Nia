@@ -7,11 +7,12 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  host,
   SearchField,
   Tip
 } from '@hermes/plugin-sdk'
 
-import { seatableGroupBots, useGroupCapability } from './canonical-group-capabilities'
+import { connectionName, groupSelectionElsewhere, seatableGroupBots, useGroupCapability } from './canonical-group-capabilities'
 import { botSourceStatus } from './data'
 import type { useBots } from './i18n'
 import { setActivityToasts } from './roster-actions'
@@ -21,20 +22,35 @@ import type { RosterActivityFilter, RosterKindFilter, RosterRow } from './types'
 
 interface NewGroupChatItemProps {
   label: string
+  /** The dialog's "these bots all live on <connection>" note. */
+  elsewhereNote: (connection: string) => string
   onSelect: () => void
   roster: RosterRow[]
 }
 
 /** Mounted only while the menu is open, so the capability read happens on
- *  demand. Offered only when the dialog it opens can seat two bots: the same
- *  predicate the dialog's picker uses, or it opened to a dead Create button. */
-function NewGroupChatItem({ label, onSelect, roster }: NewGroupChatItemProps) {
+ *  demand. Offered only when the dialog it opens can create a room: two
+ *  seatable bots by the same predicate the dialog's picker uses, and not all of
+ *  them on ONE other connection (every selection there is refused, so the item
+ *  says why instead of opening a dead Create button). */
+function NewGroupChatItem({ elsewhereNote, label, onSelect, roster }: NewGroupChatItemProps) {
   const { connectionId, mode, seatable } = useGroupCapability(true)
+  const seatableBots = seatableGroupBots(roster, { connectionId, mode, seatable })
+  const elsewhere = mode === 'canonical' && groupSelectionElsewhere(seatableBots, connectionId)
 
   return (
-    <DropdownMenuItem disabled={seatableGroupBots(roster, { connectionId, mode, seatable }).length < 2} onSelect={onSelect}>
+    <DropdownMenuItem disabled={seatableBots.length < 2 || elsewhere} onSelect={onSelect}>
       <Codicon className="mr-1.5" name="organization" />
-      {label}
+      {elsewhere ? (
+        <span className="grid gap-0.5">
+          <span>{label}</span>
+          <span className="text-xs text-(--ui-text-secondary)" role="note">
+            {elsewhereNote(connectionName(seatableBots[0]))}
+          </span>
+        </span>
+      ) : (
+        label
+      )}
     </DropdownMenuItem>
   )
 }
@@ -90,9 +106,23 @@ export function renderRosterToolbar({
   return (
     <>
       <div className="flex items-center justify-between gap-2 px-2.5 pt-2.5 pb-1.5">
-        <span className="text-[0.6875rem] font-semibold uppercase tracking-wider text-(--ui-text-quaternary)">
-          Bots
-        </span>
+        {/* F4: Sessions entry from Bots view (strip CSS-hidden). */}
+        <Button
+          className="h-7 gap-2 rounded-md border border-transparent px-2 text-left text-[0.8125rem] font-medium text-(--ui-text-secondary) hover:bg-(--ui-control-hover-background) hover:text-foreground"
+          onClick={() => host.revealPane('sessions')}
+          onKeyDown={event => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault()
+              host.revealPane('sessions')
+            }
+          }}
+          size="sm"
+          type="button"
+          variant="ghost"
+        >
+          <Codicon className="size-4 shrink-0" name="comment-discussion" />
+          Sessions
+        </Button>
         <div className="flex items-center gap-0.5">
           <Tip
             label={activityToasts ? 'Activity toasts on — click to silence' : 'Activity toasts off — click to enable'}
@@ -124,7 +154,12 @@ export function renderRosterToolbar({
                 <Codicon className="mr-1.5" name="hubot" />
                 {b.bot.newTitle}
               </DropdownMenuItem>
-              <NewGroupChatItem label={b.group.newTitle} onSelect={() => setGroupCreateOpen(true)} roster={roster} />
+              <NewGroupChatItem
+                elsewhereNote={b.crossGateway.selectionElsewhere}
+                label={b.group.newTitle}
+                onSelect={() => setGroupCreateOpen(true)}
+                roster={roster}
+              />
               <DropdownMenuSeparator />
               <DropdownMenuItem onSelect={() => setSectionDialog({ mode: 'create' })}>
                 <Codicon className="mr-1.5" name="new-folder" />

@@ -2,14 +2,22 @@
 
 Items here are **not urgent day-to-day**, but **must be closed before any external tester or production ship** (“go live”). They are easy to defer and expensive to rediscover — keep this file current.
 
-**Canonical repo:** `Jaikarans2003/OkVevo-Nia`  
-**Last reviewed:** 2026-10-23 (upstream reset to Hermes v0.22.4; OkVevo plugins + desktop rename; CI on `okvevo-*.yml`. Branch protection on a **private** repo needs a paid GitHub plan. `manage_bot` is a RELEASE BLOCKER for `main`.)
+**Canonical repo:** `Jaikarans2003/okvevo-app-local-machine`  
+**Last reviewed:** 2026-11-12 (v0.1.0 focus-group beta prep: `manage_bot` descoped; signing → Required before public launch; private-repo → Required before privatize; Publish greps open Hard gates only.)
+
+## Current priority order
+
+1. Ship v0.1.0 to production (promote staging → prod plan)
+2. PR 3: CI safety net
+3. Legal pages + website update
+4. Admin dashboard (users, credits, grants, refunds, payments, support tickets, queries)
+5. Code signing (Mac + Windows)
 
 ---
 
 ## How to use this file
 
-1. **Before go-live:** every row in **Hard gates** must be `[x]` done; **Required before live** should be `[x]` unless explicitly accepted with a dated waiver note.
+1. **Before go-live / Publish:** every row in **Hard gates** must be `[x]` done (or the section empty of open `### [ ]`). **Required before live / public launch** should be `[x]` unless explicitly accepted with a dated waiver note.
 2. **When deferring work:** if a task is out of scope for the current pass but must ship eventually, add or extend an entry here **in the same PR/session** — do not rely on chat memory or plan files alone.
 3. **When closing an item:** mark the checkbox, add `Closed:` date + commit/PR link, move to **Closed** at the bottom (keep history).
 4. **Verification:** each entry lists a concrete grep, test, or manual check — run it when claiming done.
@@ -33,40 +41,81 @@ Items here are **not urgent day-to-day**, but **must be closed before any extern
 
 ## Hard gates (block go-live)
 
-### [ ] RELEASE BLOCKER for main: manage_bot (create/list/update bots from chat) via plugins/okvevo
+### [ ] Quit / update must stop the desktop-launched gateway (no leftover exit 75)
 
 | Field | Value |
 |-------|-------|
-| **Gate** | RELEASE BLOCKER for `main` (Hard gate). Do not merge this capability gap into `main` / customer ship. Staging testers can use the Bots UI. |
-| **Risk if skipped** | Chat-driven bot create / list / update ("make me a bot that…") has no tool. Upstream v0.22.4 has no replacement. File-tool workarounds are not a product path. |
-| **Scope** | `plugins/okvevo/` (new `manage_bot.py` + `ctx.register_tool` in `__init__.py`); fork source at `pre-upstream-reset:tools/manage_bot_tool.py` (254 lines) |
-| **Fix** | Port the fork tool as a plugin-registered tool via `PluginContext.register_tool()`. Chat create/list/update only — no delete (delete stays UI-only). Re-check the v0.22.4 bot layout (`tools/bot_desktop/`, bot profiles under `~/.hermes`) before copying 2026.8 write paths. |
-| **Verify** | `scripts/run_tests.sh plugins/okvevo/tests/` includes a manage_bot registration + slug/compose test; create-bot round-trip from chat on a packed public build. |
-| **Notes** | Logged 2026-10-22 during the upstream-reset `plugins` todo; promoted to RELEASE BLOCKER for main 2026-10-23. Exact UI vs chat failures: `docs/okvevo/TESTING.md` Known gaps. |
+| **Gate** | Hard gate / production blocker until merged to staging |
+| **Risk if skipped** | Quitting or updating OkVevo leaves the detached Mac gateway (osascript + python) holding `~/.hermes` host lock. Next launch fails with `Gateway inaccessible (runtime_exited) … status 75` — seen on 0.1.32 after a normal quit/uninstall. Users cannot open the app until they manually kill leftovers. |
+| **Scope** | `apps/desktop/electron/okvevo-gateway-lifecycle.ts`, `apps/desktop/electron/main.ts` (quit/update/ensure hooks), `apps/desktop/e2e/okvevo/packed-quit-relaunch.spec.ts`, Mac pack E2E in `okvevo-desktop-pack.yml` |
+| **Fix** | OkVevo-owned lifecycle (upstream Hermes intentionally leaves the gateway running for attach-mode). On quit and before update: graceful `hermes gateway stop`, then SIGTERM→SIGKILL of the packaged gateway + osascript wrapper. On start: if the lock owner is a prior OkVevo Desktop launch and its control socket does not answer, take over (same effect as `--replace`). Never stop/replace a CLI-started gateway. |
+| **Verify** | `npx vitest run electron/okvevo-gateway-lifecycle.test.ts`. Mac pack E2E: `packed-quit-relaunch` — quit then relaunch boots; hard-kill Electron leaving the gateway then relaunch boots. Manual: quit 0.1.N+, confirm no `gateway run` / osascript leftover, reopen. |
+| **Notes** | Logged 2026-11-25 after 0.1.32 Mac failure (PID leftover from 16:06). Upstream comment in `main.ts`: "Closing Desktop never stops the detached gateway" — product fork for OkVevo. Branch: `fix/okvevo-stop-gateway-on-quit`. |
 
-### [ ] First tagged release must be signed (Mac notarize + Windows Authenticode)
+---
 
-| Field | Value |
-|-------|-------|
-| **Gate** | Hard gate |
-| **Risk if skipped** | In-app update installs an unsigned binary; Gatekeeper/SmartScreen reject it, or a compromised feed can ship a non-OkVevo build. |
-| **Scope** | `.github/workflows/okvevo-desktop-staging.yml`, `okvevo-desktop-production.yml`, `okvevo-desktop-pack.yml`, `okvevo-desktop-publish.yml`, `apps/desktop/scripts/require-release-secrets.mjs`, `apps/desktop/scripts/publish-release-feed.mjs`, `apps/desktop/scripts/notarize.mjs`, `apps/desktop/scripts/sign-windows.mjs`, `docs/FINISH-SIGNED-RELEASE.md`, `docs/CI-CD.md` |
-| **Fix** | Put the secrets listed in `docs/FINISH-SIGNED-RELEASE.md` / `docs/CI-CD.md` into GitHub Actions **repository** secrets. Tag `vX.Y.Z` packs versioned R2 objects only; Karan runs **Publish release** to point `latest*.yml`. Unset `PROD_ALLOW_UNSIGNED` before the first signed customer ship — missing certs then fail the job on purpose. |
-| **Verify** | `node apps/desktop/scripts/require-release-secrets.mjs` exits 1 with no secrets. Staging may pass `OKVEVO_ALLOW_UNSIGNED=1` (feed secrets only). After signing secrets: staging + tag pack green with **root `latest.yml` unchanged**; after Publish release, `https://releases.okvevo.com/latest-mac.yml` and `latest.yml` exist; test install picks up the update. |
-| **Notes** | Pack/publish path landed 2026-09-21 (Phase B). **Ops remaining:** signing certs (R2/DNS done 2026-09-17). Staging may pack **unsigned**; production uses `vars.PROD_ALLOW_UNSIGNED` until certs exist. Do not check this box until a **signed** Publish release exists. Feed host is `releases.okvevo.com`, not www.okvevo.com. |
+## Required before privatize
 
 ### [ ] Private repo breaks DMG first-install bootstrap
 
 | Field | Value |
 |-------|-------|
-| **Gate** | Hard gate |
+| **Gate** | Required before privatize (not a Publish / v0.1.0 beta blocker). Repo stays public for the focus-group beta. |
 | **Risk if skipped** | `raw.githubusercontent.com` does not serve private repos without a token. Packaged DMG bootstrap (`bootstrap-runner.ts` `downloadInstallScript`) and `install.sh` git clone both hit GitHub unauthenticated — same HTTP 404 as 2026-08-31 if the repo is private. First install never starts: no clone, no SOUL.md, no first chat. |
-| **Scope** | `apps/desktop/electron/bootstrap-runner.ts`, `apps/desktop/electron/packaged-snapshot.ts`, `apps/desktop/scripts/pack-agent-snapshot.mjs`, extraResources `agent-snapshot.tar.gz` + bundled `install.sh`/`install.ps1`. Product/repo policy: `Jaikarans2003/OkVevo-Nia` visibility. |
+| **Scope** | `apps/desktop/electron/bootstrap-runner.ts`, `apps/desktop/electron/packaged-snapshot.ts`, `apps/desktop/scripts/pack-agent-snapshot.mjs`, extraResources `agent-snapshot.tar.gz` + bundled `install.sh`/`install.ps1`. Product/repo policy: `Jaikarans2003/okvevo-app-local-machine` visibility. |
 | **Why acceptable now** | Packaged apps no longer fetch GitHub. Repo is still public until a GitHub-blocked fresh-install test passes, then privatize. |
 | **Fix** | **Bundled path (implemented 2026-09-14):** ship `install.sh`/`install.ps1` and a filtered agent snapshot in extraResources; extract on stamp change; venv + python-deps still hit PyPI. Auth/token path was not built. |
-| **Hard gate** | Do **not** flip `Jaikarans2003/OkVevo-Nia` private until a fresh `rm -rf ~/.hermes` install with GitHub blocked completes **and** the two Phase C privatize items below are closed. Public visibility remains until that test. |
-| **Verify** | 1) Packaged resources contain `agent-snapshot.tar.gz` + `install.sh`. 2) Fresh install: `rm -rf ~/.hermes`, launch, bootstrap log must **not** show `from GitHub` / `raw.githubusercontent.com`. 3) Block GitHub at the network: first install still reaches venv + Nia SOUL. Then privatize. |
-| **Notes** | **Code landed 2026-09-14.** Historical 2026-08-31 404 on raw fetch is why this gate existed. Existing `~/.hermes` git clones are replaced on stamp mismatch. **Ops remaining:** GitHub-blocked fresh-install test, then privatize. Phase C: staging still uses GitHub `upload-artifact` (500 MB private Free cap) and `ci.yaml`+pack on every staging push (2,000 min/month). |
+| **Hard gate** | Do **not** flip `Jaikarans2003/okvevo-app-local-machine` private until a fresh `rm -rf ~/.hermes` install with GitHub blocked completes **and** the two Phase C privatize items below are closed. Public visibility remains until that test. |
+| **Verify** | 1) Packaged resources contain `agent-snapshot.tar.gz` + `install.sh`. 2) Fresh install: `rm -rf ~/.hermes`, launch, bootstrap log must **not** show `from GitHub` / `raw.githubusercontent.com`. 3) Block GitHub at the network: first install still reaches venv + OkVevo SOUL. Then privatize. |
+| **Notes** | **Code landed 2026-09-14.** Historical 2026-08-31 404 on raw fetch is why this gate existed. Existing `~/.hermes` git clones are replaced on stamp mismatch. **Ops remaining:** GitHub-blocked fresh-install test, then privatize. Phase C: staging still uses GitHub `upload-artifact` (500 MB private Free cap) and `ci.yaml`+pack on every staging push (2,000 min/month). Reclassified from Hard gate 2026-11-12 for unsigned focus-group beta. |
+
+---
+
+## Required before public launch
+
+### [ ] First tagged release must be signed (Mac notarize + Windows Authenticode)
+
+| Field | Value |
+|-------|-------|
+| **Gate** | Required before public launch (priority #5). Waived for unsigned focus-group beta while `PROD_ALLOW_UNSIGNED=1`. |
+| **Risk if skipped** | In-app update installs an unsigned binary; Gatekeeper/SmartScreen reject it, or a compromised feed can ship a non-OkVevo build. |
+| **Scope** | `.github/workflows/okvevo-desktop-staging.yml`, `okvevo-desktop-production.yml`, `okvevo-desktop-pack.yml`, `okvevo-desktop-publish.yml`, `apps/desktop/scripts/require-release-secrets.mjs`, `apps/desktop/scripts/publish-release-feed.mjs`, `apps/desktop/scripts/notarize.mjs`, `apps/desktop/scripts/sign-windows.mjs`, `docs/okvevo/CI-CD.md`, `docs/FINISH-SIGNED-RELEASE.md` (when restored) |
+| **Fix** | Put the signing secrets listed in `docs/okvevo/CI-CD.md` / `docs/FINISH-SIGNED-RELEASE.md` into GitHub Actions **repository** secrets. Tag `vX.Y.Z` packs versioned R2 objects only; Karan runs **Publish release** to point `latest*.yml`. Unset `PROD_ALLOW_UNSIGNED` before the first signed customer ship — missing certs then fail the job on purpose. |
+| **Verify** | `node apps/desktop/scripts/require-release-secrets.mjs` exits 1 with no secrets. Staging may pass `OKVEVO_ALLOW_UNSIGNED=1` (feed secrets only). After signing secrets: staging + tag pack green with **root `latest.yml` unchanged**; after Publish release, `https://releases.okvevo.com/latest-mac.yml` and `latest.yml` exist; test install picks up the update. |
+| **Notes** | Pack/publish path landed 2026-09-21 (Phase B). **Ops remaining:** signing certs (R2/DNS done 2026-09-17). Staging may pack **unsigned**; production uses `vars.PROD_ALLOW_UNSIGNED` until certs exist. Do not check this box until a **signed** Publish release exists. Feed host is `releases.okvevo.com`, not www.okvevo.com. Reclassified from Hard gate 2026-11-12. |
+
+### [ ] Legal pages (privacy, terms, refund/cancellation, contact) linked from checkout and footer
+
+| Field | Value |
+|-------|-------|
+| **Gate** | Required before public launch / marketing (priority #3). Waived for v0.1.0 focus-group beta. |
+| **Risk if skipped** | Checkout and footer lack company-policy legal surfaces; public marketing / paid launch is incomplete. |
+| **Scope** | OkVevo-Web legal routes + footer/checkout links; copy decided with company policy after admin dashboard. |
+| **Fix** | Ship privacy, terms, refund/cancellation, and contact pages; link from checkout and footer. Decide exact copy after the admin dashboard exists. |
+| **Verify** | www footer + checkout link all four; pages render on production. |
+| **Notes** | Logged 2026-11-12 with promote-staging-to-prod plan. |
+
+### [ ] Before Mac signing: no runtime writes inside the .app
+
+| Field | Value |
+|-------|-------|
+| **Gate** | Required before public launch (before the first signed Mac ship) |
+| **Risk if skipped** | A signed, notarized `.app` that writes `__pycache__` or rewrites `okvevo-pack-env.json` breaks its signature on first launch. Gatekeeper then treats the updated app as damaged. |
+| **Scope** | Packed `OkVevo.app`. Upstream design: `scripts/bundles/bytecode.py`, `scripts/build/launcher_wrapper.py`. Do not reimplement compileall in OkVevo pack steps. |
+| **Fix** | Match upstream's bytecode bake and launcher redirect, or report the gap upstream if the packed launch path never applies them. Bake roots today are `hermes-agent`, the venv `site-packages`, and `pm-runtime` `site-packages` (`bytecode._import_roots`). The marker is `.hermes-baked-pycache` at the payload root. `tools/python` stdlib is not a bake root, and the interpreter imports `encodings` and `pathlib` before `launcher_wrapper.configure` can set `sys.pycache_prefix`. When the marker is present the wrapper leaves the prefix unset on purpose. `payload.storePython` (ticket minting) never runs the wrapper. The Mac bundle-unchanged CI step is report-only until this is fixed. |
+| **Verify** | On a packed Mac app, confirm `Contents/Resources/agent-payload/.hermes-baked-pycache` exists, launch once, then `find OkVevo.app -newer <pre-launch-stamp>` prints nothing. |
+| **Notes** | Seen on pack run #135 and on the shipped 0.1.32 app. Not a regression from desktop PR #102. Logged 2026-11-27. |
+
+### [ ] Packed @ menu test failed once in #134 and passed in #133 and #135: watch
+
+| Field | Value |
+|-------|-------|
+| **Gate** | Should fix — watch, do not change the test |
+| **Risk if skipped** | A real mention-menu failure ships if the one #134 miss repeats and nobody is looking. |
+| **Scope** | `apps/desktop/e2e/okvevo/packed-mention-menu.spec.ts` (`expectOkvevoMentionMenu`, listbox not visible at line 78 on #134) |
+| **Fix** | If it fails again on a later pack, treat it as a product bug and fix from the Playwright trace. Do not edit the test to make it pass. |
+| **Verify** | `packed @ menu shows @okvevo in normal session and bot chat` is green on the next Mac sign-in E2E. |
+| **Notes** | Failed once on pack run #134 (`45952055703`). Passed on #133 and #135. Logged 2026-11-27. |
 
 ---
 
@@ -81,7 +130,7 @@ Items here are **not urgent day-to-day**, but **must be closed before any extern
 | **Scope** | GitHub repo Settings → Branches (or `gh api` branch protection). No GitHub Environments (Free-plan). |
 | **Fix** | Require only checks that actually run on PRs to those branches (`OkVevo checks` jobs). Do not require Nous-only workflows. |
 | **Verify** | A PR to `staging` cannot merge while OkVevo checks are red. |
-| **Notes** | **Branch protection that requires status checks on a private repo needs a paid GitHub plan.** Free private repos cannot require checks. Public `OkVevo-Nia` can set protection now. Do not privatize until a paid plan exists, or accept unprotected private branches. |
+| **Notes** | **Branch protection that requires status checks on a private repo needs a paid GitHub plan.** Free private repos cannot require checks. Public `okvevo-app-local-machine` can set protection now. Do not privatize until a paid plan exists, or accept unprotected private branches. |
 
 ### [ ] Phase C: staging pack must upload installers directly to R2
 
@@ -91,7 +140,7 @@ Items here are **not urgent day-to-day**, but **must be closed before any extern
 | **Risk if skipped** | Private Free artifact storage is **500 MB** shared with Packages. Staging still `upload-artifact`s DMG+zip+NSIS; after privatize the job fails or evicts other artifacts. |
 | **Scope** | `.github/workflows/okvevo-desktop-pack.yml` staging `yml_mode`, `publish-release-feed.mjs` |
 | **Fix** | Staging pack uploads installers **directly to R2** (same as production `versioned` archive under prefix `staging/`). No GitHub `upload-artifact` for installers. |
-| **Verify** | Staging pack green with no `nia-mac`/`nia-win` artifacts; `https://releases.okvevo.com/staging/latest-mac.yml` updates. |
+| **Verify** | Staging pack green with no `okvevo-mac`/`okvevo-win` artifacts; `https://releases.okvevo.com/okvevo/staging/latest-mac.yml` updates. |
 | **Notes** | Logged 2026-09-21 with Phase B. Do **not** privatize until this is closed. Production tag pack already skips installer artifacts. |
 
 ### [ ] Phase C: staging must not run full pack + ci.yaml on every push
@@ -114,7 +163,7 @@ Items here are **not urgent day-to-day**, but **must be closed before any extern
 | **Scope** | OkVevo-Web `src/app/nia/page.tsx`, `src/lib/nia-downloads.ts` |
 | **Fix** | `/nia` Mac/Windows buttons use stable `https://releases.okvevo.com/Nia-mac-arm64.dmg` and `Nia-win-x64.exe` (staging yaml prefixes `/staging`). Publish release overwrites those objects. |
 | **Verify** | `node --experimental-strip-types src/lib/nia-downloads.selfcheck.ts` (OkVevo-Web). Opening `/nia` shows Mac/Windows buttons without placeholder copy. |
-| **Notes** | Closed 2026-09-14 with CI/CD plan. Artifacts 404 until the first successful Publish release. |
+| **Notes** | Closed 2026-09-14 with CI/CD plan. Artifacts 404 until the first successful Publish release. 2026-11-10: names changed with the OkVevo rename; staging is `okvevo/staging/OkVevo-*`, production switch tracked in "First OkVevo Publish: switch the website's production download buttons". |
 
 ### [x] Pin packaged agent/runtime to the same release as the shell
 
@@ -177,7 +226,7 @@ Items here are **not urgent day-to-day**, but **must be closed before any extern
 |-------|-------|
 | **Gate** | Required before live |
 | **Risk if skipped** | A public-build user can paste an OpenRouter key (or point `base_url` at an OpenRouter proxy) and skip OkVevo credit metering on the OpenAI-wire path. Status bar also lies (`Gateway · inference unavailable`) if readiness ignores the Firebase ID token. |
-| **Scope** | Desktop: baked `NIA_BUILD_CHANNEL` (`apps/desktop/scripts/resolve-build-channel.mjs`, `isByokChromeVisible()` in [`settings-ui-policy.ts`](apps/desktop/src/app/settings/settings-ui-policy.ts)). Settings → Providers, onboarding OAuth+keys+local, Models paste/local, model picker Add provider. Python: [`agent/okvevo_gateway.py`](agent/okvevo_gateway.py), [`hermes_cli/main.py`](hermes_cli/main.py) `_has_any_provider_configured`, [`tui_gateway/methods_config.py`](tui_gateway/methods_config.py) `setup.runtime_check`. Standing doc: [`.cursor/NIA-BUILD-CHANNEL.md`](../.cursor/NIA-BUILD-CHANNEL.md). |
+| **Scope** | Desktop: baked `NIA_BUILD_CHANNEL` (`apps/desktop/scripts/resolve-build-channel.mjs`, `isByokChromeVisible()` in [`settings-ui-policy.ts`](apps/desktop/src/app/settings/settings-ui-policy.ts)). Settings → Providers, onboarding OAuth+keys+local, Models paste/local, model picker Add provider. Python: [`agent/okvevo_gateway.py`](agent/okvevo_gateway.py), [`hermes_cli/main.py`](hermes_cli/main.py) `_has_any_provider_configured`, [`tui_gateway/methods_config.py`](tui_gateway/methods_config.py) `setup.runtime_check`. Standing doc: [`.cursor/OKVEVO-BUILD-CHANNEL.md`](../.cursor/OKVEVO-BUILD-CHANNEL.md). |
 | **Fix** | Hide all BYOK chrome when the **public** channel is baked (default `pack` / `dist` / CI `v*`). No signed-in exception, no runtime env re-enable. Internal pack (`pack:internal`) keeps full pre-Phase-4 chrome even when signed in. Rewrite OpenAI-wire client to the OkVevo gateway whenever an ID token exists, except loopback (and native-adapter hosts left as the ambient gap). `setup.status` / `setup.runtime_check` treat `okvevo_signed_in()` as configured/usable. Never publish internal artifacts to `releases.okvevo.com`. |
 | **Verify** | Public pack: Providers, palette provider entries, onboarding OAuth+keys+local, Models paste, Models local/custom absent; `NIA_BUILD_CHANNEL=internal` in the installed app’s env does nothing. Internal pack beside public: every surface works signed-in. Unit: `cd apps/desktop && npx vitest run scripts/resolve-build-channel.test.mjs src/app/settings/settings-ui-policy.test.ts src/components/onboarding/index.test.tsx src/app/settings/model-settings.test.tsx`. Signed-in, no personal OpenRouter key: badge not `inference unavailable`; leftover OpenRouter/`base_url` cannot hit OpenRouter on the wire path. |
 | **Notes** | Step 0 closed 2026-09-05. UI hide was signed-in; replaced 2026-09-06 by bake-time public/internal channel (not unpackaged env, not `HERMES_DESKTOP_DEV_BYOK`). Razorpay is not a build gate. **Does not fully close BYOK** — see the ambient native-provider row below. Python rewrite + readiness landed 2026-09-05. |
@@ -235,7 +284,7 @@ Items here are **not urgent day-to-day**, but **must be closed before any extern
 | **Scope** | Firebase project hosting App Hosting; Cloud Scheduler job; `CRON_SECRET` in App Hosting env |
 | **Fix** | Daily ~00:10 UTC HTTPS POST to `/api/cron/allocation-refresh` with `Authorization: Bearer CRON_SECRET`. Deploy composite index `planStatus + nextAllocationDate`. |
 | **Verify** | Manual POST with secret refreshes a due yearly test user; without secret → 401. |
-| **Notes** | Closed 2026-09-11: `nia-allocation-refresh` ENABLED `10 0 * * *` Etc/UTC; secrets in SM; index READY; Scheduler run-now → Cloud Logging HTTP 200. See `.cursor/plans/ops_billing_rollout_875b8a3c.plan.md`. |
+| **Notes** | Closed 2026-09-11 as `nia-allocation-refresh`; renamed 2026-11-16 to `okvevo-allocation-refresh` (same `10 0 * * *` Etc/UTC). Secrets in SM; Scheduler force-run → HTTP 200. See `.cursor/plans/ops_billing_rollout_875b8a3c.plan.md`. |
 
 ### [ ] Razorpay Dashboard: subscribe `subscription.updated`
 
@@ -281,6 +330,17 @@ Items here are **not urgent day-to-day**, but **must be closed before any extern
 | **Verify** | `gcloud scheduler jobs describe nia-fx-drift --project=okvevo-testing --location=us-central1` → ENABLED, schedule `0 9 * * 1`. Manual POST with secret → 200 and `opsAlerts/fxDrift` written; without secret → 401. `npx tsx src/lib/billing/fxDrift.selfcheck.ts`. |
 | **Notes** | Logged 2026-09-12 with Billing v2 Phase 6. Phase 3 shipped the route; this row is the Scheduler wire. Agent could not `gcloud` describe (reauth needed). |
 
+### [x] Billing summary returns stale `razorpaySubscriptionId` after leave-super-org-then-rebuy
+
+| Field | Value |
+|-------|-------|
+| **Gate** | Required before live |
+| **Risk if skipped** | After an org leaves a super-org and buys a fresh starter subscription on its own wallet, `GET` billing summary (`getBillingSummary`) can keep pointing at a stale `razorpaySubscriptionId` instead of the new one. Any downstream code that keys off that id (cancel, invoices, webhook reconciliation) could act on the wrong Razorpay subscription for a real org. |
+| **Scope** | `OkVevo-Web/e2e/billing-timeline-l2/billing-timeline.spec.ts` (`2b-a` test, `buyAndActivate` + `getBillingSummary` flow); backend billing-summary read path + whatever writes `razorpaySubscriptionId` on buy/leave (super-org accept/leave + subscription-create routes under `OkVevo-Web/src/app/api/`). |
+| **Fix** | On `leaveOrRemoveParent`, clear `razorpaySubscriptionId` and `cancelAtPeriodEnd` on the child wallet so the next `subscription.activated` is not rejected as stale by `shouldApplySubscriptionEvent`. |
+| **Verify** | `cd OkVevo-Web && npm run test:billing-l2 -- -g "2b-a"` (staging `STAGING_BASE_URL` + `L2_ADMIN_EMAIL`/`L2_ADMIN_PASSWORD` env) passes; `afterBuy.razorpaySubscriptionId` equals the id just returned by `buyAndActivate`. |
+| **Notes** | Discovered 2026-11-21 on staging (PR #53, run `44950950477`) once the test's own Playwright per-test timeout (240000ms) was raised to 600000ms — the test previously never ran long enough to reach this assertion. Closed 2026-11-22: [OkVevo-Web #54](https://github.com/Jaikarans2003/OkVevo-Web/pull/54); staging deploy run [45008628935](https://github.com/Jaikarans2003/OkVevo-Web/actions/runs/45008628935) — Billing timeline Layer 2 success. |
+
 ### [ ] Test-mode billing v2 E2E (INR/USD cards, upgrade, downgrade, cancel)
 
 | Field | Value |
@@ -309,7 +369,7 @@ Items here are **not urgent day-to-day**, but **must be closed before any extern
 |-------|-------|
 | **Gate** | Required before live |
 | **Risk if skipped** | Card vs UPI upgrade pricing is easy to miss: card users expect a prorated difference; UPI users are charged the full new plan and keep leftover credits until the next billing date. |
-| **Scope** | `OkVevo-Web/src/components/billing/ChangePlanModal.tsx`, `OkVevo-Web/src/app/billing/[[...slug]]/page.tsx`, `hermes-agent/apps/desktop/src/app/settings/billing/` |
+| **Scope** | `OkVevo-Web/src/components/billing/ChangePlanModal.tsx`, `OkVevo-Web/src/app/billing/[[...slug]]/page.tsx`, `okvevo-app-local-machine/apps/desktop/src/app/settings/billing/` |
 | **Fix** | Add the dual-method disclaimer on Change Plan (web + desktop): “Card upgrades are charged a prorated difference immediately. UPI upgrades charge the full new plan price, and your existing credits remain usable until your next billing date.” |
 | **Verify** | Both surfaces show the sentence before confirm. Short UPI-only line already shipped with the 100% bar / UPI stack pass. |
 | **Notes** | Logged 2026-09-12 with Billing 100 UPI credits. Not implemented in that pass. |
@@ -414,20 +474,109 @@ Items here are **not urgent day-to-day**, but **must be closed before any extern
 | **Scope** | Desktop: upstream `tools/image_generation_catalog.py` row `fal-ai/gpt-image-2` (text endpoint = row id) used by `plugins/okvevo/media.py`. Portal: `OkVevo-Web/src/lib/fal/allowlist.ts` + `rateCard.ts` list only `openai/gpt-image-2` (+ `/edit`). |
 | **Fix** | Pick one side: (a) portal also allowlists/prices `fal-ai/gpt-image-2` (only if Fal serves that path), or (b) `plugins/okvevo/media.py` submits `openai/gpt-image-2` for that row (OkVevo-owned, no upstream edit). Decide after one paid submit to each id on testing. |
 | **Verify** | Testing portal: `fal-ai/gpt-image-2` image request returns an image URL from the desktop path (`.worktrees/live_images.py` style run). |
-| **Notes** | Found 2026-10-30 live test after the Fal top-up: Klein OK (13 credits, image in 5.2 s); `fal-ai/gpt-image-2` quote + submit → 400 "Fal endpoint is not meterable on the OkVevo gateway"; `openai/gpt-image-2` quotes 106 credits. Same 400 as the 14:27 flyer. |
+| **Notes** | Found 2026-10-30 live test after the Fal top-up: Klein OK (13 credits, image in 5.2 s); `fal-ai/gpt-image-2` quote + submit → 400 "Fal endpoint is not meterable on the OkVevo gateway"; `openai/gpt-image-2` quotes 106 credits. Same 400 as the 14:27 flyer. Deferred 2026-11-09: [OkVevo-Nia #71](https://github.com/Jaikarans2003/OkVevo-Nia/pull/71) is the fix; rebase it onto the Hermes v0.23.0 sync only after that sync is merged into `staging`. |
 
-## Should fix before live (lower severity)
-
-### [ ] Sync Hermes v0.22.5 (own PR, after PR 1.2, before PR 2)
+### [ ] Old sessions may reuse a stored system prompt with the old identity
 
 | Field | Value |
 |-------|-------|
-| **Gate** | Should fix |
-| **Risk if skipped** | Patch drift grows; the next sync is bigger and riskier. |
-| **Scope** | Whole tree; `docs/okvevo/SYNC.md`, `.cursor/commands/okvevo-sync.md`, `scripts/okvevo/check_upstream_delta.sh` tag argument + `okvevo-checks.yml` tag fetch |
-| **Fix** | `git merge v0.22.5` on its own branch. Scan the new Nous sign-in and usage-window code and switch both off in public builds. Read `docs/okvevo/WORKAROUNDS.md` + `UPSTREAM-KNOWN-ISSUES.md`. Report found / changed / verified. |
-| **Verify** | `bash scripts/okvevo/check_upstream_delta.sh v0.22.5` green; the SYNC.md required checks green. |
-| **Notes** | Deferred 2026-10-30: v0.22.5 does not fix the lease, approval, group-list, or credential-pool `reset_at` issues (PR 1.2 plan Step 0). |
+| **Gate** | Required before live |
+| **Risk if skipped** | After an in-place update, a session started on an older build may keep answering "I'm Nia, built by OkVevo" because its system prompt was stored in `~/.hermes/state.db` (`system_prompts`) before PR 1.4 changed the identity text. New sessions are fine. |
+| **Scope** | `~/.hermes/state.db` `system_prompts` table and the upstream code that decides whether a resumed session reuses its stored prompt (`agent/system_prompt.py`, session store); fix would live in `plugins/okvevo/` or the desktop migration, not upstream |
+| **Fix** | Before the first in-place update for real users: check whether a resumed session reuses its stored system prompt. If it does, decide between (a) invalidating stored prompts that contain the old identity text on upgrade, or (b) accepting it because old sessions are rare. Testers install fresh, so PR 1.4 does not migrate them. |
+| **Verify** | On a build before PR 1.4, start a chat; update in place to the current build; reopen that chat and ask "Who are you?" and "Who made you?". Answer is "OkVevo agent … made by OkVevo". |
+| **Notes** | Logged 2026-11-05 (PR 1.4). Seen on Karan's Mac: 3 of 5 stored prompts carried "You run on Nia, the OkVevo desktop agent (built by OkVevo)". SOUL.md file migration is a different store and is done. |
+
+### [x] Unused brand locale files still say "Nia"; extend the Nia scan to `src/i18n/`
+
+| Field | Value |
+|-------|-------|
+| **Gate** | Required before live |
+| **Risk if skipped** | No user sees them today, but a later change that starts loading these files, or a new shipped catalog string, could put "Nia" back in the UI without failing CI. |
+| **Scope** | Delete `brand/locales/*.overlay.json` and `brand/locales/desktop/{en,zh,zh-hant,ja,ar}.ts`; keep `brand/locales/desktop/okvevo-overrides.ts` (imported by `apps/desktop/src/i18n/catalog.ts`). Remove the matching rows in `docs/okvevo/FORK-INVENTORY.md`. `scripts/okvevo/check_branding.py` `source_files()` (currently skips `src/i18n/`). |
+| **Fix** | PR 2: delete the unused files instead of rewriting them, drop their inventory rows, and make `check_branding.py` scan `apps/desktop/src/i18n/` for the `Nia` word too (allowlist only real slugs such as `okvevo-app-local-machine`). |
+| **Verify** | `rg -l "brand/locales/" apps/desktop scripts` shows only `okvevo-overrides.ts` in use; `python3 scripts/okvevo/check_branding.py` passes with `src/i18n/` in the Nia scan; temporarily adding a `"Nia"` string to `src/i18n/en.ts` makes it fail. |
+| **Notes** | Logged 2026-11-05 (PR 1.4). Verified then: only `okvevo-overrides.ts` is imported; pack copies icons from `brand/assets` only (`electron-builder.config.cjs`, `overlay-brand-assets.mjs`); shipped `src/i18n` catalogs contain no "Nia". Closed 2026-11-11 (feat/okvevo-polish-cleanup: deleted brand/locales overlays + desktop stubs; check_branding scans i18n for Nia). |
+
+### [ ] PR 3: CI runs the full desktop UI suite; every failing test fixed or deleted
+
+| Field | Value |
+|-------|-------|
+| **Gate** | Required before live |
+| **Risk if skipped** | Most desktop UI tests never run in CI, so a real regression in a file outside the hand-picked list ships silently, and broken tests rot until nobody trusts the suite. |
+| **Scope** | `.github/workflows/okvevo-checks.yml` (Desktop OkVevo suites runs a fixed list of ~15 UI files); `apps/desktop/src/**/*.test.{ts,tsx}`; `apps/desktop/vitest.config.ts` |
+| **Fix** | PR 3: make CI run `npx vitest run --project ui` (whole suite) as a required check. For each failing file: fix it, or delete it with a one-line reason in the commit message. No `skip` / `todo` left behind without a backlog row and a date. |
+| **Verify** | `cd apps/desktop && npx vitest run --project ui` exits 0 locally and in CI; `rg -n "\.skip\(|\.todo\(" apps/desktop/src` shows nothing new without a backlog row. |
+| **Notes** | Logged 2026-11-06 (PR 1.4). `src/plugins/hermes-bots/` alone: 25 of 110 files fail on clean `staging` (`410378ce66`), same with or without PR 1.4. Causes seen: missing `@novnc/novnc` (`screen-pane-*`, `screen-viewer-identity`, `screen-managed-copy`); assertions still expecting the `@hermes` handle or `hermes` profile where OkVevo shows `@okvevo` (`group-rounds`, `group-rounds.primary-alias`); `soul.test.ts` expecting `@nia`; and whole files that fail to load (all `cron-*`, `bot-row`, `bot-open-focus-identity`, `cold-bot-switch-row`, `plugin-panes`, `plugin.mentions`, `hide-bot-chats.runtime`, `reclaim-refresh-in-place`, `legacy-sdk-compat`) — root cause per file is PR 3's job. The whole UI project did not finish locally: workers for `src/lib/session-owner-routed-rpcs.test.tsx` and `src/lib/local-preview.local-target.test.ts` never terminated (vitest "Timeout terminating forks worker"), so PR 3 also fixes those hangs before the suite can gate. 2026-11-09 v0.23.0 sync: the electron + ui files around the merged code fail 8 on `staging` and 19 after the sync; the 11 new are upstream tests that assert Hermes wording or the `@hermes` handle (`data.hermes-handle`, `group-rounds.hermes-handle`, `group-transcript-speaker`, two `plugin.mentions` cases, `remote-authority-wire`, `update-handoff-report` fixed in the sync). |
+
+### [ ] PR 3: no-Nous / no-vendor guard covers every app process, not only the renderer
+
+| Field | Value |
+|-------|-------|
+| **Gate** | Required before live |
+| **Risk if skipped** | The packed E2E vendor guard (`apps/desktop/e2e/okvevo/vendor-guard.ts`) sees only renderer page requests and URLs in the Electron log tail. The Python backend (gateway, agent, tools, pricing warm, telemetry, plugin catalog) and child processes can call Nous or a paid vendor (`nousresearch.com`, `openrouter.ai`, `fal.ai`, …) and the test still passes. |
+| **Scope** | `apps/desktop/e2e/okvevo/` (`packed-chat.spec.ts`, `packed-signin-chat.spec.ts`, `vendor-guard.ts`, `gateway-mock.ts`), `.github/workflows/okvevo-desktop-pack.yml` (packed E2E steps, Mac and Windows), `docs/okvevo/VENDOR-TOUCHPOINTS.md`, `docs/okvevo/NOUS-TOUCHPOINTS.md` |
+| **Fix** | PR 3: run the packed E2E with outbound network denied except an allowlist: OkVevo domains (`*.okvevo.com`, `releases.okvevo.com`), Firebase Auth / Firestore (`identitytoolkit.googleapis.com`, `securetoken.googleapis.com`, `firestore.googleapis.com`), and the E2E mock (loopback). Enforce it for every process the app starts (Electron main + renderer, Python gateway/agent, tool subprocesses), on Mac and Windows, e.g. a deny-by-default egress proxy the whole process tree must use plus an OS firewall rule so a client that ignores proxy env cannot bypass it. Any request from any app process to Nous or a vendor host fails the test, naming the process and host. |
+| **Verify** | Packed E2E green on Mac and Windows with the egress allowlist on. Teeth check: a test-only call to `https://nousresearch.com` from the Python backend (and one to a vendor host) makes the job fail with that host in the message. |
+| **Notes** | Logged 2026-11-09 after the v0.23.0 sync (PR #76). That sync found a Nous surface the scan missed (the shared-metrics "Share with Nous" strip) and kept upstream's Nous-only model refresh options, which are inert only while no `nous` provider row exists; today's guard cannot see backend traffic either way. |
+### [ ] www.okvevo.com download page states the new install minimums
+
+| Field | Value |
+|-------|-------|
+| **Gate** | Required before live |
+| **Risk if skipped** | Since the Hermes v0.23.0 sync (Electron 44) the app does not launch on macOS 12 or older or on 32-bit Windows; users on those download, fail, and blame the product. |
+| **Scope** | OkVevo-Web `/nia` download page (`src/app/nia/page.tsx`) |
+| **Fix** | Next to the Mac / Windows buttons: "macOS 13 Ventura or later" and "Windows 10 or 11, 64-bit". |
+| **Verify** | Open `/nia` on staging: both minimums show beside the matching button. |
+| **Notes** | Logged 2026-11-09 with the v0.23.0 sync. Same minimums are in `docs/okvevo/TESTING.md`. Website not edited in the sync PR. |
+
+### [x] PR 2: proper SemVer app version before the first client release
+
+| Field | Value |
+|-------|-------|
+| **Gate** | Required before live |
+| **Risk if skipped** | `apps/desktop/package.json` has said `0.0.0` since the upstream reset, so every staging build reads `0.0.N` and the first client release would ship a meaningless version in About, the installer name and the update feed. |
+| **Scope** | `apps/desktop/package.json` `version` (OkVevo delta, PATCHES.md), `apps/desktop/scripts/ci-desktop-version.mjs`, `.github/workflows/okvevo-desktop-production.yml` (version from the `vX.Y.Z` tag), `docs/okvevo/TESTING.md` |
+| **Fix** | PR 2: set `apps/desktop/package.json` `version` to a real SemVer, e.g. `0.1.0`, and cut the first client release as tag `v0.1.0`. Staging keeps run-number builds (`{major}.{minor}.{run_number}` → `0.1.N`, still above today's `0.0.N`, so tester feeds keep updating). Root `latest*.yml` still names the pre-rename Nia `0.18.5` (a different app id): confirm old Nia installs are not offered the OkVevo build, and that OkVevo's first production feed version only ever goes up. |
+| **Verify** | `node -p "require('./apps/desktop/package.json').version"` prints `0.1.0`; the next Desktop staging pack's `okvevo/staging/latest-mac.yml` reads `0.1.<run>`; `node apps/desktop/scripts/ci-desktop-version.mjs --from-tag v0.1.0` prints `0.1.0`. |
+| **Notes** | Logged 2026-11-10 after the v0.23.0 sync shipped staging `0.0.17`. Closed 2026-11-11 (feat/okvevo-polish-cleanup: apps/desktop/package.json version 0.1.0). |
+
+
+### [ ] Windows distribution (start when Karan says he is developing on Windows)
+
+| Field | Value |
+|-------|-------|
+| **Gate** | Required before live for Windows clients |
+| **Start** | Only when you say you are developing on Windows |
+| **Risk if skipped** | Windows customers lack a signed Store path and a verified NSIS in-app update loop. |
+| **Scope** | Desktop pack/CI for Windows; website download EXE; Microsoft Store listing |
+| **Fix** | Two CI/CD builds: **(a)** unsigned website download for staging and production — NSIS, plus in-app updates via electron-updater, with an install-N → publish-N+1 upgrade test; **(b)** Microsoft Store build — MSIX, Store-signed, Store handles updates; first submission manual, then Store publishing from GitHub Actions on the release tag |
+| **Notes** | Replaces the narrower “NSIS vs App Installer” gap. Today’s stamp/pack mismatch is absorbed into this row. Do not start a follow-up polish PR for it. Not in the OkVevo polish cleanup PR. |
+
+
+### [ ] First OkVevo Publish: switch the website's production download buttons to `OkVevo-*`
+
+| Field | Value |
+|-------|-------|
+| **Gate** | Required before live |
+| **Risk if skipped** | `/nia` production buttons link root `Nia-mac-arm64.dmg` / `Nia-win-x64.exe`, which today serve the pre-rename Nia 0.18.5. Publish release writes root `OkVevo-mac-arm64.dmg` / `OkVevo-win-x64.exe`, so after the first OkVevo Publish the website would keep handing out the old Nia app. |
+| **Scope** | OkVevo-Web `src/lib/nia-downloads.ts` (`NIA_MAC_ARTIFACT` / `NIA_WIN_ARTIFACT`) + `nia-downloads.selfcheck.ts`, OkVevo-Web `docs/CI-CD.md` |
+| **Fix** | With PR 2's first client release: change the production names to `OkVevo-mac-arm64.dmg` / `OkVevo-win-x64.exe` and deploy OkVevo-Web right after Publish release succeeds (before that, those objects are 404). |
+| **Verify** | `curl -sI https://releases.okvevo.com/OkVevo-mac-arm64.dmg` and `…/OkVevo-win-x64.exe` → 200 with the published version; `node --experimental-strip-types src/lib/nia-downloads.selfcheck.ts` (OkVevo-Web) passes with the new names; `/nia` on www links them. |
+| **Notes** | Found 2026-11-10: root `Nia-*` = 200 (0.18.5, 2026-10-14), root `OkVevo-*` = 404. Staging buttons already use `okvevo/staging/OkVevo-*`. |
+
+## Should fix before live (lower severity)
+
+### [ ] Lead / orchestrator routing (Hermes v0.23.0)
+
+| Field | Value |
+|-------|-------|
+| **Gate** | Should fix / Nice-to-have (backlog only for hotfix PR 2.1) |
+| **Risk if skipped** | Multi-bot “lead” / orchestrator UX from Hermes v0.23.0 stays unused; product still works with explicit @mentions and group chat. |
+| **Scope** | Desktop bots plugin + any upstream lead/orchestrator surfaces after v0.23.0 sync |
+| **Fix** | Product decision + OkVevo-facing wiring when prioritized; not part of the icon/@okvevo hotfix. |
+| **Verify** | Manual: lead/orchestrator flows documented in TESTING.md when implemented. |
+| **Notes** | Logged 2026-11-12 with hotfix PR 2.1 (plan: backlog only). |
 
 ### [ ] Approval withdrawn after a long freeze (upstream session turn lease)
 
@@ -491,9 +640,9 @@ Items here are **not urgent day-to-day**, but **must be closed before any extern
 | Field | Value |
 |-------|-------|
 | **Gate** | Should fix before live |
-| **Risk if skipped** | `hermes update` / banner version checks query Nous repo, not OkVevo-Nia. |
+| **Risk if skipped** | `hermes update` / banner version checks query Nous repo, not okvevo-app-local-machine. |
 | **Scope** | `hermes_cli/banner.py` — `_UPSTREAM_REPO_URL` (L141) |
-| **Fix** | `https://github.com/Jaikarans2003/OkVevo-Nia.git` |
+| **Fix** | `https://github.com/Jaikarans2003/okvevo-app-local-machine.git` |
 | **Verify** | `rg 'NousResearch/hermes-agent' hermes_cli/banner.py` → 0 |
 
 ### [ ] Public docs still quote Hermes fallback identity
@@ -513,7 +662,7 @@ Items here are **not urgent day-to-day**, but **must be closed before any extern
 | **Gate** | Nice-to-have before live; required for contributors targeting OkVevo fork |
 | **Risk if skipped** | Contributor/dev scripts clone or audit wrong repo; does not affect end-user first install. |
 | **Scope** | `scripts/dev-sandbox.sh`, `scripts/contributor_audit.py`, `scripts/release.py`, `scripts/install.cmd` (comment), others — see grep below |
-| **Fix** | Repoint defaults to OkVevo-Nia where appropriate; keep overrides env-driven |
+| **Fix** | Repoint defaults to okvevo-app-local-machine where appropriate; keep overrides env-driven |
 | **Verify** | `rg 'NousResearch/hermes-agent' scripts/` — triage each hit (bootstrap paths already clean) |
 
 ### [ ] Public Settings/cron still show vendor-prefixed model ids
@@ -637,7 +786,7 @@ Items here are **not urgent day-to-day**, but **must be closed before any extern
 | **Verify** | Fresh launch → quit → `pgrep -f hermes.*gateway` (or the gateway process name) returns nothing; a deliberately orphaned gateway is either adopted-then-restarted or reaped on next quit. |
 | **Notes** | Observed 2026-11-03 during PR 1.3 manual repro (Step 1): gateway pid 10572 kept running after quit. Reported to Karan as a side finding; not clearly upstream-intended. |
 
-### [ ] Staging updater 404 on `stable-mac.yml` (feed layout — PR 2 item 10)
+### [x] Staging updater 404 on `stable-mac.yml` (feed layout — PR 2 item 10)
 
 | Field | Value |
 |-------|-------|
@@ -646,18 +795,118 @@ Items here are **not urgent day-to-day**, but **must be closed before any extern
 | **Scope** | `apps/desktop/electron` updater channel/feed config; `apps/desktop/scripts/publish-release-feed.mjs`; R2 `okvevo/staging/` vs `okvevo/stable/` key layout. |
 | **Fix** | PR 2 item 10 (feed layout): staging builds must read `latest*.yml` from the staging prefix (and must not probe `stable-mac.yml`); production keeps the stable layout. |
 | **Verify** | On a packed staging build, the updater log shows a 200 on the staging `latest-mac.yml`; no `stable-mac.yml` request. |
-| **Notes** | Logged 2026-11-03 from PR 1.3 side findings (Karan: "that's PR 2 item 10"). Related to the unsigned-update rows under Hard gates. |
+| **Notes** | Logged 2026-11-03 from PR 1.3 side findings (Karan: "that's PR 2 item 10"). Related to the unsigned-update rows under Hard gates. Closed 2026-11-11 (feat/okvevo-polish-cleanup: publish dual-writes releases/darwin/stable/stable-mac.yml with absolute installer URLs; smoke GETs Hermes path). |
 
-### [ ] PR 2: `@okvevo` display alias for the default bot handle
+### [x] Staging upload publishes `latest*.yml` before the installers
 
 | Field | Value |
 |-------|-------|
 | **Gate** | Should fix |
-| **Risk if skipped** | The default bot's visible handle is `@hermes` — a user-facing Hermes string in group chats and @mentions. |
-| **Scope** | Desktop renderer display layer (bot handle rendering); internal handle stays `@hermes` (protocol identifier, allowlisted). |
-| **Fix** | Display-layer alias: render the internal `@hermes` handle as `@okvevo` (PR 1.3 plan line 71). No wire/protocol rename. |
-| **Verify** | Bots list and group chat show `@okvevo`; a test group @mention of the default bot still routes. |
-| **Notes** | Logged 2026-11-03; scoped to PR 2 so PR 1.3 stays minimal. |
+| **Risk if skipped** | One `aws s3 sync` uploads installers and `latest*.yml` together, so a mid-upload failure can leave the feed pointing at a missing file. Seen 2026-11-04, [run 41846180430](https://github.com/Jaikarans2003/OkVevo-Nia/actions/runs/41846180430) attempt 1: `AWS_ERROR_HTTP_RESPONSE_FIRST_BYTE_TIMEOUT` on the 1.5 GB DMG left `latest-mac.yml` at 0.0.14 with `OkVevo-0.0.14-mac-arm64.dmg` 404 and the stable DMG/EXE still on 0.0.13. Low impact that time (the Mac updater uses the `.zip`, which had uploaded); a re-run of the failed job healed it. |
+| **Scope** | `apps/desktop/scripts/publish-release-feed.mjs` (`syncFeed`, `runAws`, `assertYmlArtifacts`), `apps/desktop/scripts/smoke-release-feed.mjs`, `.github/workflows/okvevo-desktop-pack.yml` "Upload signed feed", `.github/workflows/okvevo-desktop-publish.yml`. |
+| **Fix** | `syncFeed` uploads `OkVevo-*` and the stable names first, GETs every installer the yml lists from `https://releases.okvevo.com/<prefix>/` (must be HTTP 200 with the yml's sha512 and size), and only then uploads `latest*.yml`. Every `aws` call retries up to 4 times with backoff (missing-object reads excepted); `AWS_RETRY_MODE=standard` / `AWS_MAX_ATTEMPTS=10` retry multipart parts. `assertYmlArtifacts` now checks size and that each file name carries the yml version. Publish release checks the archived installers over HTTPS before flipping, then smokes root and `okvevo/stable` with `--version`. `smoke-release-feed.mjs` was missing on `staging` (only its test survived the reset) and is restored. |
+| **Verify** | `cd apps/desktop && npx vitest run --project electron scripts/publish-release-feed.test.mjs scripts/smoke-release-feed.test.mjs`; on a green staging run the `last-modified` of `okvevo/staging/latest-mac.yml` is after both installers. |
+| **Notes** | Logged 2026-11-04 during the PR 1.3 staging publish. Closed 2026-11-08 by PR 1.5: [OkVevo-Nia #75](https://github.com/Jaikarans2003/OkVevo-Nia/pull/75). |
+
+### [ ] Tag pack writes the live `okvevo/stable/latest*.yml` before Publish release
+
+| Field | Value |
+|-------|-------|
+| **Gate** | Required before live |
+| **Risk if skipped** | Production apps read `https://releases.okvevo.com/okvevo/stable`. `archiveFeed --prefix okvevo/stable` (run by each OS job on a `v*` tag) writes that live yml, so pushing a tag updates customers without the Publish release approval, and per platform (Mac can go live while the Windows job fails). |
+| **Scope** | `apps/desktop/scripts/publish-release-feed.mjs` `archiveFeed` prefix block; `.github/workflows/okvevo-desktop-production.yml` `feed_prefix: okvevo/stable`. |
+| **Fix** | Decide with Karan: drop the prefix live yml + stable-name writes from `archiveFeed` so only `publishPointers` (Publish release) writes `okvevo/stable/latest*.yml`, after an HTTPS check of the prefix installers. |
+| **Verify** | After a tag pack, `curl -s https://releases.okvevo.com/okvevo/stable/latest-mac.yml` still shows the previous version until Publish release runs. |
+| **Notes** | Found 2026-11-08 during PR 1.5. PR 1.5 only moved the prefix yml to be `archiveFeed`'s last write. Introduced in `464c6f8007` (2026-10-24). |
+
+### [x] PR 2: `@okvevo` display alias for the default bot handle
+
+| Field | Value |
+|-------|-------|
+| **Gate** | Should fix |
+| **Risk if skipped** | The default bot's visible handle is `@hermes` — a user-facing Hermes string in group chats and @mentions. The @ mention menu also lists the default agent twice: "@hermes agent profile (primary)" and "@default" (seen 2026-11-09 on the v0.23.0 sync, PR #76). |
+| **Scope** | Desktop renderer display layer (bot handle rendering, @-mention completions in `apps/desktop/src/plugins/hermes-bots/plugin.tsx`, `resolveRosterMentions` / `mentionNameForms` in `data.ts`); internal handle stays `@hermes` (protocol identifier, allowlisted). |
+| **Fix** | Display-layer alias: render the internal `@hermes` handle as `@okvevo` (PR 1.3 plan line 71), including the mention menu row. Hide the duplicate `@default` row for the same agent in public builds (`isByokChromeVisible()` false); typing `@default` may still resolve. No wire/protocol rename. |
+| **Verify** | Bots list, group chat and the @ mention menu show one `@okvevo` row for the default agent and no `@default` row on public; a test group chat @mention of `@okvevo` (and of a named bot) still routes to the right profile (`plugin.mentions` + `group-rounds` tests, packed group-chat E2E). |
+| **Notes** | Logged 2026-11-03; scoped to PR 2 so PR 1.3 stays minimal. Closed 2026-11-11 (feat/okvevo-polish-cleanup: claim @default/@hermes/@nia twins; tests retargeted). **Honesty (Hotfix 2.2):** that close was unit-only — packed-chat/signin never opened the `@` listbox, so CI could stay green while staging still showed `@hermes`/`@default` when focused on default / cold roster. Real packed-menu gate is Hotfix 2.2 `packed-mention-menu.spec.ts` + always-emit claim in `okvevo-mention-alias.ts`. |
+
+
+### [ ] Small-size icon: simplified monogram for 16–48 px
+
+| Field | Value |
+|-------|-------|
+| **Gate** | Should fix / Nice-to-have (not required before live) |
+| **Risk if skipped** | Dock / tray / Taskbar at ≤48 px show a muddy OKVEVO wordmark; brand is recognizable as the orange squircle but the letters are not legible. |
+| **Scope** | `scripts/okvevo/make_icons.sh`; `brand/assets/apps/desktop/assets/` |
+| **Fix** | Provide a simplified monogram/symbol asset for 16–48 px. Teach `make_icons.sh` to use the symbol at ≤48 px and the full wordmark above that. |
+| **Verify** | After the symbol lands: regenerate icons; at 16 / 32 / 48 px the mark is legible next to Finder/Safari (or Windows taskbar peers). |
+| **Notes** | Logged 2026-11-11 during OkVevo polish cleanup. First ship uses the full wordmark with Apple macOS icon-template margin on the 1024 canvas at all sizes. |
+
+### [ ] Desktop typecheck and ESLint errors on staging, and neither runs in OkVevo CI
+
+| Field | Value |
+|-------|-------|
+| **Gate** | Should fix |
+| **Risk if skipped** | Type errors land unseen. One is a real crash: `apps/desktop/electron/remote-lifecycle.ts` references `remoteOkVevoPath` (bad rebrand of `remoteHermesPath`, commit `464c6f8007`), a ReferenceError if that remote-path error is ever built (remote mode is off in local-only v1). |
+| **Scope** | `.github/workflows/okvevo-checks.yml`; renderer `tsc` errors in `about-settings.test.ts`, `settings-search.test.ts`, `model-catalog-menu.tsx`, `titlebar-controls.tsx`, `assistant-message.tsx` (`errorHelpEmail` not in `i18n/types.ts`), `desktop-install-overlay.test.tsx`, `i18n/catalog.ts`, `i18n/en.ts`, `model-options.test.ts`, `provider-branding.test.ts`; Electron `main.ts` theme type + `remote-lifecycle.ts`; ESLint errors in `main.ts` (import order) and `plugins/hermes-bots/profile-ops.ts` (restricted `@/lib/okvevo-provision` import). |
+| **Fix** | Fix the errors (OkVevo i18n keys into `i18n/types.ts`, restore `remoteHermesPath`, route provisioning through the plugin SDK), then add `npm run check:lint` to OkVevo checks. |
+| **Verify** | `cd apps/desktop && npm run check:lint` exits 0 locally and in OkVevo checks. |
+| **Notes** | Logged 2026-11-09 during the v0.23.0 sync. All exist on `staging` (`375e8e51e0`); the sync added none (renderer `tsc` 19 = 19, ESLint 3 = 3). The pre-commit ESLint hook fails on them, so the sync merge commit used `--no-verify` with Karan's approval. |
+
+### [ ] Update-stop dialog links the Nous updating guide
+
+| Field | Value |
+|-------|-------|
+| **Gate** | Should fix |
+| **Risk if skipped** | If a refused downgrade is ever reported, the (now OkVevo-worded) dialog points users at `hermes-agent.nousresearch.com/docs/getting-started/updating`. |
+| **Scope** | `apps/desktop/electron/update-stop-remedy.ts` (`STOP_EXPLANATIONS.downgrade_refused`, `UPDATES_GUIDE`) |
+| **Fix** | Drop the guide URL from the detail, or point it at an OkVevo help page once one exists. |
+| **Verify** | `cd apps/desktop && npx vitest run electron/update-handoff-report.test.ts` with a `downgrade_refused` receipt shows no Nous URL. |
+| **Notes** | New in v0.23.0. Only the git-checkout `hermes update` path writes `downgrade_refused`; bundled customer packs update through electron-updater, so it is dormant today (`docs/okvevo/NOUS-TOUCHPOINTS.md`). |
+
+### [ ] Drop `open-bot-avatar` from `.npmrc` min-release-age excludes (on/after 2026-12-10)
+
+| Field | Value |
+|-------|-------|
+| **Gate** | Nice-to-have |
+| **Risk if skipped** | Exception list keeps growing; a package that is old enough for the 14-day gate still needs a hand-maintained exclude. |
+| **Scope** | Root `.npmrc` (`min-release-age-exclude[]=open-bot-avatar`) |
+| **Fix** | On or after **2026-12-10**, delete that exclude line (0.5.2 released 2026-11-26). |
+| **Verify** | `npm ci` at repo root and in `apps/desktop` still exits 0. |
+| **Notes** | Deferred 2026-12-06 on `fix/okvevo-ui-followups` (before 2026-12-10). Also noted in `docs/okvevo/ui-revamp/REPORT.md` §10. |
+
+---
+
+## Later ideas
+
+### Thin shell only if the installer stays too large
+
+The stripped-Python swap was reverted on 2026-11-27. Measure unpacked sizes from a green pack first. Any later size cut belongs in OkVevo-owned pack steps. A future runtime download must be a signed, checksummed artifact from `releases.okvevo.com`, never the source repo.
+
+### Desktop short-drama removed; portal drama stays
+
+Desktop pack no longer ships the short-drama skill, `okvevo/fal-schemas/`, or `okvevo/drama-cards.json` (`fd37346e39`, 2026-11-26). The OkVevo-Web drama route and rate-card audio entries stay until a later product decision.
+
+### manage_bot from chat (descoped)
+
+| Field | Value |
+|-------|-------|
+| **Gate** | Later idea — **not** Required before public launch |
+| **Status** | **Descoped — not needed; Bots UI covers create/edit/delete. Decided by Karan, 2026-11-12.** |
+| **Risk if skipped** | Chat cannot create/list/update bots; Bots UI still can. |
+| **Scope** | Was `plugins/okvevo/` port of fork `tools/manage_bot_tool.py` |
+| **Notes** | Was Hard-gate / RELEASE BLOCKER for main. Closed out of Hard gates 2026-11-12 so Publish can run. Revisit only if product asks for chat-driven bot CRUD. |
+
+### Older stable versions on `/okvevo-download`
+
+| Field | Value |
+|-------|-------|
+| **Gate** | Later idea / Nice-to-have |
+| **Risk if skipped** | Testers who need an older build must use versioned R2 URLs by hand. |
+| **Scope** | OkVevo-Web `/okvevo-download` + `releases.json` from Publish |
+| **Fix** | Add an “Older stable versions” section fed from `https://releases.okvevo.com/releases.json`. |
+| **Verify** | Page lists prior stable versions with working download links after at least two Publishes. |
+| **Notes** | Logged 2026-11-12 with fix-forward rollback policy (ship v0.1.1 rather than downgrade). |
 
 ---
 
@@ -665,6 +914,15 @@ Items here are **not urgent day-to-day**, but **must be closed before any extern
 
 _(Move items here when done.)_
 
+| Billing summary stale `razorpaySubscriptionId` after leave-super-org-then-rebuy | 2026-11-22 | Clear subscription pointer on leave: [OkVevo-Web #54](https://github.com/Jaikarans2003/OkVevo-Web/pull/54). L2 run [45008628935](https://github.com/Jaikarans2003/OkVevo-Web/actions/runs/45008628935). |
+| manage_bot RELEASE BLOCKER (chat create/list/update) | 2026-11-12 | Descoped — Bots UI covers it; moved to Later ideas. Decided by Karan. |
+| Mac updater stable-mac.yml feed path | 2026-11-11 | feat/okvevo-polish-cleanup: publish dual-writes releases/darwin/stable/stable-mac.yml with absolute installer URLs; smoke GETs Hermes path |
+| @okvevo display alias for default bot | 2026-11-11 | feat/okvevo-polish-cleanup: claim @default/@hermes/@nia twins; tests retargeted |
+| Desktop SemVer set to 0.1.0 | 2026-11-11 | feat/okvevo-polish-cleanup: apps/desktop/package.json version 0.1.0 |
+| Unused brand locales deleted; Nia scan covers src/i18n/ | 2026-11-11 | feat/okvevo-polish-cleanup: deleted brand/locales overlays + desktop stubs; check_branding scans i18n for Nia |
+| Redirect the retired `releases.okvevo.com/staging/Nia-*` links to the OkVevo staging files | 2026-11-10 | Karan added two Cloudflare 302 Redirect Rules (`okvevo.com` zone). Verified: `staging/Nia-mac-arm64.dmg`, `Nia-win-x64.exe` and the versioned `Nia-0.17.57-*` installers → 302 to `okvevo/staging/OkVevo-mac-arm64.dmg` / `OkVevo-win-x64.exe` (200, 0.0.17); `staging/latest*.yml` and zips still 200 for old Nia installs. Re-checked 2026-11-10 after Karan switched both rules to path-based expressions: with and without `?utm=x`, stable and versioned Nia installers → 302 to the OkVevo staging files; `staging/latest-mac.yml`, `latest.yml` and the zip → 200, not redirected. The old staging feed never had `.blockmap` files (404, no `location`; its yml lists none), and production root `Nia-0.18.5-*.blockmap` → 200. Verify: `curl -sI 'https://releases.okvevo.com/staging/Nia-mac-arm64.dmg?utm=x'` → 302. |
+| Sync Hermes v0.22.4 → v0.23.0 (was "Sync Hermes v0.22.5") | 2026-11-09 | Direct `git merge v0.23.0` on `sync/hermes-v0.23.0`, 16 conflicts resolved; Nous sign-in / usage windows / Webapp off in public builds; pins, PATCHES lists, gitleaks range moved to v0.23.0. PR: [OkVevo-Nia #76](https://github.com/Jaikarans2003/OkVevo-Nia/pull/76) (draft). Verify: `bash scripts/okvevo/check_upstream_delta.sh v0.23.0`; `scripts/run_tests.sh plugins/okvevo/tests/`; Mac + Windows pack E2E on the PR. |
+| Staging upload publishes `latest*.yml` before the installers | 2026-11-08 | Installers first, HTTPS sha512/size check, `latest*.yml` last; R2 uploads retry; Publish release checks installers before the flip and smokes with `--version`. PR: [OkVevo-Nia #75](https://github.com/Jaikarans2003/OkVevo-Nia/pull/75). Verify: `npx vitest run --project electron scripts/publish-release-feed.test.mjs scripts/smoke-release-feed.test.mjs`. |
 | Chat 429 says "Busy, retrying at HH:MM" from the portal `reset_at` | 2026-10-30 | Portal 429s (`in_flight_budget_exhausted`, `plan_concurrency_limit`) carry epoch `reset_at` + `Retry-After: 30` since OkVevo-Web `a654f958` (on `staging`, testing run 40293554138). `plugins/okvevo` maps (429, `reset_at`) to local-time copy with the built-in 429 flags. PR: [OkVevo-Nia #70](https://github.com/Jaikarans2003/OkVevo-Nia/pull/70). Verify: `scripts/run_tests.sh plugins/okvevo/tests/test_error_codes.py`. |
 
 | Drama target file type the endpoint cannot return (G3 job 3) | 2026-10-13 | `portal_request_body` refuses unsupported target suffixes before quote/hold. PR: [OkVevo-Nia #53](https://github.com/Jaikarans2003/OkVevo-Nia/pull/53). Verify: `pytest tests/skills/test_drama_fal_contract.py -k "job3 or unsupported"`. |
@@ -680,7 +938,7 @@ _(Move items here when done.)_
 | Pin packaged agent/runtime to the same release as the shell | 2026-09-14 | extraResources snapshot + stamp re-extract. Vitest `packaged-snapshot` / `pack-agent-snapshot` / bundled installer. |
 | CI must inject OKVEVO_WEB_ORIGIN before the first signed release | 2026-09-14 | `okvevo-pack-env.json` + `STAGING_*`/`PROD_*` secrets. Vitest `write-okvevo-pack-env` / `okvevo-env`. **2026-09-18: fill-unset was wrong; non-empty pack keys overwrite.** |
 | Connect GitHub repo to App Hosting backend `okvevo-web` | 2026-09-14 | **Won't-do.** Replaced by OkVevo-Web Actions `deploy.yml` (no Firebase GitHub auto-rollout). |
-| Wire Cloud Scheduler → `/api/cron/allocation-refresh` | 2026-09-11 | `nia-allocation-refresh` ENABLED; SM secrets + grantaccess; local apphosting deploy; Scheduler run-now → HTTP 200. Plan: `ops_billing_rollout_875b8a3c`. |
+| Wire Cloud Scheduler → `/api/cron/allocation-refresh` | 2026-09-11 | Originally `nia-allocation-refresh`; renamed 2026-11-16 to `okvevo-allocation-refresh`. SM secrets + grantaccess; force-run → HTTP 200. Plan: `ops_billing_rollout_875b8a3c`. |
 | Razorpay two-bucket SoT (allocation + topUp) + webhook/cron writers | 2026-09-11 | pending commit. Selfchecks: `credits.selfcheck`, `reserve.selfcheck` (FIFO 100+50 spend 120→0+30; Jan 31→Feb 28). Desktop vitest `okvevo-billing-listener.test.ts`. Ops cron/secrets closed same day — see Scheduler row above. |
 | Settings → Gateway / OS keychain toggle | 2026-09-07 | pending commit. Public hides the whole Gateways tab (nav, palette, `?tab=gateway` / `connections` bounce to Appearance). Internal keeps the OS keychain toggle. |
 | Next.js 16.3 vs App Hosting Cloud Build adapter | 2026-09-05 | pending commit. `okvevo-web` live at `https://okvevo-web--okvevo-testing.us-central1.hosted.app`. Adapter compiled Next **16.3.3**. First Cloud Build fail was Razorpay module-load, not the adapter. |

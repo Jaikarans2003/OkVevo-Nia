@@ -27,18 +27,6 @@ vi.mock('@/lib/build-channel', () => ({
   isByokChromeVisible
 }))
 
-const billingListenerMocks = vi.hoisted(() => ({
-  subscribeOkvevoUserBilling: vi.fn()
-}))
-
-vi.mock('@/lib/okvevo-billing-listener', async importOriginal => {
-  const actual = (await importOriginal()) as Record<string, unknown>
-  return {
-    ...actual,
-    subscribeOkvevoUserBilling: billingListenerMocks.subscribeOkvevoUserBilling
-  }
-})
-
 const apiMocks = vi.hoisted(() => ({
   charge: vi.fn(),
   chargeStatus: vi.fn(),
@@ -50,7 +38,8 @@ const apiMocks = vi.hoisted(() => ({
   resumeSubscription: vi.fn(),
   scheduleSubscriptionChange: vi.fn(),
   stepUp: vi.fn(),
-  updateAutoReload: vi.fn()
+  updateAutoReload: vi.fn(),
+  updateKeepGoingOnCredits: vi.fn()
 }))
 
 vi.mock('./api', () => ({
@@ -65,7 +54,8 @@ vi.mock('./api', () => ({
     resumeSubscription: apiMocks.resumeSubscription,
     scheduleSubscriptionChange: apiMocks.scheduleSubscriptionChange,
     stepUp: apiMocks.stepUp,
-    updateAutoReload: apiMocks.updateAutoReload
+    updateAutoReload: apiMocks.updateAutoReload,
+    updateKeepGoingOnCredits: apiMocks.updateKeepGoingOnCredits
   })
 }))
 
@@ -88,24 +78,25 @@ beforeEach(() => {
   $okvevoAuth.set({ signedIn: false, uid: null, email: null, displayName: null })
   apiMocks.fetchBillingState.mockResolvedValue(okBilling(todayBillingState))
   apiMocks.fetchSubscriptionState.mockResolvedValue(okSubscription(todaySubscriptionState))
-  billingListenerMocks.subscribeOkvevoUserBilling.mockImplementation(async (_uid, _token, onData) => {
-    onData({
-      planName: 'Starter',
-      planStatus: 'active',
-      remainingPct: 50,
-      additionalPct: 40,
-      currentPeriodEnd: new Date(2026, 9, 12),
-      cancelAtPeriodEnd: false
-    })
-
-    return () => {}
-  })
   Object.defineProperty(window, 'hermesDesktop', {
     configurable: true,
     value: {
       openExternal: apiMocks.openExternal,
       openOkvevoPortal: apiMocks.openOkvevoPortal,
-      getOkvevoCustomToken: vi.fn(async () => ({ ok: true, customToken: 'tok', uid: 'user-1' }))
+      resetOkvevoCredentialCooldown: vi.fn(async () => undefined),
+      getOkvevoBilling: vi.fn(async () => ({
+        ok: true,
+        summary: {
+          planName: 'Starter',
+          status: 'active',
+          remainingPct: 50,
+          additionalPct: 40,
+          periodEnd: new Date(2026, 9, 12).toISOString(),
+          cancelAtPeriodEnd: false,
+          entitled: true,
+          canPurchase: true
+        }
+      }))
     }
   })
 })
@@ -124,7 +115,7 @@ describe('BillingSettings', () => {
     expect(screen.getByText('Visa •••• 3206')).toBeTruthy()
     expect(
       screen.getByText(
-        "Remote spending is off for this account — a billing admin can turn it on from the portal's OkVevo page."
+        "Remote spending is off for this account — a billing admin can turn it on from the portal's OkVevo Agent page."
       )
     ).toBeTruthy()
     expect(screen.queryByRole('button', { name: '$100' })).toBeNull()
@@ -212,6 +203,25 @@ describe('BillingSettings', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
 
     expect(apiMocks.updateAutoReload).not.toHaveBeenCalled()
+  })
+
+  it('shows "Keep going on credits" only on window plans and flips it', async () => {
+    renderBilling()
+    await screen.findByRole('button', { name: 'Manage' })
+    expect(screen.queryByRole('switch', { name: 'Keep going on credits' })).toBeNull()
+    cleanup()
+
+    apiMocks.fetchBillingState.mockResolvedValue(okBilling({ ...todayBillingState, keep_going_on_credits: false }))
+    apiMocks.updateKeepGoingOnCredits.mockResolvedValue({ data: { ok: true }, ok: true })
+    const client = renderBilling()
+    const invalidate = vi.spyOn(client, 'invalidateQueries')
+
+    const toggle = await screen.findByRole('switch', { name: 'Keep going on credits' })
+    expect(toggle.getAttribute('aria-checked')).toBe('false')
+    fireEvent.click(toggle)
+
+    await waitFor(() => expect(apiMocks.updateKeepGoingOnCredits).toHaveBeenCalledWith(true))
+    await waitFor(() => expect(invalidate).toHaveBeenCalledWith({ queryKey: ['billing', 'state'] }))
   })
 
   it('renders the enabled auto-refill row without crashing when the card is null', async () => {
@@ -683,21 +693,117 @@ describe('BillingSettings', () => {
     expect(screen.queryByText('$996.47')).toBeNull()
   })
 
+  it('shows a sponsored remaining bar named for the funding organisation', async () => {
+    isByokChromeVisible.mockReturnValue(false)
+    $okvevoAuth.set({ signedIn: true, uid: 'user-1', email: 'a@b.com', displayName: null })
+    ;(window.hermesDesktop as { getOkvevoBilling: ReturnType<typeof vi.fn> }).getOkvevoBilling = vi.fn(
+      async () => ({
+        ok: true,
+        summary: {
+          planName: 'Starter',
+          status: 'active',
+          remainingPct: 50,
+          additionalPct: 40,
+          sponsoredPct: 25,
+          fundedBy: 'Acme',
+          periodEnd: new Date(2026, 9, 12).toISOString(),
+          cancelAtPeriodEnd: false,
+          entitled: true,
+          canPurchase: true
+        }
+      })
+    )
+
+    renderBilling()
+
+    expect(await screen.findByText('From Acme')).toBeTruthy()
+    expect(screen.getByText('25%')).toBeTruthy()
+    expect(screen.getByRole('progressbar', { name: 'From Acme' }).getAttribute('aria-valuenow')).toBe('25')
+    expect(screen.getByRole('progressbar', { name: 'Plan remaining' }).getAttribute('aria-valuenow')).toBe('50')
+    expect(screen.getByRole('progressbar', { name: 'Additional remaining' }).getAttribute('aria-valuenow')).toBe('40')
+  })
+
+  it('labels a sponsored remaining bar From super-organisation when fundedBy is null', async () => {
+    isByokChromeVisible.mockReturnValue(false)
+    $okvevoAuth.set({ signedIn: true, uid: 'user-1', email: 'a@b.com', displayName: null })
+    ;(window.hermesDesktop as { getOkvevoBilling: ReturnType<typeof vi.fn> }).getOkvevoBilling = vi.fn(
+      async () => ({
+        ok: true,
+        summary: {
+          planName: 'Starter',
+          status: 'active',
+          remainingPct: 50,
+          additionalPct: 40,
+          sponsoredPct: 25,
+          fundedBy: null,
+          periodEnd: new Date(2026, 9, 12).toISOString(),
+          cancelAtPeriodEnd: false,
+          entitled: true,
+          canPurchase: true
+        }
+      })
+    )
+
+    renderBilling()
+
+    expect(await screen.findByText('From super-organisation')).toBeTruthy()
+    expect(screen.getByText('25%')).toBeTruthy()
+    expect(screen.getByRole('progressbar', { name: 'From super-organisation' }).getAttribute('aria-valuenow')).toBe(
+      '25'
+    )
+    expect(screen.queryByText('From Acme')).toBeNull()
+  })
+
+  it('hides the sponsored remaining bar when sponsoredPct is 0', async () => {
+    isByokChromeVisible.mockReturnValue(false)
+    $okvevoAuth.set({ signedIn: true, uid: 'user-1', email: 'a@b.com', displayName: null })
+    ;(window.hermesDesktop as { getOkvevoBilling: ReturnType<typeof vi.fn> }).getOkvevoBilling = vi.fn(
+      async () => ({
+        ok: true,
+        summary: {
+          planName: 'Starter',
+          status: 'active',
+          remainingPct: 50,
+          additionalPct: 40,
+          sponsoredPct: 0,
+          fundedBy: 'Acme',
+          periodEnd: new Date(2026, 9, 12).toISOString(),
+          cancelAtPeriodEnd: false,
+          entitled: true,
+          canPurchase: true
+        }
+      })
+    )
+
+    renderBilling()
+
+    expect(await screen.findByText('Additional remaining')).toBeTruthy()
+    expect(screen.getByRole('progressbar', { name: 'Plan remaining' }).getAttribute('aria-valuenow')).toBe('50')
+    expect(screen.getByRole('progressbar', { name: 'Additional remaining' }).getAttribute('aria-valuenow')).toBe('40')
+    expect(screen.queryByRole('progressbar', { name: 'From Acme' })).toBeNull()
+    expect(screen.queryByRole('progressbar', { name: 'From super-organisation' })).toBeNull()
+    expect(screen.queryByText('From Acme')).toBeNull()
+    expect(screen.queryByText('From super-organisation')).toBeNull()
+  })
+
   it('shows two-decimal plan remaining without rounding the bar to an integer', async () => {
     isByokChromeVisible.mockReturnValue(false)
     $okvevoAuth.set({ signedIn: true, uid: 'user-1', email: 'a@b.com', displayName: null })
-    billingListenerMocks.subscribeOkvevoUserBilling.mockImplementation(async (_uid, _token, onData) => {
-      onData({
-        planName: 'Pro',
-        planStatus: 'active',
-        remainingPct: 87.5,
-        additionalPct: 40,
-        currentPeriodEnd: new Date(2026, 9, 12),
-        cancelAtPeriodEnd: false
+    ;(window.hermesDesktop as { getOkvevoBilling: ReturnType<typeof vi.fn> }).getOkvevoBilling = vi.fn(
+      async () => ({
+        ok: true,
+        summary: {
+          planName: 'Pro',
+          status: 'active',
+          remainingPct: 87.5,
+          additionalPct: 40,
+          periodEnd: new Date(2026, 9, 12).toISOString(),
+          cancelAtPeriodEnd: false,
+          entitled: true,
+          canPurchase: true
+        }
       })
-
-      return () => {}
-    })
+    )
 
     renderBilling()
 
@@ -712,18 +818,21 @@ describe('BillingSettings', () => {
   it('shows Access until and hides Cancel Plan when OkVevo cancel is scheduled', async () => {
     isByokChromeVisible.mockReturnValue(false)
     $okvevoAuth.set({ signedIn: true, uid: 'user-1', email: 'a@b.com', displayName: null })
-    billingListenerMocks.subscribeOkvevoUserBilling.mockImplementation(async (_uid, _token, onData) => {
-      onData({
-        planName: 'Starter',
-        planStatus: 'active',
-        remainingPct: 50,
-        additionalPct: 40,
-        currentPeriodEnd: new Date(2026, 9, 12),
-        cancelAtPeriodEnd: true
+    ;(window.hermesDesktop as { getOkvevoBilling: ReturnType<typeof vi.fn> }).getOkvevoBilling = vi.fn(
+      async () => ({
+        ok: true,
+        summary: {
+          planName: 'Starter',
+          status: 'active',
+          remainingPct: 50,
+          additionalPct: 40,
+          periodEnd: new Date(2026, 9, 12).toISOString(),
+          cancelAtPeriodEnd: true,
+          entitled: true,
+          canPurchase: true
+        }
       })
-
-      return () => {}
-    })
+    )
 
     renderBilling()
 

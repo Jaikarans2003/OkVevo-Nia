@@ -78,6 +78,14 @@ async function loadRfb(): Promise<
   ) => RfbLike
 }
 
+/** The viewer hashes its lease id with crypto.subtle and noVNC needs a secure context: over plain
+ *  HTTP from another machine there is neither, so the pane says why instead of a stream. */
+function ScreenNeedsHttps({ label }: { label: string }) {
+  return globalThis.crypto?.subtle ? null : (
+    <div className="absolute inset-0 grid place-items-center p-6 text-center text-xs text-white/70">{label}</div>
+  )
+}
+
 export function BotScreenPane({ bot }: { bot: RosterRow }) {
   const t = useBots()
   const screen = useValue($screenState)
@@ -183,6 +191,16 @@ export function BotScreenPane({ bot }: { bot: RosterRow }) {
       }
 
       detach()
+
+      // The viewer hashes its lease id with crypto.subtle, and noVNC needs a secure context too.
+      // A Webapp opened over plain HTTP from another machine has neither: never ask the bot for a
+      // viewer there (the pane says why) instead of failing on a missing digest afterwards.
+      if (!globalThis.crypto?.subtle) {
+        setConn('error')
+
+        return
+      }
+
       const generation = attachGeneration.current
       setConn('attaching')
       setError(null)
@@ -432,7 +450,7 @@ export function BotScreenPane({ bot }: { bot: RosterRow }) {
     const sw = status.image_switch
 
     return (
-      <div className="grid min-h-48 place-items-center p-6 text-center">
+      <div className="grid min-h-48 place-items-center p-6 text-center" data-slot="bots-screen-pane">
         <div className="flex max-w-md flex-col items-center gap-2">
           <div className="text-sm font-medium">{t.screen.imageSwitchTitle}</div>
           <div className="text-xs text-muted-foreground">
@@ -455,7 +473,7 @@ export function BotScreenPane({ bot }: { bot: RosterRow }) {
 
   if (status && !status.running) {
     return (
-      <div className="grid min-h-48 place-items-center p-6 text-center">
+      <div className="grid min-h-48 place-items-center p-6 text-center" data-slot="bots-screen-pane">
         <div className="flex flex-col items-center gap-2">
           <div className="text-sm font-medium">{t.screen.stoppedTitle}</div>
           <div className="text-xs text-muted-foreground">{status.blocker ?? t.screen.stoppedBody}</div>
@@ -472,8 +490,8 @@ export function BotScreenPane({ bot }: { bot: RosterRow }) {
   const humanOther = lease?.holder === 'human' && !iHold
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      <div className="flex items-center gap-2 border-b px-3 py-1.5 text-xs">
+    <div className="flex h-full min-h-0 flex-col" data-slot="bots-screen-pane">
+      <div className="flex items-center gap-2 border-b px-3 py-1.5 text-xs" data-slot="bots-screen-toolbar">
         <Codicon name="device-desktop" />
         <span className="font-medium">{t.screen.title}</span>
         {status?.display ? (
@@ -563,6 +581,7 @@ export function BotScreenPane({ bot }: { bot: RosterRow }) {
         {conn === 'error' && error ? (
           <div className="absolute inset-x-0 bottom-0 bg-red-950/80 px-3 py-1.5 text-xs text-red-200">{error}</div>
         ) : null}
+        <ScreenNeedsHttps label={t.screen.needsHttps} />
       </div>
     </div>
   )

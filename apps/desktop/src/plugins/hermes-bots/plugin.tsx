@@ -47,6 +47,7 @@ import {
   botMentionTag,
   botSelectionKey,
   cachedUnionRoster,
+  claimDefaultHandles,
   isActiveRosterBot,
   migrateBotMeta,
   primeRoster,
@@ -65,10 +66,12 @@ import {
   sweepGroupChatMembersForRemovedConnection,
   updateGroupChat
 } from './group-chat'
+import { stickyGroupEngine } from './group-engine'
 import { groupWorkspaceOwnerKey } from './group-membership'
 import { annotateOrphanedGroupChatMembers } from './hygiene'
 import { BOTS_LOCALES } from './i18n'
 import { displayName } from './labels'
+import { okvevoDefaultMentionClaim } from './okvevo-mention-alias'
 import { startBotRelay, stopBotRelay } from './relay'
 import { $activityToasts } from './roster-actions'
 import {
@@ -140,7 +143,7 @@ export default {
     // query cache — useRoster keeps it ≤5s stale and the popover must answer
     // synchronously per keystroke. Multi-source rosters contribute their
     // precomputed @name-device handles via botHandle. The active profile is
-    // excluded (a bot doesn't @ itself); 'default' surfaces as @hermes.
+    // excluded (a bot doesn't @ itself); 'default' surfaces as @okvevo.
     ctx.register({
       id: 'mention-completions',
       area: COMPOSER_AREAS.atCompletions,
@@ -148,21 +151,40 @@ export default {
         provide: (query: string): MentionCompletionItem[] => {
           const roster = cachedUnionRoster()
           const profiles = Array.isArray(roster?.profiles) ? roster.profiles : []
-
-          if (!profiles.length) {
-            return []
-          }
-
           const active = focusedMentionProfile()
           const q = (query || '').toLowerCase()
+          // Always claim @okvevo (incl. focused-default / cold roster) so merge
+          // drops gateway @hermes/@default twins — see okvevo-mention-alias.ts.
           const items: MentionCompletionItem[] = []
+          const claim = okvevoDefaultMentionClaim(query)
+
+          if (claim) {
+            items.push(claim)
+          }
+
+          if (!profiles.length) {
+            return items
+          }
 
           const live = {
             name: active,
             connectionId: String(host.state.connectionId?.get?.() || host.activeConnectionId?.() || 'local')
           }
 
-          const offered = profiles.filter(profile => profile?.name && !isActiveRosterBot(profile, live))
+          // Untagged local default is owned by okvevoDefaultMentionClaim. A
+          // renamed default (e.g. title → @lucy) still lists under its slug.
+          const offered = profiles.filter(profile => {
+            if (!profile?.name || isActiveRosterBot(profile, live)) {
+              return false
+            }
+
+            if (!profile.remoteSource && profile.name === 'default' && botMentionTag(profile) === 'okvevo') {
+              return false
+            }
+
+            return true
+          })
+
           // Two rows tagging alike (two remote defaults both titled "CoS Bot")
           // cannot share a bare tag — it would resolve to neither. Pin the
           // ambiguous ones to their connection (#103731).
@@ -192,15 +214,17 @@ export default {
             const qualified = (tagCounts.get(tag.toLowerCase()) || 0) > 1 && profile.connectionId
             const insert = qualified ? `@${tag}@${profile.connectionId}` : `@${tag}`
             const source = profile.connectionLabel ? ` · ${profile.connectionLabel}` : ''
+
+            // Local rows claim the raw profile name so the merge drops the
+            // gateway twin. Default's @hermes/@nia/@default sit on the
+            // always-emitted @okvevo claim. Remote rows stay unclaimed.
+            const twinHandles = profile.remoteSource ? undefined : ([`@${profile.name}`] as const)
+
             items.push({
               insert,
               display: insert,
               meta: `Bot · ${display}${source}`,
-              // The live gateway's own `@` rows list this backend's profiles
-              // by raw name; claim ours so the popover drops that twin row.
-              // Remote rows are NOT ours to claim — the local gateway's
-              // same-named row resolves locally, not to the remote bot.
-              ...(profile.remoteSource ? {} : { handles: [`@${profile.name}`] })
+              ...(twinHandles ? { handles: [...twinHandles] } : {})
             })
           }
 
@@ -296,6 +320,7 @@ export default {
                     room.externalCursors && typeof room.externalCursors === 'object' ? room.externalCursors : {},
                   members: Array.isArray(room.members) ? room.members : [],
                   roomId: typeof room.roomId === 'string' && room.roomId ? room.roomId : null,
+                  ...stickyGroupEngine(room),
                   image: typeof room.image === 'string' && room.image ? room.image : null,
                   rosterOrder: Number.isFinite(room.rosterOrder) ? room.rosterOrder : undefined,
                   pinned: Boolean(room.pinned),
@@ -469,7 +494,8 @@ export default {
       // zone's tab strip, so the pane stays reachable while collapsed.
       data: {
         placement: 'left',
-        width: '260px',
+        // OkVevo DESIGN §11.2 / REFERENCE-SPEC-bots: roster column ~300 (280–320).
+        width: '300px',
         collapsible: true,
         hideOnly: true,
         tabTitle: () => <LocalizedTabTitle select={t => t.common.bots} />,
@@ -830,7 +856,9 @@ export default {
 
               // Same resolver as the cached path — renamed bots (display_name
               // / ui_meta title) stay taggable when the roster cache is cold.
-              mentionedBots = resolveRosterMentions(text, res?.profiles ?? [], live).map(bot => ({
+              // The same handle claim the pane applies: a real 'hermes'
+              // profile keeps @hermes, so the default must not answer it too.
+              mentionedBots = resolveRosterMentions(text, claimDefaultHandles(res?.profiles ?? []), live).map(bot => ({
                 ...bot,
                 remoteSource: false
               }))
@@ -857,11 +885,18 @@ export default {
 
             // message_agent only resolves canonical identities: the relay
             // matches a roster row's handle/profile (± @connection-id), the
-            // local path a bare profile name or 'hermes'. botHandle() prefers
-            // the row's source-qualified UI alias ('default-vera'), which
-            // neither resolver accepts — annotate the canonical form instead.
+            // local path a bare profile name or 'hermes'. The UI alias for
+            // default is @okvevo (botHandle); annotate the protocol id instead.
+            // The default's canonical form is 'hermes' only while no real
+            // 'hermes' profile holds it; then it is 'default' itself.
             const target =
-              bot.remoteSource && bot.connectionId ? `${bot.name}@${bot.connectionId}` : botHandle(bot.name)
+              bot.remoteSource && bot.connectionId
+                ? `${bot.name}@${bot.connectionId}`
+                : bot.name === 'default'
+                  ? bot.hermesHandleTaken
+                    ? 'default'
+                    : 'hermes'
+                  : bot.name
 
             // Local rows get the same annotation whenever their UI alias
             // ('default-this-device') differs from the resolvable handle —

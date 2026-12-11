@@ -1,4 +1,10 @@
+// Loaded by src/entry.ts once the machine's shared UI preferences hydrated.
 import './styles.css'
+// OkVevo skin after upstream styles (tokens + bridges). Do not edit styles.css.
+import './okvevo/okvevo.css'
+// Install the loopback browser host before any store/App modules evaluate.
+// Electron preload remains authoritative when its bridge already exists.
+import './lib/browser-desktop-bridge-install'
 // Side-effect: reports in-flight turns to the main process for the quit guard.
 import './store/active-work'
 // Side-effect: mirrors the machine's AC/battery state for poll demotion.
@@ -23,6 +29,7 @@ import './app/settings/okvevo-locked-prefs'
 import '@/debug/dev-only'
 
 import { QueryClientProvider } from '@tanstack/react-query'
+import { MotionConfig } from 'motion/react'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { HashRouter } from 'react-router'
@@ -36,6 +43,9 @@ import { installClipboardShim } from './lib/clipboard'
 import { queryClient } from './lib/query-client'
 import { installRendererAnimationPauseState } from './lib/renderer-loop-pause'
 import { installSelectionCopyColorGuard } from './lib/selection-copy-colors'
+import { isTransparentWindow } from './lib/transparent-windows'
+import { startUiPreferencesSync } from './lib/ui-preferences/sync'
+import { installBrowserTabTitle } from './store/browser-tab-title'
 import { ThemeProvider } from './themes/context'
 
 installClipboardShim()
@@ -43,6 +53,10 @@ installClipboardShim()
 // theme's computed colors inlined; without this guard a dark-theme selection
 // pastes as near-white text into light-background targets.
 installSelectionCopyColorGuard()
+// Browser host only: the tab carries session status while the user is away.
+installBrowserTabTitle()
+// One preferences store per machine, shared by native Desktop and its Webapp (#145213).
+startUiPreferencesSync(window.hermesDesktop?.uiPreferences)
 
 // The perf probe ships in dev, and in a production build ONLY when explicitly
 // opted in (VITE_PERF_PROBE=1) — this lets the perf harness measure a real,
@@ -58,13 +72,6 @@ if (winParam === 'hud') {
   document.title = 'OkVevo HUD'
 }
 
-// The `?win=` kinds whose Electron window is `transparent: true` and so paints
-// nothing but its own surface over the user's desktop. `secondary` (a session
-// window) and `browser` are ordinary opaque windows and are deliberately not
-// in here. index.html's pre-paint script skips exactly this list — keep the
-// two in step.
-const TRANSPARENT_WINDOWS = new Set(['hud', 'overlay', 'quick', 'wake'])
-
 // Each transparent root used to force its host layers see-through when it
 // MOUNTED. That is far too late: `styles.css` above paints the theme's opaque
 // `--background` as soon as it lands, and the root behind it is a dynamic
@@ -72,7 +79,7 @@ const TRANSPARENT_WINDOWS = new Set(['hud', 'overlay', 'quick', 'wake'])
 // rendered as a full-screen near-white rectangle. Claim it here instead, in the
 // same task as the stylesheet, so no window ever paints a background it does
 // not want.
-if (winParam && TRANSPARENT_WINDOWS.has(winParam)) {
+if (isTransparentWindow()) {
   const transparent = document.createElement('style')
 
   transparent.textContent = 'html,body,#root{background:transparent !important;}'
@@ -94,17 +101,18 @@ if (winParam === 'overlay') {
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <RootErrorBoundary>
-        <QueryClientProvider client={queryClient}>
-          <I18nProvider>
-            <ThemeProvider>
-              <HapticsProvider>
-                {/* ONE tooltip provider for the whole app. Every `Tip` used to
+        <MotionConfig reducedMotion="user">
+          <QueryClientProvider client={queryClient}>
+            <I18nProvider>
+              <ThemeProvider>
+                <HapticsProvider>
+                  {/* ONE tooltip provider for the whole app. Every `Tip` used to
                     carry its own, and with ~107 call sites those subtrees
                     dominated unrelated interactions (52,784 TooltipProvider
                     renders in a single sash drag). Radix's provider holds only
                     refs and stable callbacks, so hoisting is what it's for. */}
-                <RootTooltipProvider>
-                  {/* useTransitions={false}: react-router v7's HashRouter wraps every
+                  <RootTooltipProvider>
+                    {/* useTransitions={false}: react-router v7's HashRouter wraps every
                     route state update in React.startTransition() by default. In
                     React 19's concurrent renderer, transitions are non-urgent — React
                     can yield mid-render and resume later. When the app is under load
@@ -113,14 +121,15 @@ if (winParam === 'overlay') {
                     the route change commit. The session sidebar highlight + main pane
                     both freeze for seconds despite the main thread being free.
                     Disabling transitions makes navigate() commit at default priority. */}
-                  <HashRouter useTransitions={false}>
-                    <App />
-                  </HashRouter>
-                </RootTooltipProvider>
-              </HapticsProvider>
-            </ThemeProvider>
-          </I18nProvider>
-        </QueryClientProvider>
+                    <HashRouter useTransitions={false}>
+                      <App />
+                    </HashRouter>
+                  </RootTooltipProvider>
+                </HapticsProvider>
+              </ThemeProvider>
+            </I18nProvider>
+          </QueryClientProvider>
+        </MotionConfig>
       </RootErrorBoundary>
     </StrictMode>
   )
