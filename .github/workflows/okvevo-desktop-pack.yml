@@ -119,8 +119,8 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 120
     env:
-      CSC_LINK: ${{ secrets.CSC_LINK }}
-      CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+      CSC_LINK: ${{ needs.require-secrets.outputs.mac_signing == 'true' && secrets.CSC_LINK || '' }}
+      CSC_KEY_PASSWORD: ${{ needs.require-secrets.outputs.mac_signing == 'true' && secrets.CSC_KEY_PASSWORD || '' }}
       APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
       APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
       APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
