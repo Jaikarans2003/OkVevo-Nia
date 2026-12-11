@@ -57,7 +57,7 @@ const channelRequest = channelBuildRequest()
 
 /** @typedef {import("app-builder-lib").Configuration} Configuration */
 
-const [owner, repo] = (process.env.GITHUB_REPOSITORY || 'Jaikarans2003/OkVevo-Nia').split('/')
+const [owner, repo] = (process.env.GITHUB_REPOSITORY || 'Jaikarans2003/okvevo-app-local-machine').split('/')
 if (!owner || !repo) {
   throw new Error(`invalid GITHUB_REPOSITORY ${process.env.GITHUB_REPOSITORY}`)
 }

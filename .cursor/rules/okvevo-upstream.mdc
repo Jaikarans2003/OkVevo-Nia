@@ -5,7 +5,7 @@ alwaysApply: true
 
 # OkVevo stays on upstream Hermes
 
-**Product pivot:** the shipped product is the **OkVevo** desktop app (Mac/Windows) plus the **OkVevo-Web** portal. **Nia** is the retired name — never in user-facing text or new names. Keep internal ids: `~/.hermes`, `hermes` CLI, `@hermes` protocol handle, repo slug `OkVevo-Nia`.
+**Product pivot:** the shipped product is the **OkVevo** desktop app (Mac/Windows) plus the **OkVevo-Web** portal. **Nia** is the retired name — never in user-facing text or new names. Keep internal ids: `~/.hermes`, `hermes` CLI, `@hermes` protocol handle, repo slug `okvevo-app-local-machine`.
 
 The desktop app does not call a paid or AI vendor itself. Chat, images, video, and web search go through the OkVevo portal. Allowed hosts: `docs/okvevo/VENDOR-TOUCHPOINTS.md`.
 
