@@ -95,6 +95,17 @@ Items here are **not urgent day-to-day**, but **must be closed before any extern
 | **Verify** | www footer + checkout link all four; pages render on production. |
 | **Notes** | Logged 2026-11-12 with promote-staging-to-prod plan. |
 
+### [ ] Move `electron-builder` from `27.0.0-alpha.8` to `27.0.0` stable once GA ships
+
+| Field | Value |
+|-------|-------|
+| **Gate** | Required before public launch / follow-up maintenance |
+| **Risk if skipped** | Staying on a prerelease `electron-builder` alpha pin risks drifting from upstream Hermes and missing GA macOS/Windows packaging fixes. |
+| **Scope** | `apps/desktop/package.json`, root `package-lock.json`, `apps/desktop/scripts/patch-electron-builder-mac-binary.mjs` (re-validate if `@electron/osx-sign` bumps above `2.4.0`) |
+| **Fix** | Once `electron-builder@27.0.0` stable is published, bump `apps/desktop/package.json`, regenerate `package-lock.json`, verify `macCodeSign.js` keeps `#10101` (`keychainPassword` on `set-key-partition-list`), and re-validate `patch-electron-builder-mac-binary.mjs` against the resolved `@electron/osx-sign` version. |
+| **Verify** | `npm test` / desktop script unit tests + `sign_verify=true` macOS signing workflow green. |
+| **Notes** | Logged 2026-12-12 on `feat/mac-signing`. `27.0.0-alpha.8` was adopted strictly to pick up `#10101` (`7abb30e3`) while preserving `@electron/osx-sign@2.4.0` and all v27 packaging scripts. |
+
 ### [ ] Before Mac signing: no runtime writes inside the .app
 
 | Field | Value |
