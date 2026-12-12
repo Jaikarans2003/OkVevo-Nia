@@ -130,8 +130,8 @@ corresponding list **exactly**.
 - `apps/desktop/electron/api-transport.ts`
 - `apps/desktop/electron/app-icon.ts`
 - `apps/desktop/electron/backend-connection-state.ts`
-- `apps/desktop/electron/backend-env.test.ts`
-- `apps/desktop/electron/backend-env.ts`
+- `apps/desktop/electron/backend-env.test.ts` — asserts `PYTHONPYCACHEPREFIX` under userData (outside `.app`)
+- `apps/desktop/electron/backend-env.ts` — OkVevo: `PYTHONPYCACHEPREFIX=<userData>/pycache` on every backend spawn so signed Mac bundles never grow in-app `__pycache__`
 - `apps/desktop/electron/backend-health.test.ts`
 - `apps/desktop/electron/backend-health.ts`
 - `apps/desktop/electron/backend-ready.ts`
@@ -153,7 +153,7 @@ corresponding list **exactly**.
 - `apps/desktop/electron/local-backend-lifecycle.ts`
 - `apps/desktop/electron/local-gateway-python.ts`
 - `apps/desktop/electron/local-gateway.ts`
-- `apps/desktop/electron/main.ts` — quit, update, and ensure call `okvevo-gateway-lifecycle`; the start-time check stays in that module
+- `apps/desktop/electron/main.ts` — quit, update, and ensure call `okvevo-gateway-lifecycle`; the start-time check stays in that module; pins `HERMES_DESKTOP_USER_DATA_DIR` + `PYTHONPYCACHEPREFIX=<userData>/pycache` after userData is final so signed Mac bundles never grow in-app `__pycache__`
 - `apps/desktop/electron/managed-ssh-update.ts`
 - `apps/desktop/electron/mcp-oauth-callback-ipc.ts`
 - `apps/desktop/electron/media-protocol.ts`

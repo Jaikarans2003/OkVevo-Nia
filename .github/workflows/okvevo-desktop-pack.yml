@@ -253,7 +253,39 @@ jobs:
           } | tee -a "$GITHUB_STEP_SUMMARY"
           exit 0
       - name: B5 coding smoke (packed Mac runtime)
-        run: bash scripts/okvevo/b5-coding-smoke.sh "$(ls -d apps/desktop/release/mac*/OkVevo.app | head -1)/Contents/Resources/agent-payload"
+        run: |
+          set -euo pipefail
+          app=$(ls -d apps/desktop/release/mac*/OkVevo.app | head -1)
+          mkdir -p "$RUNNER_TEMP/okvevo-bundle-seal"
+          find "$app" -type f | sort > "$RUNNER_TEMP/okvevo-bundle-seal/before-b5.txt"
+          bash scripts/okvevo/b5-coding-smoke.sh "$app/Contents/Resources/agent-payload"
+      - name: Codesign seal after B5 smoke
+        if: ${{ needs.require-secrets.outputs.mac_signing == 'true' }}
+        run: |
+          set -euo pipefail
+          app=$(ls -d apps/desktop/release/mac*/OkVevo.app | head -1)
+          before="$RUNNER_TEMP/okvevo-bundle-seal/before-b5.txt"
+          after="$RUNNER_TEMP/okvevo-bundle-seal/after-b5.txt"
+          find "$app" -type f | sort > "$after"
+          set +e
+          codesign --verify --deep --strict --verbose=4 "$app"
+          status=$?
+          set -e
+          if [ "$status" -ne 0 ]; then
+            echo "::error::codesign seal failed after B5 smoke (exit $status). Bundle file changes:"
+            echo "=== added ==="
+            comm -13 "$before" "$after" || true
+            echo "=== removed ==="
+            comm -23 "$before" "$after" || true
+            exit "$status"
+          fi
+          echo "codesign --verify --deep --strict --verbose=4 OK after B5"
+          added=$(comm -13 "$before" "$after" | wc -l | tr -d ' ')
+          if [ "$added" != "0" ]; then
+            echo "::error::B5 smoke added $added file(s) inside OkVevo.app (seal may still verify if unsigned paths escaped detection):"
+            comm -13 "$before" "$after"
+            exit 1
+          fi
       - name: Assert bundled payload and baked feed
         run: |
           set -euo pipefail
@@ -316,7 +348,7 @@ jobs:
           verify_app() {
             local target="$1"
             echo "::group::Verify app bundle $target"
-            codesign --verify --deep --strict --verbose=2 "$target"
+            codesign --verify --deep --strict --verbose=4 "$target"
             local spctl_out
             spctl_out=$(spctl --assess --type execute --verbose=4 "$target" 2>&1)
             echo "$spctl_out"
