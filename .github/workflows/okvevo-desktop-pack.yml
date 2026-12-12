@@ -235,7 +235,75 @@ jobs:
           npm run builder -- --mac dmg zip --publish never \
             -c.extraMetadata.version="$VERSION"
           node scripts/publish-release-feed.mjs write-yml --dir release --platform mac --version "$VERSION"
-
+      - name: Measure unpacked Mac Resources
+        run: |
+          set +e
+          app=$(ls -d apps/desktop/release/mac*/OkVevo.app 2>/dev/null | head -1)
+          {
+            echo "## Unpacked Mac Resources (KiB, top 30)"
+            if [ -z "${app:-}" ]; then
+              echo "No OkVevo.app Resources tree to measure."
+            else
+              du -sk "$app/Contents/Resources"/* "$app/Contents/Resources/agent-payload"/* 2>/dev/null | sort -nr | head -30
+              echo "### tools"
+              du -sk "$app/Contents/Resources/agent-payload/tools"/* 2>/dev/null | sort -nr | head -30
+              echo "### venv / uv-cache"
+              du -sk "$app/Contents/Resources/agent-payload/venv"/* "$app/Contents/Resources/agent-payload/uv-cache"/* 2>/dev/null | sort -nr | head -30
+            fi
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          exit 0
+      - name: B5 coding smoke (packed Mac runtime)
+        run: bash scripts/okvevo/b5-coding-smoke.sh "$(ls -d apps/desktop/release/mac*/OkVevo.app | head -1)/Contents/Resources/agent-payload"
+      - name: Assert bundled payload and baked feed
+        run: |
+          set -euo pipefail
+          app=$(ls -d apps/desktop/release/mac*/OkVevo.app | head -1)
+          node apps/desktop/scripts/ci-assert-bundled-pack.mjs \
+            --resources "$app/Contents/Resources" \
+            --target "${{ inputs.pack_target }}" \
+            --prefix "${{ inputs.feed_prefix }}"
+      - name: Assert packaged OkVevo icons (no Hermes asar marks)
+        run: |
+          set -euo pipefail
+          app=$(ls -d apps/desktop/release/mac*/OkVevo.app | head -1)
+          node apps/desktop/scripts/ci-assert-packaged-icons.mjs \
+            --app "$app" \
+            --platform darwin
+      - name: Assert DMG layout matches brand/
+        run: node apps/desktop/scripts/ci-assert-dmg-layout.mjs
+      - name: No E2E sign-in hook in public pack
+        run: |
+          set -euo pipefail
+          app=$(ls -d apps/desktop/release/mac*/OkVevo.app | head -1)
+          node apps/desktop/scripts/check-no-e2e-auth.mjs --resources "$app/Contents/Resources"
+      - name: Packed-app chat E2E
+        if: ${{ inputs.yml_mode == 'build' }}
+        working-directory: apps/desktop
+        run: |
+          set -euo pipefail
+          app=$(ls -d release/mac*/OkVevo.app | head -1)
+          export OKVEVO_E2E_EXECUTABLE="$PWD/$app/Contents/MacOS/OkVevo"
+          test -f "$OKVEVO_E2E_EXECUTABLE"
+          python3 ../../scripts/okvevo/check_vendor_keys.py --pack "$PWD/$app/Contents/Resources"
+          npx playwright test --config e2e/okvevo/playwright.config.ts
+      - name: Upload packed-app E2E screenshots
+        if: ${{ always() && inputs.yml_mode == 'build' }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: okvevo-packed-e2e-mac
+          path: |
+            apps/desktop/release/e2e-screenshots
+            apps/desktop/release/e2e-diagnostics
+            apps/desktop/release/e2e-playwright
+          if-no-files-found: ignore
+      - name: List bundled OSS notice
+        run: |
+          set -euo pipefail
+          unpacked=$(find apps/desktop/release -path '*/OkVevo.app/Contents/Resources/THIRD_PARTY_NOTICES.txt' | head -1)
+          test -n "$unpacked"
+          echo "BUNDLED_OSS_NOTICE $unpacked"
+          zipfile=$(ls apps/desktop/release/OkVevo-*-mac-*.zip | head -1)
+          unzip -l "$zipfile" | grep -F 'Contents/Resources/THIRD_PARTY_NOTICES.txt'
       - name: Verify Developer ID signature and notarization (2E + A4)
         if: ${{ needs.require-secrets.outputs.mac_signing == 'true' }}
         run: |
@@ -368,75 +436,6 @@ jobs:
             echo "Fetching notarytool log for latest submission: $latest_id"
             xcrun notarytool log "$latest_id" "${auth[@]}"
           fi
-      - name: Measure unpacked Mac Resources
-        run: |
-          set +e
-          app=$(ls -d apps/desktop/release/mac*/OkVevo.app 2>/dev/null | head -1)
-          {
-            echo "## Unpacked Mac Resources (KiB, top 30)"
-            if [ -z "${app:-}" ]; then
-              echo "No OkVevo.app Resources tree to measure."
-            else
-              du -sk "$app/Contents/Resources"/* "$app/Contents/Resources/agent-payload"/* 2>/dev/null | sort -nr | head -30
-              echo "### tools"
-              du -sk "$app/Contents/Resources/agent-payload/tools"/* 2>/dev/null | sort -nr | head -30
-              echo "### venv / uv-cache"
-              du -sk "$app/Contents/Resources/agent-payload/venv"/* "$app/Contents/Resources/agent-payload/uv-cache"/* 2>/dev/null | sort -nr | head -30
-            fi
-          } | tee -a "$GITHUB_STEP_SUMMARY"
-          exit 0
-      - name: B5 coding smoke (packed Mac runtime)
-        run: bash scripts/okvevo/b5-coding-smoke.sh "$(ls -d apps/desktop/release/mac*/OkVevo.app | head -1)/Contents/Resources/agent-payload"
-      - name: Assert bundled payload and baked feed
-        run: |
-          set -euo pipefail
-          app=$(ls -d apps/desktop/release/mac*/OkVevo.app | head -1)
-          node apps/desktop/scripts/ci-assert-bundled-pack.mjs \
-            --resources "$app/Contents/Resources" \
-            --target "${{ inputs.pack_target }}" \
-            --prefix "${{ inputs.feed_prefix }}"
-      - name: Assert packaged OkVevo icons (no Hermes asar marks)
-        run: |
-          set -euo pipefail
-          app=$(ls -d apps/desktop/release/mac*/OkVevo.app | head -1)
-          node apps/desktop/scripts/ci-assert-packaged-icons.mjs \
-            --app "$app" \
-            --platform darwin
-      - name: Assert DMG layout matches brand/
-        run: node apps/desktop/scripts/ci-assert-dmg-layout.mjs
-      - name: No E2E sign-in hook in public pack
-        run: |
-          set -euo pipefail
-          app=$(ls -d apps/desktop/release/mac*/OkVevo.app | head -1)
-          node apps/desktop/scripts/check-no-e2e-auth.mjs --resources "$app/Contents/Resources"
-      - name: Packed-app chat E2E
-        if: ${{ inputs.yml_mode == 'build' }}
-        working-directory: apps/desktop
-        run: |
-          set -euo pipefail
-          app=$(ls -d release/mac*/OkVevo.app | head -1)
-          export OKVEVO_E2E_EXECUTABLE="$PWD/$app/Contents/MacOS/OkVevo"
-          test -f "$OKVEVO_E2E_EXECUTABLE"
-          python3 ../../scripts/okvevo/check_vendor_keys.py --pack "$PWD/$app/Contents/Resources"
-          npx playwright test --config e2e/okvevo/playwright.config.ts
-      - name: Upload packed-app E2E screenshots
-        if: ${{ always() && inputs.yml_mode == 'build' }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
-        with:
-          name: okvevo-packed-e2e-mac
-          path: |
-            apps/desktop/release/e2e-screenshots
-            apps/desktop/release/e2e-diagnostics
-            apps/desktop/release/e2e-playwright
-          if-no-files-found: ignore
-      - name: List bundled OSS notice
-        run: |
-          set -euo pipefail
-          unpacked=$(find apps/desktop/release -path '*/OkVevo.app/Contents/Resources/THIRD_PARTY_NOTICES.txt' | head -1)
-          test -n "$unpacked"
-          echo "BUNDLED_OSS_NOTICE $unpacked"
-          zipfile=$(ls apps/desktop/release/OkVevo-*-mac-*.zip | head -1)
-          unzip -l "$zipfile" | grep -F 'Contents/Resources/THIRD_PARTY_NOTICES.txt'
       - name: Archive versioned mac objects to R2
         if: ${{ inputs.yml_mode == 'versioned' }}
         env:
