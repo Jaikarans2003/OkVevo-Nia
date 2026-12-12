@@ -794,6 +794,7 @@ if (USER_DATA_OVERRIDE || process.env.HERMES_DATA_DIR_SUFFIX) {
 // Pin userData into env so buildDesktopBackendEnv (and any spawn that inherits
 // process.env) redirects bytecode to <userData>/pycache.
 process.env.HERMES_DESKTOP_USER_DATA_DIR = app.getPath('userData')
+
 if (!process.env.PYTHONPYCACHEPREFIX) {
   process.env.PYTHONPYCACHEPREFIX = path.join(app.getPath('userData'), 'pycache')
 }

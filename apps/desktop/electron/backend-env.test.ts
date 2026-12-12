@@ -121,6 +121,7 @@ test('buildDesktopBackendEnv forces PYTHONUTF8 unless the user set it explicitly
 
 test('buildDesktopBackendEnv sets PYTHONPYCACHEPREFIX under userData, outside any .app', () => {
   const userData = '/Users/u/Library/Application Support/OkVevo'
+
   const env = buildDesktopBackendEnv({
     currentEnv: { PATH: '/usr/bin', HERMES_DESKTOP_USER_DATA_DIR: userData },
     platform: 'darwin',

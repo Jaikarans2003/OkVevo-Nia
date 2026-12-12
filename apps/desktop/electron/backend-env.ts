@@ -247,16 +247,20 @@ function resolvePythonPycachePrefix({
 }: any = {}) {
   const explicit =
     typeof currentEnv?.PYTHONPYCACHEPREFIX === 'string' ? currentEnv.PYTHONPYCACHEPREFIX.trim() : ''
+
   if (explicit) {
     return explicit
   }
 
   const fromArg = typeof userDataDir === 'string' ? userDataDir.trim() : ''
+
   const fromEnv =
     typeof currentEnv?.HERMES_DESKTOP_USER_DATA_DIR === 'string'
       ? currentEnv.HERMES_DESKTOP_USER_DATA_DIR.trim()
       : ''
+
   const base = fromArg || fromEnv
+
   return base ? pathModule.join(base, 'pycache') : ''
 }
 
@@ -308,6 +312,7 @@ function buildDesktopBackendEnv({
   }
 
   const pycachePrefix = resolvePythonPycachePrefix({ currentEnv, platform, userDataDir, pathModule })
+
   if (pycachePrefix) {
     okvevoEnv.PYTHONPYCACHEPREFIX = pycachePrefix
   }
